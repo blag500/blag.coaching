@@ -1645,3 +1645,15 @@ a.goal { text-decoration: none; }
   .withRail .listHead .back { display: none; }
   .withRail .banner img { aspect-ratio: auto; height: 240px; }
 }
+
+/* Съобщенията (shop_notices, 154): лента над началото. */
+.notices { display: flex; flex-direction: column; gap: 8px; margin: 16px 0 0; }
+.notice {
+  display: flex; gap: 10px; align-items: flex-start; margin: 0;
+  padding: 12px 14px; border-radius: var(--r-md); border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font-size: 14px; line-height: 1.45;
+}
+.notice svg { flex: none; margin-top: 1px; }
+.notice b { font-weight: 650; }
+.n_warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+.n_good { background: var(--lime); color: #12140F; border-color: transparent; }

@@ -56,7 +56,8 @@ function MyQr({ token, qrId }) {
   )
 }
 
-export default function App() {
+/** Целият вход: телефон → код → личният QR. Ползват го /vrata/ и таб „Влез“ в /shop/. */
+export function Door({ compact = false }) {
   const [token, setToken] = useState(read)
   const [qrId, setQrId] = useState(() => get(QRID))
   const [mode, setMode] = useState(null)
@@ -101,7 +102,7 @@ export default function App() {
   const testing = mode && (mode.sms === 'test' || mode.door === 'sim')
 
   return (
-    <main className="v-page">
+    <div className={`v-door ${compact ? 'v-compact' : ''}`}>
       {testing && (
         <p className="v-test">
           Тестов режим: {mode.sms === 'test' ? 'кодът се показва тук, не идва SMS' : 'SMS-ите са истински'} ·{' '}
@@ -110,7 +111,7 @@ export default function App() {
       )}
 
       <header className="v-head">
-        <h1>Вратата</h1>
+        <h1>{step === 'ready' ? 'Твоят QR' : 'Влез в магазина'}</h1>
         <p className="v-sub">Здраве и Сила · Брадистилов 10 · денонощно</p>
       </header>
 
@@ -156,6 +157,10 @@ export default function App() {
       )}
 
       {err && <p className="v-err" role="alert">{err}</p>}
-    </main>
+    </div>
   )
+}
+
+export default function App() {
+  return <main className="v-page"><Door /></main>
 }

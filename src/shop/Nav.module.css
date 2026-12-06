@@ -170,3 +170,19 @@
   animation: pop 360ms var(--spring);
 }
 @keyframes pop { from { transform: scale(0.4); } }
+
+/* „Влез“ — лаймов кръг, по-голям от другите знаци, както централният бутон при куриерите. */
+.doorIcon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: -8px 0;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--on-lime);
+  box-shadow: 0 0 0 3px rgba(var(--bg-rgb), 1);
+}
+.doorIcon svg { width: 20px; height: 20px; }
+/* Отворен — овалът вече е лаймов; кръгът би бил второ петно върху него. */
+[aria-current='page'] .doorIcon { background: transparent; box-shadow: none; margin: 0; width: 20px; height: 20px; }

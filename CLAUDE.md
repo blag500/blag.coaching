@@ -212,6 +212,10 @@ METRO с макросите на 100 г (`per100`) и грамаж (`net_g`); г
 (`src/shop/delivery.js`, 15:00 е часът за тръгване), офисите на Еконт от
 списък (`node scripts/shop-econt-offices.mjs` → `public/shop/econt-offices.json`).
 Решението — Р16.
+**Вратата в магазина (06.12):** долната лента е Начало · Продукти · **Влез** · Количка · Меню —
+„Влез“ (`#/vhod`) е по средата в лаймов кръг и показва `Door` от `src/vrata/App.jsx` (същият вход
+като `/vrata/`, който остава за стикера на вратата). Съобщенията най-горе на началото са редове
+в `shop_notices` (154): `title`, `body`, `tone` info|warn|good, срок — без код.
 
 **Вратата** (`/vrata/`, `vrata/index.html` → `src/vrata/`): входът на магазина
 „Здраве и Сила“ — седми вход на Vite, без service worker, без supabase-js (POST-ове

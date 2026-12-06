@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../plain.css'
 import './vrata.css'
+import './page.css'
 import App from './App.jsx'
 
 /* Вратата (/vrata/) — входът на магазина „Здраве и Сила“ (миграция 151).

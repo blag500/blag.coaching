@@ -9,6 +9,8 @@ import { Splash, Wordmark } from './Brand.jsx'
 import { NavDrawer, NavRail, TabBar } from './Nav.jsx'
 import { useHideOnScroll } from '../hooks/useHideOnScroll'
 import { Icon } from './ui'
+import { Door } from '../vrata/App.jsx'
+import '../vrata/vrata.css'
 import styles from './Shop.module.css'
 
 /* Онлайн магазинът здраве&сила (/shop/).
@@ -32,6 +34,7 @@ export default function ShopApp() {
   const [products, setProducts] = useState(null)
   const [delivery, setDelivery] = useState([])
   const [deals, setDeals] = useState([])
+  const [notices, setNotices] = useState([])
   const [error, setError] = useState('')
   const [cart, setCart] = useState(readCart)
   const [toast, setToast] = useState(null)
@@ -64,6 +67,9 @@ export default function ShopApp() {
   useEffect(() => {
     (async () => {
       const now = new Date().toISOString()
+      supabase.from('shop_notices').select('id, title, body, tone').lte('starts_at', now)
+        .or(`ends_at.is.null,ends_at.gt.${now}`).order('sort')
+        .then(({ data }) => setNotices(data ?? []))
       const [p, d, x] = await Promise.all([
         supabase.from('shop_products').select('*').eq('active', true).order('sort'),
         supabase.from('shop_delivery').select('*').eq('active', true).order('sort'),
@@ -98,7 +104,8 @@ export default function ShopApp() {
   const subtotal = lines.reduce((s, l) => s + l.qty * l.product.price_cents, 0)
 
   let body
-  if (error) body = <p className={styles.empty}>{error}</p>
+  if (route.page === 'vhod') body = <Door compact />
+  else if (error) body = <p className={styles.empty}>{error}</p>
   else if (!products) body = <Skeleton />
   else if (route.page === 'p') body = <Product key={route.args[0]} product={byId.get(route.args[0])} products={products} delivery={delivery} onAdd={add} />
   else if (route.page === 'cart') body = <Cart lines={lines} subtotal={subtotal} delivery={delivery} onQty={(k, q) => update(setQty(cart, k, q))} />
@@ -112,11 +119,11 @@ export default function ShopApp() {
       </div>
     )
   }
-  else body = <Home products={products} deals={deals} onAdd={add} />
+  else body = <><Notices list={notices} /><Home products={products} deals={deals} onAdd={add} /></>
 
   // Долната лента е на началото, продуктите и количката. Продуктът и касата си
   // имат своя лента долу („Добави“, „Плащане“) — там тя би стояла върху нея.
-  const tabs = { catalog: 'home', c: 'catalog', cart: 'cart' }[route.page] || null
+  const tabs = { catalog: 'home', c: 'catalog', cart: 'cart', vhod: 'vhod' }[route.page] || null
   useHideOnScroll(Boolean(tabs))
 
   return (
@@ -146,10 +153,25 @@ export default function ShopApp() {
       <footer className={styles.foot}>
         <div className={styles.footMark}><Wordmark size={18} /></div>
         <p>Благ Холдинг ЕООД · ЕИК 208845685 · София</p>
-        <p>Подбрано от Николай Благьов — треньор и натурален културист.</p>
+        <p>Подбрано от Николай Благьов — натурален културист.</p>
       </footer>
       {tabs && <TabBar active={tabs} count={count} onMenu={() => setNavOpen(true)} />}
     </>
+  )
+}
+
+/** Съобщенията от shop_notices — едно изречение, най-горе на началото. */
+function Notices({ list }) {
+  if (!list.length) return null
+  return (
+    <div className={styles.notices}>
+      {list.map((n) => (
+        <p key={n.id} className={`${styles.notice} ${styles['n_' + n.tone] || ''}`} role={n.tone === 'warn' ? 'alert' : undefined}>
+          <Icon name={n.tone === 'warn' ? 'alert' : n.tone === 'good' ? 'check' : 'clock'} size={20} stroke={2} />
+          <span><b>{n.title}</b>{n.body && <> {n.body}</>}</span>
+        </p>
+      ))}
+    </div>
   )
 }
 

@@ -12,6 +12,8 @@ const icon = (name) => function TabIcon() { return <Icon name={name} size={18} s
 const HomeIcon = icon('home')
 const GridIcon = icon('grid')
 const MenuIcon = icon('menu')
+// „Влез“ — по средата и в лаймов кръг: най-честото нещо пред вратата.
+function DoorIcon() { return <span className={styles.doorIcon}><Icon name="qr" size={20} stroke={2} /></span> }
 
 export function TabBar({ active, count, onMenu }) {
   // Броят е върху знака на количката — лентата показва дума само под отворения раздел.
@@ -21,6 +23,7 @@ export function TabBar({ active, count, onMenu }) {
   const tabs = [
     { id: 'home', label: 'Начало', Icon: HomeIcon, href: '#/' },
     { id: 'catalog', label: 'Продукти', Icon: GridIcon, href: '#/c/all' },
+    { id: 'vhod', label: 'Влез', Icon: DoorIcon, href: '#/vhod' },
     { id: 'cart', label: 'Количка', Icon: CartIcon, href: '#/cart' },
     { id: 'menu', label: 'Меню', Icon: MenuIcon },
   ]
@@ -70,6 +73,9 @@ function Links({ products, deals, current, onGo }) {
       {GOALS.map((g) => (
         <a key={g.id} href={`#/c/all?goal=${g.id}`} onClick={onGo} className={styles.row}><Icon name={g.id} size={20} />{g.label}</a>
       ))}
+
+      <p className={styles.group}>Магазинът на Брадистилов 10</p>
+      <a href="#/vhod" onClick={onGo} aria-current={is('#/vhod')} className={styles.row}><Icon name="qr" size={20} />Влез с QR</a>
 
       <p className={styles.group}>Поръчка</p>
       <a href="#/cart" onClick={onGo} aria-current={is('#/cart')} className={styles.row}><Icon name="cart" size={20} />Количка</a>
