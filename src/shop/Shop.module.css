@@ -157,10 +157,10 @@
   margin: 0;
   max-width: 14ch;
   font-family: var(--display);
-  font-size: clamp(32px, 8.6vw, 64px);
+  font-size: clamp(40px, 11vw, 92px);
   line-height: 1.04;
-  font-weight: 600;
-  letter-spacing: -0.045em;
+  font-weight: 400;
+  letter-spacing: -0.04em;
   color: var(--ink);
   font-feature-settings: 'locl' 0;
   text-wrap: balance;
@@ -186,10 +186,10 @@
 .h1 {
   margin: 0 0 8px;
   font-family: var(--display);
-  font-size: 28px;
+  font-size: 34px;
   line-height: 1.1;
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-weight: 400;
+  letter-spacing: -0.03em;
   color: var(--ink);
   font-feature-settings: 'locl' 0;
   text-wrap: balance;
@@ -1334,7 +1334,7 @@
 .orderNo {
   font-family: var(--display);
   font-size: 44px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -0.05em;
   color: var(--ink);
   font-feature-settings: 'locl' 0;
@@ -1402,9 +1402,9 @@
 .dealsTitle {
   margin: 0;
   font-family: var(--display);
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-size: 34px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
   line-height: 1.05;
   color: var(--on-band);
   font-feature-settings: 'locl' 0;
