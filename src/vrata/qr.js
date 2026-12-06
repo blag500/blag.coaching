@@ -19,13 +19,19 @@ export async function payload(token, qrId, w = windowNow()) {
   return `ZS1.${qrId}.${w}.${b64url(sig.slice(0, 12))}`
 }
 
-/** Пътят на тъмните модули като един <path> — рисува се в SVG с поле от 4 модула. */
+/** Пътят на тъмните модули като един <path> — рисува се в SVG с поле от 4 модула.
+ *  Ниво H (30 % поправка): в средата остава празен квадрат за знака (`hole`,
+ *  ~5 % от площта), четецът възстановява липсващото. Проверено с jsQR. */
 export function qrPath(text) {
-  const q = qrcode(0, 'M')
+  const q = qrcode(0, 'H')
   q.addData(text)
   q.make()
   const n = q.getModuleCount()
+  let k = Math.round(n * 0.24)
+  if (k % 2 !== n % 2) k += 1 // симетрично около средата
+  const lo = (n - k) / 2, hi = lo + k
+  const inHole = (r, c) => r >= lo && r < hi && c >= lo && c < hi
   let d = ''
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`
-  return { d, size: n + 8 }
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c) && !inHole(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`
+  return { d, size: n + 8, hole: { x: lo + 4, size: k } }
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { payload, qrPath, windowNow, WINDOW_MS } from './qr.js'
+import { MARK_BOLD, VIEWBOX } from '../shop/markPaths.js'
 
 const URL_ = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/zs-access`
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -49,6 +50,10 @@ function MyQr({ token, qrId }) {
         <svg viewBox={`0 0 ${qr.size} ${qr.size}`} role="img" aria-label="QR за вратата" shapeRendering="crispEdges">
           <rect width={qr.size} height={qr.size} fill="#fff" />
           <path d={qr.d} fill="#000" />
+          {/* Знакът в средата — водният знак на магазина; модулите под него ги няма (ниво H). */}
+          <svg x={qr.hole.x + 0.4} y={qr.hole.x + 0.4} width={qr.hole.size - 0.8} height={qr.hole.size - 0.8} viewBox={VIEWBOX}>
+            <path fillRule="evenodd" d={MARK_BOLD} fill="#173F2E" />
+          </svg>
         </svg>
       ) : <div className="v-qr-empty" />}
       <div className="v-qr-bar"><span style={{ transform: `scaleX(${left})` }} /></div>
