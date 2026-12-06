@@ -231,7 +231,7 @@ METRO с макросите на 100 г (`per100`) и грамаж (`net_g`); г
 Таблици `zs_customers`, `zs_otp`, `zs_devices`, `zs_entries`, `zs_readers` (151–153) — пише само
 функцията, чете собственикът; кодовете и ключовете са SHA-256. Режимите са тайни
 на функцията: `ZS_SMS` = test (кодът се връща в отговора) | twilio
-(`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`); `ZS_DOOR` = sim | shelly
+(`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`) | email (кодът през Resend, 155 — само докато Twilio е пробен: потвърждава имейла, не телефона); `ZS_DOOR` = sim | shelly
 (`SHELLY_SERVER`, `SHELLY_AUTH_KEY`, `SHELLY_DEVICE_ID` — непроверено с устройство).
 Предпазители: 3 кода/15 мин. на номер, 10/час от място, `ZS_SMS_DAILY_CAP` (100) на ден.
 **Истинският четец** е `hardware/chetec-pi/chetec.py` (Raspberry Pi + QR скенер + реле, README до него):

@@ -19,7 +19,7 @@
 // Тестовата платформа /chetec/ се сдвоява сама с pair, само докато ZS_DOOR = sim.
 //
 // Двата превключвателя са в тайните на функциите — смяната е без код:
-//   ZS_SMS  = test (по подразбиране) | twilio
+//   ZS_SMS  = test (по подразбиране) | twilio | email (кодът през Resend — само за пробния период, 155)
 //   ZS_DOOR = sim  (по подразбиране) | shelly | local (релето е на Raspberry Pi, hardware/chetec-pi)
 // В test кодът се връща в отговора и страницата го показва — нищо не се праща
 // и нищо не струва. Всеки ред, създаден в test, е с test = true.
@@ -76,6 +76,25 @@ export function normalizePhone(raw: unknown): string | null {
   return /^\+359(8[789]|9[89])[0-9]{7}$/.test(s) ? s : null
 }
 
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/
+
+async function sendEmail(to: string, code: string): Promise<string | null> {
+  const key = env('RESEND_API_KEY')
+  if (!key) return 'email: липсва RESEND_API_KEY'
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: 'Здраве и Сила <noreply@blag-coaching.com>', to: [to],
+      subject: `Кодът ти за вратата: ${code}`,
+      text: `Кодът ти за вратата на Здраве и Сила: ${code}\n\nВажи 10 минути. Ако не си го искал ти, не прави нищо.`,
+      html: `<p style="font:16px system-ui,sans-serif">Кодът ти за вратата на Здраве и Сила:</p><p style="font:700 32px ui-monospace,monospace;letter-spacing:6px">${code}</p><p style="font:14px system-ui,sans-serif;color:#555">Важи 10 минути. Ако не си го искал ти, не прави нищо.</p>`,
+    }),
+  })
+  if (!r.ok) return `resend ${r.status} #${r.status}: ${(await r.text()).slice(0, 300)}`
+  return null
+}
+
 async function sendSms(phone: string, text: string): Promise<string | null> {
   if (SMS === 'twilio') {
     const sid = env('TWILIO_ACCOUNT_SID'), tok = env('TWILIO_AUTH_TOKEN')
@@ -122,6 +141,8 @@ async function start(body: Record<string, unknown>, ipHash: string): Promise<Out
   const phone = normalizePhone(body.phone)
   if (!phone) return { status: 400, error: 'Това не прилича на български мобилен номер.' }
   if (body.terms !== true) return { status: 400, error: 'Нужно е да приемеш правилата.' }
+  const email = SMS === 'email' ? String(body.email ?? '').trim().toLowerCase() : null
+  if (SMS === 'email' && !EMAIL_RE.test(email!)) return { status: 400, error: 'Това не прилича на имейл.' }
 
   const since = (ms: number) => new Date(Date.now() - ms).toISOString()
   const [perPhone, perIp, perDay] = await Promise.all([
@@ -139,20 +160,20 @@ async function start(body: Record<string, unknown>, ipHash: string): Promise<Out
   const code = randomCode()
   const { error } = await db.from('zs_otp').insert({
     phone, code_hash: await sha(`${PEPPER}:${phone}:${code}`), ip_hash: ipHash,
-    expires_at: new Date(Date.now() + 10 * 60e3).toISOString(), channel: SMS, test: TEST,
+    expires_at: new Date(Date.now() + 10 * 60e3).toISOString(), channel: SMS, test: TEST, email,
   })
   if (error) return { status: 500, error: 'Не се записа. Опитай пак.' }
 
-  const fail = await sendSms(phone, `Кодът ти за вратата: ${code}. Важи 10 минути.`)
+  const fail = email ? await sendEmail(email, code) : await sendSms(phone, `Кодът ти за вратата: ${code}. Важи 10 минути.`)
   if (fail) {
     console.error('zs-access sms', fail)
     // Само номерът на грешката (напр. Twilio 21608) — помага при проба, нищо тайно.
     const code = /#(\d+)/.exec(fail)?.[1]
     // detail: текстът на Twilio без номерата — страницата не го показва, четем го при проба.
     const detail = fail.replace(/\+?\d{7,}/g, '…').slice(0, 300)
-    return { status: 502, error: `SMS-ът не тръгна${code ? ` (код ${code})` : ''}. Опитай пак след минута.`, detail }
+    return { status: 502, error: `${email ? 'Имейлът' : 'SMS-ът'} не тръгна${code ? ` (код ${code})` : ''}. Опитай пак след минута.`, detail }
   }
-  return { status: 200, ok: true, phone, ...(TEST ? { test_code: code } : {}) }
+  return { status: 200, ok: true, phone, ...(email ? { email } : {}), ...(TEST ? { test_code: code } : {}) }
 }
 
 async function verify(body: Record<string, unknown>, ua: string): Promise<Out> {
@@ -160,7 +181,7 @@ async function verify(body: Record<string, unknown>, ua: string): Promise<Out> {
   const code = String(body.code ?? '').replace(/\D/g, '')
   if (!phone || code.length !== 6) return { status: 400, error: 'Кодът е 6 цифри.' }
 
-  const { data: otp } = await db.from('zs_otp').select('id, code_hash, attempts, expires_at, used_at, test')
+  const { data: otp } = await db.from('zs_otp').select('id, code_hash, attempts, expires_at, used_at, test, email')
     .eq('phone', phone).order('created_at', { ascending: false }).limit(1).maybeSingle()
   if (!otp || otp.used_at || new Date(otp.expires_at) < new Date()) {
     return { status: 400, error: 'Кодът е изтекъл. Поискай нов.' }
@@ -173,7 +194,7 @@ async function verify(body: Record<string, unknown>, ua: string): Promise<Out> {
   await db.from('zs_otp').update({ used_at: new Date().toISOString() }).eq('id', otp.id)
 
   const { data: cust, error: ce } = await db.from('zs_customers')
-    .upsert({ phone, terms_version: TERMS_VERSION, terms_at: new Date().toISOString(), test: otp.test }, { onConflict: 'phone' })
+    .upsert({ phone, terms_version: TERMS_VERSION, terms_at: new Date().toISOString(), test: otp.test, ...(otp.email ? { email: otp.email } : {}) }, { onConflict: 'phone' })
     .select('id, blocked, qr_id').single()
   if (ce || !cust) return { status: 500, error: 'Не се записа. Опитай пак.' }
   if (cust.blocked) return { status: 403, error: 'Достъпът за този номер е спрян.' }

@@ -63,6 +63,8 @@ export function Door({ compact = false }) {
   const [mode, setMode] = useState(null)
   const [step, setStep] = useState(token ? 'ready' : 'phone')
   const [phone, setPhone] = useState('')
+  const [email, setEmail] = useState('')
+  const [sentTo, setSentTo] = useState('')
   const [terms, setTerms] = useState(false)
   const [code, setCode] = useState('')
   const [testCode, setTestCode] = useState('')
@@ -82,10 +84,10 @@ export function Door({ compact = false }) {
   const run = async (fn) => { setBusy(true); setErr(''); try { await fn() } finally { setBusy(false) } }
 
   const sendCode = () => run(async () => {
-    const d = await call('start', { phone, terms })
+    const d = await call('start', { phone, terms, ...(byEmail ? { email } : {}) })
     if (d.mode) setMode(d.mode)
     if (d.error) return setErr(d.error)
-    setPhone(d.phone); setTestCode(d.test_code || ''); setCode(''); setStep('code')
+    setPhone(d.phone); setSentTo(d.email || d.phone); setTestCode(d.test_code || ''); setCode(''); setStep('code')
   })
 
   const checkCode = () => run(async () => {
@@ -99,13 +101,14 @@ export function Door({ compact = false }) {
     save(null); setToken(null); setQrId(null); setStep('phone'); setPhone(''); setTerms(false)
   })
 
+  const byEmail = mode?.sms === 'email'
   const testing = mode && (mode.sms === 'test' || mode.door === 'sim')
 
   return (
     <div className={`v-door ${compact ? 'v-compact' : ''}`}>
       {testing && (
         <p className="v-test">
-          Тестов режим: {mode.sms === 'test' ? 'кодът се показва тук, не идва SMS' : 'SMS-ите са истински'} ·{' '}
+          Тестов режим: {mode.sms === 'test' ? 'кодът се показва тук, не идва SMS' : byEmail ? 'кодът идва по имейл' : 'SMS-ите са истински'} ·{' '}
           {mode.door === 'sim' ? 'вратата е симулация' : 'вратата е истинска'}
         </p>
       )}
@@ -122,25 +125,36 @@ export function Door({ compact = false }) {
             id="ph" className="v-input" type="tel" inputMode="tel" autoComplete="tel"
             placeholder="0888 123 456" value={phone} onChange={(e) => setPhone(e.target.value)} required
           />
-          <p className="v-note">Пращаме код веднъж. После този телефон показва твоя QR за вратата.</p>
+          {byEmail && (
+            <>
+              <label className="v-label" htmlFor="em">Имейл</label>
+              <input
+                id="em" className="v-input" type="email" inputMode="email" autoComplete="email"
+                placeholder="ime@primer.bg" value={email} onChange={(e) => setEmail(e.target.value)} required
+              />
+            </>
+          )}
+          <p className="v-note">{byEmail
+            ? 'Пращаме код на имейла веднъж. После този телефон показва твоя QR за вратата.'
+            : 'Пращаме код веднъж. После този телефон показва твоя QR за вратата.'}</p>
           <label className="v-check">
             <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
             <span>Приемам правилата на магазина и записа от камерите при влизане.</span>
           </label>
-          <button className="v-btn" disabled={busy || !terms || !phone}>{busy ? 'Пращам…' : 'Прати код'}</button>
+          <button className="v-btn" disabled={busy || !terms || !phone || (byEmail && !email)}>{busy ? 'Пращам…' : 'Прати код'}</button>
         </form>
       )}
 
       {step === 'code' && (
         <form className="v-card" onSubmit={(e) => { e.preventDefault(); checkCode() }}>
-          <label className="v-label" htmlFor="cd">Кодът от SMS-а</label>
+          <label className="v-label" htmlFor="cd">{byEmail ? 'Кодът от имейла' : 'Кодът от SMS-а'}</label>
           {testCode && <p className="v-testcode">Тестов код: <b>{testCode}</b></p>}
           <input
             id="cd" className="v-input v-code" inputMode="numeric" autoComplete="one-time-code"
             maxLength={6} placeholder="••••••" value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} autoFocus required
           />
-          <p className="v-note">Пратен на {phone}. Важи 10 минути.</p>
+          <p className="v-note">Пратен на {sentTo || phone}. Важи 10 минути.{byEmail && ' Провери и „Спам“.'}</p>
           <button className="v-btn" disabled={busy || code.length !== 6}>{busy ? 'Проверявам…' : 'Потвърди'}</button>
           <button type="button" className="v-link" onClick={() => { setStep('phone'); setErr('') }}>Друг номер</button>
         </form>
