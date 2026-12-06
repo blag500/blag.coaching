@@ -230,6 +230,8 @@ METRO с макросите на 100 г (`per100`) и грамаж (`net_g`); г
 (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`); `ZS_DOOR` = sim | shelly
 (`SHELLY_SERVER`, `SHELLY_AUTH_KEY`, `SHELLY_DEVICE_ID` — непроверено с устройство).
 Предпазители: 3 кода/15 мин. на номер, 10/час от място, `ZS_SMS_DAILY_CAP` (100) на ден.
+**Истинският четец** е `hardware/chetec-pi/chetec.py` (Raspberry Pi + QR скенер + реле, README до него):
+същото като `/chetec/`, но на място; с `ZS_DOOR = local` сървърът само казва „ok“ и релето е на устройството.
 
 **Библиотека** (`/biblioteka/`, `biblioteka/index.html` → `src/biblioteka/`): всички
 страници на сайта на едно място — девети вход на Vite, простата система, без service
