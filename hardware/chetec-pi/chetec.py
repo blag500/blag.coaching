@@ -109,7 +109,7 @@ def lines(spec):
         port = serial.Serial(arg, 9600, timeout=1)
         buf = b''
         while True:
-            buf += port.read(256)
+            buf += port.read(256).replace(b'#', b'\n')   # клавиатурата завършва кода с #
             while b'\r' in buf or b'\n' in buf:
                 i = min(x for x in (buf.find(b'\r'), buf.find(b'\n')) if x >= 0)
                 ln, buf = buf[:i], buf[i + 1:]
@@ -118,7 +118,8 @@ def lines(spec):
         from evdev import InputDevice, categorize, ecodes
         dev = InputDevice(arg); dev.grab()            # кодовете не отиват в друга програма
         keymap = {**{f'KEY_{c}': c for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'},
-                  'KEY_DOT': '.', 'KEY_MINUS': '-', 'KEY_SPACE': ' '}
+                  'KEY_DOT': '.', 'KEY_MINUS': '-', 'KEY_SPACE': ' ',
+                  **{f'KEY_KP{d}': d for d in '0123456789'}}   # клавиатура с цифри (кодът за вратата)
         shift, buf = False, ''
         for ev in dev.read_loop():
             if ev.type != ecodes.EV_KEY: continue
@@ -126,7 +127,8 @@ def lines(spec):
             if k.keycode in ('KEY_LEFTSHIFT', 'KEY_RIGHTSHIFT'):
                 shift = k.keystate != k.key_up; continue
             if k.keystate != k.key_down: continue
-            if k.keycode == 'KEY_ENTER':
+            # Enter или # (Shift+3) приключват реда — клавиатурите завършват кода с #.
+            if k.keycode in ('KEY_ENTER', 'KEY_KPENTER') or (shift and k.keycode == 'KEY_3'):
                 if buf: yield buf
                 buf = ''
             elif k.keycode in keymap:

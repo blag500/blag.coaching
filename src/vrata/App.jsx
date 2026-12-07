@@ -61,6 +61,43 @@ function MyQr({ token, qrId }) {
   )
 }
 
+/** Кодът за клавиатурата при вратата: 6 цифри, 2 минути, отваря веднъж. */
+function KeypadPin({ token, onError }) {
+  const [pin, setPin] = useState(null)
+  const [until, setUntil] = useState(0)
+  const [left, setLeft] = useState(0)
+  const [busy, setBusy] = useState(false)
+
+  const ask = async () => {
+    setBusy(true)
+    const d = await call('pin', { token })
+    setBusy(false)
+    if (d.error) return onError(d.error)
+    onError(''); setPin(d.pin); setUntil(new Date(d.expires_at).getTime())
+  }
+  useEffect(() => { ask() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!until) return
+    const tick = () => setLeft(Math.max(0, Math.ceil((until - Date.now()) / 1000)))
+    tick()
+    const id = setInterval(tick, 500)
+    return () => clearInterval(id)
+  }, [until])
+
+  const live = pin && left > 0
+  return (
+    <div className="v-pin">
+      <p className="v-pin-code" aria-live="polite">{live ? `${pin.slice(0, 3)} ${pin.slice(3)}` : '••• •••'}</p>
+      <p className="v-note">
+        {live
+          ? `Въведи го на клавиатурата до вратата и натисни #. Важи още ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} и отваря веднъж.`
+          : busy ? 'Взимам код…' : 'Кодът изтече.'}
+      </p>
+      {!live && !busy && <button className="v-btn" onClick={ask}>Нов код</button>}
+    </div>
+  )
+}
+
 /** Целият вход: телефон → код → личният QR. Ползват го /vrata/ и таб „Влез“ в /shop/. */
 export function Door({ compact = false }) {
   const [token, setToken] = useState(read)
@@ -75,6 +112,7 @@ export function Door({ compact = false }) {
   const [testCode, setTestCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [how, setHow] = useState('qr') // qr | pin — с какво влиза на вратата
 
   useEffect(() => { call('status').then((d) => d.mode && setMode(d.mode)) }, [])
   // Още ли е разпознат този телефон? (нова регистрация от друг телефон го гаси)
@@ -119,7 +157,7 @@ export function Door({ compact = false }) {
       )}
 
       <header className="v-head">
-        <h1>{step === 'ready' ? 'Твоят QR' : 'Влез в магазина'}</h1>
+        <h1>{step === 'ready' ? (how === 'pin' ? 'Твоят код' : 'Твоят QR') : 'Влез в магазина'}</h1>
         <p className="v-sub">Здраве и Сила · Брадистилов 10 · денонощно</p>
       </header>
 
@@ -167,9 +205,18 @@ export function Door({ compact = false }) {
 
       {step === 'ready' && (
         <section className="v-card v-ready">
-          {qrId ? <MyQr token={token} qrId={qrId} /> : <div className="v-qr"><div className="v-qr-empty" /></div>}
-          <p className="v-note">Покажи го на четеца до вратата. Сменя се на 30 секунди, затова снимка на екрана не отваря.</p>
-          {qrId && <p className="v-qrid">Номер {qrId}</p>}
+          {how === 'pin' ? (
+            <KeypadPin token={token} onError={setErr} />
+          ) : (
+            <>
+              {qrId ? <MyQr token={token} qrId={qrId} /> : <div className="v-qr"><div className="v-qr-empty" /></div>}
+              <p className="v-note">Покажи го на четеца до вратата. Сменя се на 30 секунди, затова снимка на екрана не отваря.</p>
+              {qrId && <p className="v-qrid">Номер {qrId}</p>}
+            </>
+          )}
+          <button className="v-link" onClick={() => { setErr(''); setHow(how === 'pin' ? 'qr' : 'pin') }}>
+            {how === 'pin' ? 'Покажи QR' : 'Код за клавиатурата'}
+          </button>
           <button className="v-link" onClick={forget} disabled={busy}>Забрави този телефон</button>
           {testing && <a className="v-link" href="/chetec/">Тестов четец (на втори телефон или лаптоп)</a>}
         </section>

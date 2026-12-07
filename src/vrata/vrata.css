@@ -55,6 +55,8 @@
 .v-qr-bar { width: min(100%, 300px); height: 4px; border-radius: 2px; background: var(--sunken); overflow: hidden; }
 .v-qr-bar span { display: block; height: 100%; background: var(--ink); transform-origin: left; transition: transform 250ms linear; }
 .v-qrid { margin: 0; font-family: var(--mono); font-size: 13px; color: var(--ink-2); letter-spacing: 0.08em; }
+.v-pin { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.v-pin-code { margin: 8px 0 0; font-family: var(--mono); font-size: 44px; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; color: var(--ink); }
 
 .v-err {
   margin: 0; padding: 10px 12px; border-radius: var(--r-md);

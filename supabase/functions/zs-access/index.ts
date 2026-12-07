@@ -6,6 +6,8 @@
 //   me     { token }               → qr_id, ако телефонът още е разпознат
 //   scan   { qr, reader, key }     → четецът при вратата: проверява QR-а, отключва, записва
 //   forget { token }               → гаси ключа на този телефон
+//   pin    { token }               → 6 цифри за клавиатурата при вратата (156): 2 мин., веднъж;
+//                                    четецът с клавиатура ги праща към scan като `qr`
 //   pair   { name }                → тестов четец (само в sim): връща reader + key
 //   ping   { reader, key }         → четецът казва „жив съм“, получава името си
 //
@@ -260,7 +262,11 @@ async function scan(body: Record<string, unknown>): Promise<Out> {
   if (!r) return { status: 401, error: 'Четецът не е разпознат.' }
   const reader = r.id
 
-  const m = /^ZS1\.([0-9A-F]{10})\.(\d{1,12})\.([A-Za-z0-9_-]{16})$/.exec(String(body.qr ?? '').trim())
+  // Клавиатура: 6 цифри (може и с # накрая) — кодът от „Код за клавиатурата“.
+  const digits = String(body.qr ?? '').trim().replace(/#$/, '')
+  if (/^\d{6}$/.test(digits)) return scanPin(reader, digits)
+
+  const m =/^ZS1\.([0-9A-F]{10})\.(\d{1,12})\.([A-Za-z0-9_-]{16})$/.exec(String(body.qr ?? '').trim())
   if (!m) return { status: 400, error: 'Това не е QR за вратата.' }
   const [, qrId, wRaw, mac] = m
   const w = Number(wRaw)
@@ -293,6 +299,79 @@ async function scan(body: Record<string, unknown>): Promise<Out> {
   return { status: 200, ok: true, door: DOOR, qr: qrId }
 }
 
+// ── Кодът за клавиатурата (156) ─────────────────────────────────────────────
+// Регистриран телефон иска 6 цифри; те важат 2 минути и отварят веднъж.
+// Четецът с клавиатура праща цифрите като `qr` към scan. Без SMS при всяко влизане.
+const PIN_MS = 2 * 60e3
+const pinHash = (code: string) => sha(`${PEPPER}:pin:${code}`)
+
+async function pin(body: Record<string, unknown>): Promise<Out> {
+  const token = String(body.token ?? '')
+  if (token.length < 20) return { status: 401, error: 'Телефонът не е разпознат. Влез с номер.' }
+  const { data: dev } = await db.from('zs_devices')
+    .select('id, revoked_at, customer:zs_customers(id, blocked)').eq('token_hash', await sha(token)).maybeSingle()
+  // deno-lint-ignore no-explicit-any
+  const cust = (dev as any)?.customer
+  if (!dev || dev.revoked_at || !cust) return { status: 401, error: 'Телефонът не е разпознат. Влез с номер.' }
+  if (cust.blocked) return { status: 403, error: 'Достъпът за този номер е спрян.' }
+
+  const { count } = await db.from('zs_pins').select('id', { count: 'exact', head: true })
+    .eq('device_id', dev.id).gt('created_at', new Date(Date.now() - 15 * 60e3).toISOString())
+  if ((count ?? 0) >= 10) return { status: 429, error: 'Много кодове за кратко. Изчакай малко.' }
+
+  // Старият неизползван код на този телефон спира да важи.
+  const nowIso = new Date().toISOString()
+  await db.from('zs_pins').update({ expires_at: nowIso }).eq('device_id', dev.id).is('used_at', null).gt('expires_at', nowIso)
+
+  // Два активни кода не бива да съвпадат: при съвпадение се тегли нов.
+  for (let i = 0; i < 5; i++) {
+    const code = randomCode(), h = await pinHash(code)
+    const { count: clash } = await db.from('zs_pins').select('id', { count: 'exact', head: true })
+      .eq('code_hash', h).is('used_at', null).gt('expires_at', nowIso)
+    if (clash) continue
+    const expires = new Date(Date.now() + PIN_MS).toISOString()
+    const { error } = await db.from('zs_pins').insert({ customer_id: cust.id, device_id: dev.id, code_hash: h, expires_at: expires })
+    if (error) return { status: 500, error: 'Не се записа. Опитай пак.' }
+    return { status: 200, ok: true, pin: code, expires_at: expires }
+  }
+  return { status: 503, error: 'Опитай пак след малко.' }
+}
+
+async function scanPin(reader: string, code: string): Promise<Out> {
+  const log = (customer_id: string | null, device_id: string | null, ok: boolean, reason: string | null) =>
+    db.from('zs_entries').insert({ customer_id, device_id, ok, door: DOOR, reason, method: 'pin', reader })
+
+  // Срещу налучкване: 5 грешни кода от един четец за 5 минути → спира за малко.
+  const { count: bad } = await db.from('zs_entries').select('id', { count: 'exact', head: true })
+    .eq('reader', reader).eq('reason', 'bad_pin').gt('created_at', new Date(Date.now() - 5 * 60e3).toISOString())
+  if ((bad ?? 0) >= 5) return { status: 429, error: 'Много грешни кодове. Изчакай 5 минути.' }
+
+  const nowIso = new Date().toISOString()
+  const { data: p } = await db.from('zs_pins').select('id, customer_id, device_id')
+    .eq('code_hash', await pinHash(code)).is('used_at', null).gt('expires_at', nowIso).limit(1).maybeSingle()
+  if (!p) { await log(null, null, false, 'bad_pin'); return { status: 403, error: 'Грешен или изтекъл код.' } }
+
+  // Отваря веднъж: маркира се, преди вратата да щракне.
+  const { data: took } = await db.from('zs_pins').update({ used_at: nowIso }).eq('id', p.id).is('used_at', null).select('id')
+  if (!took?.length) return { status: 403, error: 'Кодът вече е използван.' }
+
+  const { data: cust } = await db.from('zs_customers').select('blocked, qr_id').eq('id', p.customer_id).maybeSingle()
+  const { data: dev } = await db.from('zs_devices').select('revoked_at').eq('id', p.device_id).maybeSingle()
+  if (!cust || cust.blocked || !dev || dev.revoked_at) {
+    await log(p.customer_id, p.device_id, false, 'blocked')
+    return { status: 403, error: 'Достъпът за този номер е спрян.' }
+  }
+
+  const fail = await openDoor()
+  await log(p.customer_id, p.device_id, !fail, fail)
+  await db.from('zs_devices').update({ last_used_at: nowIso }).eq('id', p.device_id)
+  if (fail) {
+    console.error('zs-access door', fail)
+    return { status: 502, error: 'Вратата не отговаря. Опитай пак.' }
+  }
+  return { status: 200, ok: true, door: DOOR, qr: cust.qr_id, method: 'pin' }
+}
+
 async function forget(body: Record<string, unknown>): Promise<Out> {
   const token = String(body.token ?? '')
   if (token) await db.from('zs_devices').update({ revoked_at: new Date().toISOString() }).eq('token_hash', await sha(token))
@@ -318,6 +397,7 @@ Deno.serve(async (req) => {
       case 'pair': out = await pair(body); break
       case 'ping': out = await ping(body); break
       case 'forget': out = await forget(body); break
+      case 'pin': out = await pin(body); break
       default: out = { status: 400, error: 'action' }
     }
     const { status, ...rest } = out
