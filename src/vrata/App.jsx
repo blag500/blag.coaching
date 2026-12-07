@@ -158,7 +158,7 @@ export function Door({ compact = false }) {
 
       <header className="v-head">
         <h1>{step === 'ready' ? (how === 'pin' ? 'Твоят код' : 'Твоят QR') : 'Влез в магазина'}</h1>
-        <p className="v-sub">Здраве и Сила · Брадистилов 10 · денонощно</p>
+        <p className="v-sub">Здраве и Сила · денонощно</p>
       </header>
 
       {step === 'phone' && (

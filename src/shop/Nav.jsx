@@ -74,7 +74,7 @@ function Links({ products, deals, current, onGo }) {
         <a key={g.id} href={`#/c/all?goal=${g.id}`} onClick={onGo} className={styles.row}><Icon name={g.id} size={20} />{g.label}</a>
       ))}
 
-      <p className={styles.group}>Магазинът на Брадистилов 10</p>
+      <p className={styles.group}>Магазинът</p>
       <a href="#/vhod" onClick={onGo} aria-current={is('#/vhod')} className={styles.row}><Icon name="qr" size={20} />Влез с QR</a>
 
       <p className={styles.group}>Поръчка</p>
