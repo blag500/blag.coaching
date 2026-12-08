@@ -51,3 +51,7 @@ verify_jwt = false
 # разписанието всяка минута (fire_tablo_remind) с x-bot-secret, без JWT.
 [functions.tablo-remind]
 verify_jwt = false
+
+# tablo-money се вика от разписанието всеки час (x-bot-secret, без JWT) и от собственика с вход.
+[functions.tablo-money]
+verify_jwt = false
