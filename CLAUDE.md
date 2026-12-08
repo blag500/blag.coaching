@@ -237,6 +237,13 @@ METRO с макросите на 100 г (`per100`) и грамаж (`net_g`); г
 **Истинският четец** е `hardware/chetec-pi/chetec.py` (Raspberry Pi + QR скенер + реле, README до него):
 същото като `/chetec/`, но на място; с `ZS_DOOR = local` сървърът само казва „ok“ и релето е на устройството.
 
+**Обектът в 3D** (`/obekt/`): моделът на магазина (three.js), лично за собственика, с парола.
+Repo-то е публично, а моделът показва подредбата и къде камерите не виждат, затова в
+`public/obekt/index.html` е само шифърът (AES-GCM, ключ от паролата през PBKDF2) и формата за паролата;
+телефонът помни ключа. Източникът е извън repo-то (`D:lag-ai\studentskiazpredelenied\oborudvane-3d.html`
++ `produkti.jpg`), паролата — в `D:lag-ai\obekt\parola.txt`. След промяна в модела:
+`node scripts/build-obekt.mjs`, после commit. Не се отваря по http — шифърът иска https.
+
 **Библиотека** (`/biblioteka/`, `biblioteka/index.html` → `src/biblioteka/`): всички
 страници на сайта на едно място — девети вход на Vite, простата система, без service
 worker. Всяка карта: отвори, нов таб, QR (за отваряне на друго устройство), проверка дали

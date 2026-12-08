@@ -35,6 +35,7 @@ export const GROUPS = [
     pages: [
       { path: '/shop/', name: 'Магазинът', tag: 'live', note: 'Каталог и каса (Stripe).',
         tries: [{ path: '/shop/#/c/all', note: 'целият асортимент' }] },
+      { path: '/obekt/', name: 'Обектът в 3D', tag: 'own', note: 'Моделът на магазина: разходка, турникет, камери. С парола — в repo-то е само шифърът.' },
       { path: '/vrata/', name: 'Вратата', tag: 'test', note: 'Телефон → SMS код веднъж → личният QR.', check: 'zs' },
       { path: '/chetec/', name: 'Четецът', tag: 'test', note: 'На мястото на QR четеца при вратата: камера, бравата, записът.', check: 'zs' },
     ],

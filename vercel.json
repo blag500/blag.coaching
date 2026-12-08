@@ -45,6 +45,10 @@
       "destination": "/biblioteka/index.html"
     },
     {
+      "source": "/obekt/",
+      "destination": "/obekt/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
@@ -103,6 +107,11 @@
     {
       "source": "/biblioteka",
       "destination": "/biblioteka/",
+      "permanent": false
+    },
+    {
+      "source": "/obekt",
+      "destination": "/obekt/",
       "permanent": false
     }
   ],
