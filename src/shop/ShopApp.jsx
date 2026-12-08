@@ -5,7 +5,7 @@ import Catalog from './Catalog.jsx'
 import Home from './Home.jsx'
 import Product from './Product.jsx'
 import { Cart, Checkout, Thanks } from './Checkout.jsx'
-import { Splash, Wordmark } from './Brand.jsx'
+import { Fascia, Splash, Wordmark } from './Brand.jsx'
 import { NavDrawer, NavRail, TabBar } from './Nav.jsx'
 import { useHideOnScroll } from '../hooks/useHideOnScroll'
 import { Icon } from './ui'
@@ -136,7 +136,11 @@ export default function ShopApp() {
             <Icon name="menu" size={22} stroke={2} />
           </button>
           <a href="#/" className={styles.brand} aria-label="здраве и сила — към началото">
-            <Wordmark size={19} className={bump ? 'zs-beat' : ''} key={bump} />
+            <Fascia size={19} className={bump ? 'zs-beat' : ''} key={bump} />
+          </a>
+          {/* Влизането в обекта се вижда на всеки екран и на всяка ширина (08.12). */}
+          <a href="#/vhod" className={styles.doorBtn} aria-current={route.page === 'vhod' ? 'page' : undefined} aria-label="Влез с QR">
+            <Icon name="qr" size={20} stroke={2} /><span>Влез с QR</span>
           </a>
           <a href="#/cart" className={`${styles.cartBtn} ${count ? styles.cartFull : ''}`} aria-label={`Количка, ${count} продукта`}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

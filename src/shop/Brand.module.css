@@ -19,6 +19,23 @@
 .word > span { display: block; line-height: 0.74; padding-top: 0.02em; }
 .inline { display: block; }
 
+/* Челото: кръглата табела със знака + името (Р23). */
+.fascia { display: inline-flex; align-items: center; gap: 0.5em; line-height: 1; }
+.disc {
+  display: grid; place-items: center; flex: none;
+  width: 1.7em; height: 1.7em; border-radius: 50%;
+  background: var(--on-brand);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--on-brand) 35%, transparent);
+}
+.disc .mark { fill: var(--brand); }
+.name {
+  font-family: 'Fira Sans Extra Condensed', var(--logo);
+  font-style: italic; font-weight: 800; letter-spacing: 0.015em;
+  color: var(--on-brand); white-space: nowrap;
+  font-size: 1.12em;
+}
+.name i { font-weight: 300; padding: 0 0.04em; }
+
 /* Знакът удря веднъж като сърце, когато нещо влезе в количката (класът го слага ShopApp). */
 :global(.zs-beat) .mark {
   transform-box: fill-box;

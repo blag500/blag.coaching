@@ -18,6 +18,18 @@ export function Mark({ size = 32, mono = false, className = '', title }) {
   )
 }
 
+/** Челото (Р23, 07.12): знакът на кръгла табела отделно, до него само името —
+ *  „ЗДРАВЕ & СИЛА“ в наклонен Fira Sans Extra Condensed, „&“ тънък курсив.
+ *  Овес върху зелено, както на фасадата. Ползва се в хедъра. */
+export function Fascia({ size = 22, className = '' }) {
+  return (
+    <span className={`${styles.fascia} ${className}`} style={{ fontSize: size }}>
+      <span className={styles.disc}><Mark size={Math.round(size * 1.05)} /></span>
+      <span className={styles.name}>ЗДРАВЕ <i>&amp;</i> СИЛА</span>
+    </span>
+  )
+}
+
 /** „ЗДРАВЕ [знак] СИЛА“ — като на табелата: главни букви, знакът между думите,
  *  центриран по височината на главните. */
 export function Wordmark({ size = 20, className = '' }) {

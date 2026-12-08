@@ -112,6 +112,17 @@ export default function Home({ products, deals, onAdd }) {
         </section>
       )}
 
+      <section className={styles.store} aria-labelledby="store-h">
+        <p className={styles.storeKicker}>Обектът · скоро</p>
+        <h2 id="store-h" className={styles.storeTitle}>Денонощно, на самообслужване.</h2>
+        <ul className={styles.storeFacts}>
+          <li><Icon name="qr" size={22} stroke={2} /><span><b>Влизаш с QR</b> от телефона. Номерът се потвърждава веднъж.</span></li>
+          <li><Icon name="cart" size={22} stroke={2} /><span><b>Плащаш на касата</b> с карта, сам.</span></li>
+          <li><Icon name="clock" size={22} stroke={2} /><span><b>24 часа, 7 дни.</b> Хладилните витрини и готовата храна са само на място.</span></li>
+        </ul>
+        <a href="#/vhod" className={styles.storeCta}><Icon name="qr" size={20} stroke={2} />Влез с QR</a>
+      </section>
+
       <section className={styles.home}>
         <h2 className={styles.display}>Добавки и храна.</h2>
 
