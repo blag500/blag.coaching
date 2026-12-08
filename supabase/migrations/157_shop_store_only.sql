@@ -1,8 +1,13 @@
--- 158_shop_store_only.sql — „само в обекта“ (08.12.2026).
+-- 157_shop_store_only.sql — „само в обекта“ (08.12.2026).
 --
--- Пресните продукти (млечни, яйца, хляб, сандвичи, 157) са с таг store_only: виждат се
+-- Пресните продукти (млечни, яйца, хляб, сандвичи, 158) са с таг store_only: виждат се
 -- на сайта, но не влизат в количката. Касата (shop-checkout) ги отказва; тук и
 -- седмичните промоции ги прескачат. Тялото е това от 141 с един ред повече.
+
+-- Новите видове от асортимента на обекта: напитки, хладилна витрина, аксесоари.
+alter table public.shop_products drop constraint if exists shop_products_category_check;
+alter table public.shop_products add constraint shop_products_category_check check (category in
+  ('protein', 'creatine', 'amino', 'preworkout', 'vitamins', 'electrolytes', 'snacks', 'pantry', 'drinks', 'fresh', 'gear'));
 
 create or replace function public.rotate_shop_deals(p_from timestamptz default null)
 returns integer

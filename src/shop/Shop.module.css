@@ -1737,7 +1737,7 @@ a.goal { text-decoration: none; }
   .storeCta { grid-column: 2; grid-row: 1 / span 3; align-self: end; }
 }
 
-/* „Само в обекта“ (158): на картата вместо „+“, на продукта вместо „Добави“. */
+/* „Само в обекта“ (157): на картата вместо „+“, на продукта вместо „Добави“. */
 .storeOnly {
   align-self: center; justify-self: end;
   padding: 6px 10px; border-radius: var(--r-pill);

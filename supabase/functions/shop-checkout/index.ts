@@ -83,7 +83,7 @@ async function create(body: Record<string, unknown>, origin: string) {
     const p = byId.get(clean(l.id, 80))
     const qty = Math.floor(Number(l.qty))
     if (!p || !p.active) return { status: 409, error: 'Някой от продуктите вече не се предлага.' }
-    // Пресните (158) са само на място — не пътуват с куриер.
+    // Пресните (157) са само на място — не пътуват с куриер.
     if ((p.tags ?? []).includes('store_only')) return { status: 409, error: `„${p.name}“ е само в обекта — не се доставя.` }
     if (!(qty >= 1 && qty <= 50)) return { status: 400, error: 'Невалидно количество.' }
     const flavor = l.flavor ? clean(l.flavor, 80) : null
