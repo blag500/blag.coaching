@@ -66,7 +66,7 @@ async function create(body: Record<string, unknown>, origin: string) {
   if (method.needs !== 'none' && details.length < 4) return { status: 400, error: 'Липсва адрес или офис за доставката.' }
 
   const ids = [...new Set(lines.map((l) => clean(l.id, 80)))]
-  const { data: products } = await db.from('shop_products').select('id, name, size_label, price_cents, flavors, active').in('id', ids)
+  const { data: products } = await db.from('shop_products').select('id, name, size_label, price_cents, flavors, tags, active').in('id', ids)
   const byId = new Map((products ?? []).map((p) => [p.id, p]))
   // Промоцията на седмицата (140): важи само докато е в срока — цената е тази
   // от базата, не каквото е показал браузърът.
@@ -83,6 +83,8 @@ async function create(body: Record<string, unknown>, origin: string) {
     const p = byId.get(clean(l.id, 80))
     const qty = Math.floor(Number(l.qty))
     if (!p || !p.active) return { status: 409, error: 'Някой от продуктите вече не се предлага.' }
+    // Пресните (158) са само на място — не пътуват с куриер.
+    if ((p.tags ?? []).includes('store_only')) return { status: 409, error: `„${p.name}“ е само в обекта — не се доставя.` }
     if (!(qty >= 1 && qty <= 50)) return { status: 400, error: 'Невалидно количество.' }
     const flavor = l.flavor ? clean(l.flavor, 80) : null
     if (flavor && !p.flavors.includes(flavor)) return { status: 409, error: `Вкусът „${flavor}“ го няма.` }

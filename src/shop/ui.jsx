@@ -20,9 +20,16 @@ export const CATEGORIES = [
   { id: 'preworkout', label: 'Преди тренировка' },
   { id: 'vitamins', label: 'Витамини' },
   { id: 'electrolytes', label: 'Електролити' },
-  { id: 'snacks', label: 'Снаксове' },
+  { id: 'drinks', label: 'Напитки' },
+  { id: 'snacks', label: 'Барове и снаксове' },
   { id: 'pantry', label: 'За готвене' },
+  // Пресните (млечни, яйца, хляб, сандвичи) са само в обекта — таг store_only (157).
+  { id: 'fresh', label: 'Хладилна витрина' },
+  { id: 'gear', label: 'Аксесоари' },
 ]
+
+/** Само в обекта: вижда се, но не влиза в количката — не пътува с куриер. */
+export const storeOnly = (p) => Boolean(p?.tags?.includes('store_only'))
 
 export const TAGS = [
   { id: 'vegan', label: 'Веган' },

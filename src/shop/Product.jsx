@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { euro } from './cart'
 import { arrivalText, cutoffNote } from './delivery'
-import { Icon, Stepper, factsFor, unitPrice, unitValue } from './ui'
+import { Icon, Stepper, factsFor, storeOnly, unitPrice, unitValue } from './ui'
 import styles from './Shop.module.css'
 
 /* Продуктът. Фактите са едри числа (сравнява се с цифри), размерите са редове
@@ -102,6 +102,12 @@ export default function Product({ product, products, delivery, onAdd }) {
           </fieldset>
         )}
 
+        {storeOnly(product) ? (
+          <div className={styles.storeOnlyBox}>
+            <p><b>Само в обекта.</b> Пресните продукти не пътуват с куриер — взимаш ги от хладилната витрина на място.</p>
+            <a href="#/vhod" className={styles.storeCta}><Icon name="qr" size={20} stroke={2} />Влез с QR</a>
+          </div>
+        ) : <>
         <div className={styles.buyRow} ref={buyRef}>
           <Stepper value={qty} onChange={setQty} label={product.name} min={1} />
           <button type="button" className={`${styles.primary} ${added ? styles.primaryDone : ''}`} disabled={need} onClick={add}>
@@ -113,9 +119,10 @@ export default function Product({ product, products, delivery, onAdd }) {
           {courier && <li><b>Еконт или Спиди</b> — {arrivalText('office')}{cutoff ? ', ако поръчаш до 15:00' : ''} · 0 € над {euro(courier.free_from_cents)}</li>}
           {sofia && <li><b>До вратата в София</b> — {arrivalText('sofia').replace('до вратата ', '')} · 0 € над {euro(sofia.free_from_cents)}</li>}
         </ul>
+        </>}
       </div>
 
-      {docked && (
+      {docked && !storeOnly(product) && (
         <div className={styles.dock}>
           <span className={styles.dockPrice}>{euro(product.price_cents * qty)}{flavor ? <small>{flavor}</small> : null}</span>
           <button type="button" className={`${styles.primary} ${added ? styles.primaryDone : ''}`}
