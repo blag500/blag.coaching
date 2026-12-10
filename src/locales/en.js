@@ -3245,4 +3245,5 @@ export default {
   'next.msg.one':          'You have a new message',
   'next.msg.many':         'You have new messages',
   'exp.learn.desc':        'Daily quiz on food and training',
+  'fs.modesAria':          'Ways to log',
 }

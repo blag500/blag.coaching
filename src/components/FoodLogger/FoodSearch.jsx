@@ -140,50 +140,68 @@ function resizeImage(file, maxDim = 900, maxBytes = 700_000) {
   })
 }
 
+/* По ред на употреба: търсенето, после каквото вече си ял, после останалото. */
+const MODES = [
+  { id: 'ai' },
+  { id: 'history', key: 'fs.mode.history' },
+  { id: 'recipes', key: 'fs.mode.recipes' },
+  { id: 'manual',  key: 'fs.mode.manual'  },
+  { id: 'draft',   key: 'fs.mode.draft'   },
+  { id: 'carry',   key: 'fs.mode.carry'   },
+]
+
+const MODE_PATHS = {
+  ai:      <><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.2" y2="16.2" /></>,
+  history: <><path d="M3 12a9 9 0 1 0 3-6.7" /><polyline points="3 4 3 9 8 9" /><polyline points="12 7 12 12 15.5 14" /></>,
+  recipes: <><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z" /><line x1="8" y1="9" x2="15" y2="9" /><line x1="8" y1="13" x2="13" y2="13" /></>,
+  manual:  <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></>,
+  draft:   <><rect x="4" y="3" width="16" height="18" rx="2" /><line x1="8" y1="8" x2="16" y2="8" /><line x1="8" y1="12" x2="16" y2="12" /><line x1="8" y1="16" x2="12" y2="16" /></>,
+  carry:   <><rect x="3" y="5" width="18" height="16" rx="2" /><line x1="3" y1="10" x2="21" y2="10" /><line x1="8" y1="3" x2="8" y2="7" /><line x1="16" y1="3" x2="16" y2="7" /><polyline points="10 15 13 17.5 10 20" transform="translate(0 -2)" /></>,
+}
+function ModeIcon({ id }) {
+  return (
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {MODE_PATHS[id]}
+    </svg>
+  )
+}
+
 export default function FoodSearch({ onAdd, onAddRaw, meal, onMealChange, totals = {}, targets = {}, date }) {
   const { t } = useSettings()
   const [mode, setMode] = useState('ai')
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.modeBar}>
-        {[
-          { id: 'ai',      label: 'AI',      icon: '◈' },
-          /* Баркодът вече не е раздел: той стои до ЯСТИЕ и ЕТИКЕТ, при
-             другите два начина да снимаш храна вместо да я описваш. Мястото
-             му тук се връща на ръчното въвеждане, което беше написано, но
-             никъде не се отваряше. */
-          { id: 'manual',  label: t('fs.mode.manual'),  icon: <Pictogram name="hand" size={15} /> },
-          { id: 'history', label: t('fs.mode.history'), icon: '↺' },
-          { id: 'draft',   label: t('fs.mode.draft'),   icon: '✎' },
-          /* Ботът излезе оттук и си има свой екран в чекмеджето. Той служи за
-             много повече от храна, а тази решетка е за начините да впишеш
-             ядене — раздел, който отговаря на „защо теглото стои", няма място
-             между ръчното въвеждане и рецептите. */
-          { id: 'recipes', label: t('fs.mode.recipes'), icon: '≡' },
-          /* Пренасянето беше картичка, която се показваше само при празен ден и
-             сама избираше кой ден да вземе — най-скорошния с храна. Значи
-             неделята, в която си ял както трябва, не можеше да се избере, ако
-             вчера си хапнал един банан. Тук е раздел като останалите и денят е
-             избор. */
-          { id: 'carry',   label: t('fs.mode.carry'),   icon: <Pictogram name="calendar" size={15} /> },
-        ].map(m => (
+      {/* Начините да впишеш храна — един ред, не решетка.
+          До 10.12.2026 бяха шест големи плочки на два реда над полето: сто и
+          петдесет пиксела избор, преди да стигнеш до писането, а с бутона за
+          търсене и трите за снимка под него — десет входа на един екран.
+          Търсенето е начинът, който се ползва; останалите са на един ред,
+          подредени по това колко често трябват. Знаците са рисувани —
+          бяха смес от рисунки и букви (◈ ↺ ✎ ≡). */}
+      <div className={styles.modeBar} role="tablist" aria-label={t('fs.modesAria')}>
+        {MODES.map(m => (
           <button
             key={m.id}
+            role="tab"
+            aria-selected={mode === m.id}
             className={`${styles.modeBtn} ${mode === m.id ? styles.modeBtnActive : ''}`}
             onClick={() => setMode(m.id)}
             type="button"
           >
-            <span className={styles.modeBtnIcon}>{m.icon}</span>
-            <span>{m.label}</span>
+            <span className={styles.modeBtnIcon}><ModeIcon id={m.id} /></span>
+            <span>{m.id === 'ai' ? 'AI' : t(m.key)}</span>
           </button>
         ))}
       </div>
 
-      {mode === 'ai'      && <AiMode onAdd={onAdd} onAddRaw={onAddRaw} meal={meal} onMealChange={onMealChange} onAdded={() => setMode('history')} onScanBarcode={() => setMode('barcode')} />}
+      {mode === 'ai'      && <AiMode onAdd={onAdd} onAddRaw={onAddRaw} meal={meal} onMealChange={onMealChange} /* След вписване полето остава на търсенето, празно и готово за следващото.
+         Дотук прехвърляше на ИСТОРИЯ — а второто нещо от същото ядене почти
+         никога не е в историята. Вписаното се вижда в дневника отдолу. */
+        onScanBarcode={() => setMode('barcode')} />}
       {mode === 'history' && <HistoryMode onAddRaw={onAddRaw} meal={meal} onMealChange={onMealChange} />}
       {mode === 'manual'  && <ManualMode onAddRaw={onAddRaw} meal={meal} onMealChange={onMealChange} />}
-      {mode === 'barcode' && <BarcodeMode onAddRaw={onAddRaw} meal={meal} onMealChange={onMealChange} onAdded={() => setMode('history')} onCancel={() => setMode('ai')} />}
+      {mode === 'barcode' && <BarcodeMode onAddRaw={onAddRaw} meal={meal} onMealChange={onMealChange} onAdded={() => setMode('ai')} onCancel={() => setMode('ai')} />}
       {mode === 'draft'   && <DraftMode onAddRaw={onAddRaw} totals={totals} targets={targets} />}
       {mode === 'recipes' && <RecipeList onAddRaw={onAddRaw} />}
       {mode === 'carry'   && <CarryDay onAddRaw={onAddRaw} date={date} />}

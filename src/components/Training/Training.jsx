@@ -635,22 +635,6 @@ export default function Training({ onMenuOpen, onNavigate }) {
     )
   }
 
-  // ── Progression (blocks compared, sets edited) ──
-
-  if (view === 'progression') {
-    return (
-      <div className={styles.page}>
-        <AppHeader
-          onBack={() => setView('home')}
-          title={t('tr.progressionHeader')}
-        />
-        <ProgressionView onClose={() => setView('home')} blocks={blocks} />
-      </div>
-    )
-  }
-
-  // ── Logging ──
-
   if (view === 'session') {
     const rest = isRestBlock(selectedBlock)
     return (

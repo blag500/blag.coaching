@@ -59,7 +59,6 @@ export default function NutritionCards({ onNavigate, onMenuOpen }) {
   const pullPct   = Math.min(distance / 68, 1)
   const showPull  = distance > 4
 
-  const firstName = (profile?.name || '').split(' ')[0].toUpperCase()
   const dailyQuote = t(`nutr.quote.${new Date().getDay() % 7}`)
 
   return (
@@ -78,7 +77,9 @@ export default function NutritionCards({ onNavigate, onMenuOpen }) {
       )}
       <AppHeader
         onMenuOpen={onMenuOpen}
-        title={firstName || 'BLAG'}
+        /* Името на мястото, не на човека. Поздравът с името вече е на „Днес“;
+           тук заглавието казваше „ТЕСТ“ на екран за храна. */
+        title={t('nav.nutrition')}
         avatarUrl={profile?.avatar_url}
         avatarInitial={(profile?.name || '?')[0].toUpperCase()}
         onAvatarClick={() => onNavigate('profile')}
