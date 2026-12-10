@@ -27,13 +27,14 @@ import styles from './Profile.module.css'
 /* Редакторът на плана е на треньора; клиентският профил не бива да го тегли. */
 const TrainingEditor = lazy(() => import('../Coach/TrainingEditor'))
 import { loc } from '../../utils/locale'
+import { localISO, localISOOffset } from '../../utils/date'
 
   function calcStreak(history) {
   let streak = 0
   for (let i = 0; i < 365; i++) {
     const d = new Date()
     d.setDate(d.getDate() - i)
-    const iso = d.toISOString().slice(0, 10)
+    const iso = localISO(d)
     const e = history.get(iso)
     if (e && e.completed === e.total && e.total > 0) streak++
     else break
@@ -193,7 +194,7 @@ export default function Profile({ onMenuOpen, onNavigate }) {
   const filteredWeights = useMemo(() => {
     const days = RANGE_DAYS[weightRange]
     if (!days) return weights
-    const cutoff = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10)
+    const cutoff = localISOOffset(-days)
     return weights.filter(w => w.date >= cutoff)
   }, [weights, weightRange])
 

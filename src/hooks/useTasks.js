@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
+import { localISO } from '../utils/date'
 
 export function useTasks() {
   const { user } = useAuth()
@@ -124,7 +125,7 @@ export function useClientTasks(clientId) {
 }
 
 function sortTasks(list) {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = localISO()
   return [...list].sort((a, b) => {
     if (a.done !== b.done) return a.done ? 1 : -1
     const da = a.due_date ?? '9999'

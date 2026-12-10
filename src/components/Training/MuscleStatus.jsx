@@ -3,6 +3,7 @@ import { classifyMuscle, GROUP_LABEL_KEYS, RECOVERY_H } from '../../utils/recove
 import { agoLabel } from '../../utils/training'
 import { useSettings } from '../../contexts/SettingsContext'
 import styles from './MuscleStatus.module.css'
+import { localISO } from '../../utils/date'
 
 // Green, amber, red — the same three steps and the same thresholds the
 // readiness ring uses, so a percentage means the same thing wherever it is
@@ -58,7 +59,7 @@ export default function MuscleStatus({ completions, recovery }) {
     // squares to count.
     const since = new Date()
     since.setDate(since.getDate() - 27)
-    const cutoff = since.toISOString().slice(0, 10)
+    const cutoff = localISO(since)
     const recent = new Set(
       completions.filter(c => c.completed_date >= cutoff).map(c => c.completed_date)
     ).size

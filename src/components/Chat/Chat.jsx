@@ -84,6 +84,8 @@ export default function Chat({ clientId, clientName, onClose }) {
 
   useEffect(() => {
     const id = setInterval(async () => {
+      // Скрит екран не пита — връщането в приложението догонва само.
+      if (document.visibilityState !== 'visible') return
       const since = lastAtRef.current
       if (!since) return
       const { data } = await fetchNewMessages(otherUserId, since)

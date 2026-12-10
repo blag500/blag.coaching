@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
+import { localISO } from '../utils/date'
 
-const TODAY = () => new Date().toISOString().slice(0, 10)
+const TODAY = () => localISO()
 
 export function useWaterLog(target = 8) {
   const { user } = useAuth()

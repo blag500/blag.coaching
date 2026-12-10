@@ -7,6 +7,7 @@ import { useSettings } from '../contexts/SettingsContext'
 import styles from './Recovery.module.css'
 import { loc, monthNames, dayNames } from '../utils/locale'
 import AppHeader from '../components/AppHeader/AppHeader'
+import { localISO } from '../utils/date'
 
 /* Имената идват от Intl, не от закован масив: списък, който трябва да се
    допише при всеки нов език, е списък, който някой ще забрави. */
@@ -146,7 +147,7 @@ function RecoveryCalendar({ logs }) {
   const today = new Date()
   const [year, setYear]   = useState(today.getFullYear())
   const [month, setMonth] = useState(today.getMonth())
-  const todayStr = today.toISOString().slice(0, 10)
+  const todayStr = localISO(today)
 
   const logMap = useMemo(() => {
     const m = {}

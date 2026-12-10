@@ -12,9 +12,10 @@ import styles from './Compliance.module.css'
 import { loc } from '../../utils/locale'
 import { useSettings } from '../../contexts/SettingsContext'
 import AppHeader from '../AppHeader/AppHeader'
+import { localISO } from '../../utils/date'
 
 function todayKey() {
-  return new Date().toISOString().slice(0, 10)
+  return localISO()
 }
 
 function calcCelebStreak(history) {
@@ -23,7 +24,7 @@ function calcCelebStreak(history) {
   for (let i = 1; i < 365; i++) {
     const d = new Date(today)
     d.setDate(d.getDate() - i)
-    const iso = d.toISOString().slice(0, 10)
+    const iso = localISO(d)
     const entry = history.get(iso)
     if (entry && entry.completed === entry.total) streak++
     else break

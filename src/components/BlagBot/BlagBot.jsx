@@ -11,6 +11,7 @@ import KnowledgePanel from './KnowledgePanel'
 import { enqueueQuestion, dropQuestion, queued } from './botQueue'
 import { useDictation, dictationSupported } from './useDictation'
 import styles from './BlagBot.module.css'
+import { localISO } from '../../utils/date'
 
 /**
  * Благ Бот.
@@ -41,7 +42,7 @@ const MAX_ROWS_PX = 128
 // ─── Паметта на разговора, за да не започва от нула при всяко влизане ────────
 
 function todayStr() {
-  return new Date().toISOString().slice(0, 10)
+  return localISO()
 }
 
 /* Ключът носи деня: разговорът за вчерашния прием не помага днес, а и списък,

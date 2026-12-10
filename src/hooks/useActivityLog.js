@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { tr } from '../utils/locale'
 import { useAuth } from '../contexts/AuthContext'
+import { localISO } from '../utils/date'
 
 export const MET_ACTIVITIES = [
   { id: 'run',      labelKey: 'activity.run',            met: 8.0 },
@@ -31,9 +32,9 @@ export function calcKcal(met, weightKg, minutes) {
 }
 
 function toDateStr(date) {
-  if (!date) return new Date().toISOString().slice(0, 10)
+  if (!date) return localISO()
   if (typeof date === 'string') return date.slice(0, 10)
-  return date.toISOString().slice(0, 10)
+  return localISO(date)
 }
 
 export function useActivityLog(date) {

@@ -6,12 +6,13 @@ import { useSettings } from '../../contexts/SettingsContext'
 import styles from './LearnPage.module.css'
 import Pictogram from '../Pictogram/Pictogram'
 import AppHeader from '../AppHeader/AppHeader'
+import { localISO, localISOOffset } from '../../utils/date'
 
 // ── Helpers ───────────────────────────────────────────────────
 const QUIZ_SIZE = 10  // cards per session
 
 function todayStr() {
-  return new Date().toISOString().slice(0, 10)
+  return localISO()
 }
 
 const LS_KEY = 'blag_learn_progress'
@@ -67,7 +68,7 @@ export default function LearnPage({ onMenuOpen }) {
 
   async function fetchHistory() {
     if (!user) return []
-    const since = new Date(Date.now() - 27 * 86400000).toISOString().slice(0, 10)
+    const since = localISOOffset(-27)
     const { data } = await supabase
       .from('quiz_results')
       .select('date, correct, total, completed_at')
@@ -332,7 +333,7 @@ function HistoryView({ todayResult, history, onReplay, onMenuOpen }) {
   // Build 28-day calendar array
   const calDays = Array.from({ length: 28 }, (_, i) => {
     const d = new Date(Date.now() - (27 - i) * 86400000)
-    return d.toISOString().slice(0, 10)
+    return localISO(d)
   })
 
   const resultMap = {}

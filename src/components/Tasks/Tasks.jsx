@@ -9,9 +9,10 @@ import { useSettings } from '../../contexts/SettingsContext'
 import styles from './Tasks.module.css'
 import { loc } from '../../utils/locale'
 import AppHeader from '../AppHeader/AppHeader'
+import { localISO, localISOOffset } from '../../utils/date'
 
-const TODAY = () => new Date().toISOString().slice(0, 10)
-const IN7   = () => new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10)
+const TODAY = () => localISO()
+const IN7   = () => localISOOffset(6)
 
 function getTimeBucket(due_date) {
   if (!due_date) return 'later'

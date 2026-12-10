@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import styles from './CalorieBalancer.module.css'
 import { useSettings } from '../../contexts/SettingsContext'
 import { loc } from '../../utils/locale'
+import { localISO } from '../../utils/date'
 
 const DAY = 86_400_000
 
@@ -13,7 +14,7 @@ const DAY = 86_400_000
 const TOLERANCE = 0.05
 
 
-function iso(d) { return new Date(d).toISOString().slice(0, 10) }
+function iso(d) { return localISO(d) }
 function dayLabel(t, dateIso) {
   const d = new Date(dateIso + 'T12:00:00')
   return `${t(`balancer.day.${d.getDay()}`)} ${d.getDate()}`

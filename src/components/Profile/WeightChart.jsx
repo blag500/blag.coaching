@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { smoothPath } from '../../utils/smoothPath'
 import styles from './WeightChart.module.css'
 import { useSettings } from '../../contexts/SettingsContext'
+import { localISOOffset } from '../../utils/date'
 
 const RANGES = [
   { key: '2W',  labelKey: 'wc.range2w',  days: 14  },
@@ -25,7 +26,7 @@ export default function WeightChart({ weights, targetWeight, gradId = 'wcGrad', 
 
   const rangeObj = RANGES.find(r => r.key === range)
   const cutoff = rangeObj.days
-    ? new Date(Date.now() - rangeObj.days * 86400000).toISOString().slice(0, 10)
+    ? localISOOffset(-rangeObj.days)
     : null
   const data = cutoff ? weights.filter(w => w.date >= cutoff) : weights
 

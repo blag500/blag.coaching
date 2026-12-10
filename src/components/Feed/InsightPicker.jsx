@@ -8,8 +8,9 @@ import { useWeightLog } from '../../hooks/useWeightLog'
 import { useRewards } from '../../contexts/RewardsContext'
 import Pictogram from '../Pictogram/Pictogram'
 import styles from './PostSheet.module.css'
+import { localISO } from '../../utils/date'
 
-function todayStr() { return new Date().toISOString().slice(0, 10) }
+function todayStr() { return localISO() }
 
 /**
  * Каквото приложението вече знае за деня ти.

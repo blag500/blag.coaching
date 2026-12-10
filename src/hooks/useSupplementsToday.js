@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
+import { localISO } from '../utils/date'
 
 export function useSupplementsToday() {
   const { user } = useAuth()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = localISO()
   const [supplements, setSupplements] = useState([])
   const [takenIds, setTakenIds]       = useState(new Set())
   const [loading, setLoading]         = useState(true)

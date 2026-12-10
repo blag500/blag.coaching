@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
+import { localISO } from '../utils/date'
 
 export function calcReadiness(log) {
   if (!log) return null
@@ -17,7 +18,7 @@ export function calcReadiness(log) {
 
 export function useSleepLogs() {
   const { user } = useAuth()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = localISO()
   const [logs, setLogs]       = useState([])
   const [loading, setLoading] = useState(true)
 

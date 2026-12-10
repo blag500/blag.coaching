@@ -1,15 +1,16 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
+import { localISO } from '../utils/date'
 
 function todayStr() {
-  return new Date().toISOString().slice(0, 10)
+  return localISO()
 }
 
 function dateOffsetStr(offset) {
   const d = new Date()
   d.setDate(d.getDate() - offset)
-  return d.toISOString().slice(0, 10)
+  return localISO(d)
 }
 
 function computeStreak(historyLogs, supplements) {

@@ -6,6 +6,7 @@ import { useSettings } from '../../contexts/SettingsContext'
 import { useExerciseAliases } from '../../hooks/useExerciseAliases'
 import { haptic } from '../../lib/haptics'
 import styles from './ProgressionView.module.css'
+import { localISOOffset } from '../../utils/date'
 
 // ── Chart ────────────────────────────────────────────────────────────────────
 
@@ -303,7 +304,7 @@ function ExerciseProgression({ exerciseName, allLogs, onBack, blockLabel, onDele
   const filtered = useMemo(() => {
     const r = RANGES.find(x => x.key === range)
     if (!r.days) return chronoEntries
-    const cutoff = new Date(Date.now() - r.days * 86400000).toISOString().slice(0, 10)
+    const cutoff = localISOOffset(-r.days)
     return chronoEntries.filter(e => e.date >= cutoff)
   }, [chronoEntries, range])
 

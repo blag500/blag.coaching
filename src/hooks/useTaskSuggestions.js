@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { tr } from '../utils/locale'
+import { localISO, localISOOffset } from '../utils/date'
 
 export function useTaskSuggestions() {
   const { user, profile } = useAuth()
@@ -13,9 +14,9 @@ export function useTaskSuggestions() {
   }, [user?.id])
 
   async function generate() {
-    const today     = new Date().toISOString().slice(0, 10)
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10)
-    const ago3days  = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10)
+    const today     = localISO()
+    const yesterday = localISOOffset(-1)
+    const ago3days  = localISOOffset(-3)
 
     const [exerciseRes, workoutRes, foodRes, waterRes] = await Promise.all([
       supabase.from('exercise_logs').select('completed_date')

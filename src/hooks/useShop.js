@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
+import { localISO } from '../utils/date'
 
 export function useShop() {
   const { user } = useAuth()
@@ -61,7 +62,7 @@ export function useShop() {
   async function checkout({ items, deliveryAddress, deliveryNotes }) {
     const { data: { session } } = await supabase.auth.getSession()
     const origin   = window.location.origin
-    const logDate  = new Date().toISOString().slice(0, 10)
+    const logDate  = localISO()
 
     const res = await fetch(
       `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-order-checkout`,

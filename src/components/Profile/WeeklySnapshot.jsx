@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import styles from './WeeklySnapshot.module.css'
 import { useSettings } from '../../contexts/SettingsContext'
 import { loc } from '../../utils/locale'
+import { localISO } from '../../utils/date'
 
 const GYM_COLORS = ['#EF5350', 'var(--accent)', '#66BB6A']
 const GYM_ICONS  = ['↓', '=', '↑']
@@ -17,7 +18,7 @@ function getWeekDays(offset) {
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(mon)
     d.setDate(mon.getDate() + i)
-    return d.toISOString().slice(0, 10)
+    return localISO(d)
   })
 }
 
@@ -39,7 +40,7 @@ export default function WeeklySnapshot({ kcalTarget = 0 }) {
   const days  = getWeekDays(offset)
   const from  = days[0]
   const to    = days[6]
-  const today = new Date().toISOString().slice(0, 10)
+  const today = localISO()
 
   useEffect(() => {
     if (!user) return
