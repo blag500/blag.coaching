@@ -123,7 +123,7 @@
 .categoryBadge {
   display: inline-block;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 3px 9px;
@@ -353,7 +353,7 @@
 
 .summaryBLabel {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -425,7 +425,7 @@
 
 .todayLabel {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
   margin: 0 0 4px;
@@ -494,7 +494,7 @@
 
 .sectionLabel {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
   margin: 0 0 0.65rem;
@@ -510,7 +510,7 @@
 
 .calDow {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   text-align: center;
   opacity: 0.6;
@@ -557,7 +557,7 @@
   gap: 5px;
   margin-top: 8px;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 
@@ -571,7 +571,7 @@
 
 .legendText {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 

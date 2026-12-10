@@ -37,7 +37,21 @@ const FeedIcon = () => (
   </svg>
 )
 
+/* Слънце над хоризонт: денят, не таблото. */
+const TodayIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M17 18a5 5 0 0 0-10 0" />
+    <line x1="12" y1="9" x2="12" y2="5" />
+    <line x1="4.2" y1="10.2" x2="5.6" y2="11.6" />
+    <line x1="1" y1="18" x2="3" y2="18" />
+    <line x1="21" y1="18" x2="23" y2="18" />
+    <line x1="18.4" y1="11.6" x2="19.8" y2="10.2" />
+    <line x1="3" y1="22" x2="21" y2="22" />
+  </svg>
+)
+
 const LEFT_TABS  = [
+  { id: 'today',     key: 'nav.today',     Icon: TodayIcon     },
   { id: 'feed',      key: 'nav.feed',      Icon: FeedIcon      },
   { id: 'nutrition', key: 'nav.nutrition', Icon: NutritionIcon },
 ]

@@ -58,7 +58,7 @@
 }
 
 .chevron {
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   flex-shrink: 0;
 }
@@ -77,7 +77,7 @@
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
   cursor: pointer;
@@ -128,7 +128,7 @@
 
 .fieldLabel {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.14em;
   color: var(--muted);
 }
@@ -690,7 +690,7 @@
    гатанка. */
 .iconAuto {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.06em;
 }
 

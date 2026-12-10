@@ -73,7 +73,7 @@
 
 .streakLabel {
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.06em;
   color: var(--muted);
   text-align: center;
@@ -101,7 +101,7 @@
 
 .bigLabel {
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.16em;
   color: var(--muted);
   text-transform: uppercase;
@@ -145,7 +145,7 @@
 
 .subLabel {
   font-family: var(--font-body);
-  font-size: 8.5px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
   text-transform: uppercase;
@@ -177,7 +177,7 @@
 .beatEyebrow {
   display: block;
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   color: var(--muted);
   margin-bottom: 3px;
@@ -199,7 +199,7 @@
   background: rgba(var(--accent-rgb), 0.14);
   border: 1px solid rgba(var(--accent-rgb), 0.3);
   font-family: var(--font-body);
-  font-size: 8.5px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   color: var(--accent);
   white-space: nowrap;

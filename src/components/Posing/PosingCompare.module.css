@@ -162,7 +162,7 @@
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 10px;
+  font-size: var(--fs-micro);
   cursor: pointer;
 }
 .date img {

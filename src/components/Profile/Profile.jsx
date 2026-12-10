@@ -19,7 +19,6 @@ import { useCheckin } from '../../hooks/useCheckin'
 import WeeklySnapshot from './WeeklySnapshot'
 import AvatarCropper from './AvatarCropper'
 import AppHeader from '../AppHeader/AppHeader'
-import TodayDashboard from '../TodayDashboard/TodayDashboard'
 import Pictogram from '../Pictogram/Pictogram'
 import { layout } from '../TodayDashboard/cards'
 import styles from './Profile.module.css'
@@ -61,7 +60,6 @@ const MACRO_ICON = { calories: 'kcal', protein: 'protein', carbs: 'carbs', fat: 
    най-често отваряното — картите за днес — би стояло над петстотин пиксела
    настройки, които се пипат веднъж на месец. Затова лента, а не заглавия. */
 const SEGMENTS = [
-  { id: 'today',    key: 'profile.seg.today',    icon: 'dashboard' },
   { id: 'progress', key: 'profile.seg.progress', icon: 'trend'     },
   /* Адресникът стои преди настройките: хора се отварят по-често от превключватели. */
   { id: 'friends',  key: 'profile.seg.friends',  icon: 'friends'   },
@@ -136,10 +134,17 @@ export default function Profile({ onMenuOpen, onNavigate }) {
     })
   }, [profile?.id, profile?.target_weight])
 
-  /* Денят е това, с което страницата отваря. Разделът не се помни между
-     влизанията нарочно: който е бил в настройките сутринта, вечерта иска пак
-     да види чашите вода, а не полето за смяна на парола. */
-  const [seg, setSeg] = useState('today')
+  /* Денят вече е свой раздел в лентата („Днес“, Р25); профилът отваря с
+     прогреса. Разделът не се помни между влизанията нарочно — освен когато
+     „Днес“ праща насам за настройка (навиците): тогава носи бележка. */
+  const [seg, setSeg] = useState(() => {
+    try {
+      const want = sessionStorage.getItem('blag_profile_seg')
+      sessionStorage.removeItem('blag_profile_seg')
+      if (want === 'settings' || want === 'friends') return want
+    } catch { /* частен режим */ }
+    return 'progress'
+  })
   // Само знамето: снимката на седмицата не трябва на този екран.
   const { due: checkinDue } = useCheckin(null, { withAuto: false })
 
@@ -337,18 +342,6 @@ export default function Profile({ onMenuOpen, onNavigate }) {
           </button>
         ))}
       </div>
-
-      {/* ── ДНЕС ──
-          Същите карти, които доскоро бяха отделен таб: готовност, навици,
-          тегло, вода, макроси, стек. Подредбата им е клиентска и се редактира
-          в НАСТРОЙКИ, един раздел вдясно. */}
-      {seg === 'today' && (
-        <TodayDashboard
-          embedded
-          onNavigate={onNavigate}
-          onHabitsSetup={() => setSeg('settings')}
-        />
-      )}
 
       {/* ── ПРИЯТЕЛИ ──
           Адресник, не стена: фийдът си остава общ. Оттук се стига до профила

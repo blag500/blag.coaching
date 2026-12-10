@@ -31,7 +31,7 @@
 
 .statLabel {
   font-family: var(--font-body);
-  font-size: 8px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   text-align: center;
   letter-spacing: 0.04em;
@@ -84,7 +84,7 @@
 
 .weekday {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   color: var(--muted);
   text-align: center;
@@ -151,7 +151,7 @@
 
 .dayNum {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.02em;
   color: var(--muted);
   line-height: 1;
@@ -168,7 +168,7 @@
 
 .heatLegendLabel {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 

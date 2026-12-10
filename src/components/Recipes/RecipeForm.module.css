@@ -190,7 +190,7 @@
 
 .manualLabel {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   color: var(--muted);
 }
@@ -617,7 +617,7 @@
   border: none;
   padding: 2px 4px;
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   color: var(--accent);
   cursor: pointer;

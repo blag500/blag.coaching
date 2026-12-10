@@ -26,7 +26,7 @@
 
 .statLabel {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.14em;
   color: var(--muted);
 }
@@ -54,7 +54,7 @@
   border: 1px solid var(--border);
   background: none;
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   color: var(--muted);
   cursor: pointer;

@@ -120,7 +120,7 @@
 
 .rowMeta {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 
@@ -276,7 +276,7 @@
 
 .macroLabel {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
   text-transform: uppercase;

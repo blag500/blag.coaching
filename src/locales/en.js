@@ -1,7 +1,7 @@
 // English translations — mirrors the shape of bg.js.
 // Missing keys fall back to the bg copy in t() so a partial migration is safe.
 export default {
-  'nav.today':        'DASHBOARD',
+  'nav.today':        'TODAY',
   'nav.nutrition':    'NUTRITION',
   'nav.training':     'TRAINING',
   'nav.training_long':'TRAINING',
@@ -3225,4 +3225,24 @@ export default {
   'cco.to.confirmed': 'CONFIRM',
   'cco.to.ready': 'READY',
   'cco.to.picked_up': 'PICKED UP',
+  'next.eyebrow':          'NEXT',
+  'next.eyebrowDone':      'TODAY',
+  'next.checkin.title':    'Weekly check-in',
+  'next.checkin.sub':      'Photos, sleep and how the week went',
+  'next.weigh.title':      'Weigh in',
+  'next.weigh.sub':        'In the morning, before breakfast',
+  'next.firstMeal.title':  'Log your first meal',
+  'next.firstMeal.sub':    "Today's log is empty",
+  'next.train.title':      'Training',
+  'next.train.sub':        'Not logged yet today',
+  'next.train.subLast':    'Last: {last}',
+  'next.eat.title':        '{kcal} kcal left',
+  'next.eat.sub':          'Protein for the day is covered',
+  'next.eat.subProtein':   'and {protein} g protein to target',
+  'next.habits.title':     'Habits left: {n}',
+  'next.done.title':       'Everything for today is logged',
+  'next.done.sub':         'Food, training and habits',
+  'next.msg.one':          'You have a new message',
+  'next.msg.many':         'You have new messages',
+  'exp.learn.desc':        'Daily quiz on food and training',
 }

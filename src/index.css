@@ -72,6 +72,17 @@
   /* Five steps, and nothing between them. The app had fifteen distinct radii in
      one tab — 6, 7, 8, 9, 10, 11 and 12 all inside six pixels. None of those
      differences is visible on its own; together they mean nothing lines up. */
+  /* Размерите на текста — шест стъпки (10.12.2026). В компонентите имаше
+     дванайсет различни, включително 8, 9 и 12.5px; новото взима оттук, а
+     най-дребните (под 11px) вече са вдигнати до --fs-micro навсякъде.
+     Под 11px българският с главни букви и разредка не се чете на телефон. */
+  --fs-micro: 11px;   /* надписи над карти, значки */
+  --fs-small: 12px;   /* вторичен текст, мерни единици */
+  --fs-body:  14px;   /* основният текст */
+  --fs-lead:  16px;   /* полета, важни редове */
+  --fs-title: 20px;   /* заглавие на карта */
+  --fs-display: 28px; /* голямо число, заглавие на екран */
+
   --r-xs:   4px;    /* hairlines: progress tracks, tiny chips */
   --r-sm:   8px;    /* dense controls */
   --r-md:  12px;    /* buttons, inputs, list rows */

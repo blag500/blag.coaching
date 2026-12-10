@@ -45,7 +45,7 @@
 
 .sectionLabel {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.2em;
   color: var(--muted);
 }
@@ -79,7 +79,7 @@
 
 .orderDate {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   display: block;
   margin-top: 2px;
@@ -95,7 +95,7 @@
 
 .statusChip {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   border: 1px solid;
   border-radius: var(--r-xs);

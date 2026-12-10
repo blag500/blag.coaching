@@ -76,7 +76,7 @@
 
 .dayLabel {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.06em;
   color: var(--muted);
   flex-shrink: 0;

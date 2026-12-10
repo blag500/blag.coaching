@@ -118,7 +118,7 @@
 
 .catBadge {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.14em;
   padding: 2px 8px;
   border-radius: var(--r-xs);
@@ -127,7 +127,7 @@
 
 .cardDate {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 
@@ -266,7 +266,7 @@
 
 .coachRole {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.16em;
   color: var(--accent);
   opacity: 0.7;
@@ -298,7 +298,7 @@
 
 .sectionMini {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.16em;
   color: var(--muted);
   opacity: 0.7;
@@ -347,7 +347,7 @@
 
 .dotLabel {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 
@@ -488,7 +488,7 @@
 
 .photoDate {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 

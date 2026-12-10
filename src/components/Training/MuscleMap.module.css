@@ -72,14 +72,14 @@
 
 .caption {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.14em;
   color: var(--muted);
 }
 
 .hint {
   font-family: var(--font-body);
-  font-size: 10.5px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   margin: 0;
   padding: 6px 4px 0;

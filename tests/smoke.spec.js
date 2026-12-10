@@ -30,8 +30,8 @@ test.describe('Влизане и навигация', () => {
   test('минава сплаша и стига до лентата', async ({ page }) => {
     const nav = page.locator('nav').first()
     await expect(nav).toBeVisible()
-    // Четири раздела и бутонът за действие между тях.
-    for (const label of ['ПОТОК', 'ХРАНЕНЕ', 'ТРЕНИРОВКА', 'ПРОФИЛ']) {
+    // Пет раздела; „Днес“ е първият и началният (Р25).
+    for (const label of ['ДНЕС', 'ПОТОК', 'ХРАНЕНЕ', 'ТРЕНИРОВКА', 'ПРОФИЛ']) {
       await expect(nav.locator('button', { hasText: label }).first()).toBeVisible()
     }
   })
@@ -41,19 +41,35 @@ test.describe('Влизане и навигация', () => {
     await expect(page.getByText('ПРИЕМ ДНЕС')).toBeVisible()
 
     await goTab(page, 'ПРОФИЛ')
-    await expect(page.getByText('НАВИЦИ ДНЕС')).toBeVisible()
+    await expect(page.getByRole('tablist')).toBeVisible()
 
     await goTab(page, 'ТРЕНИРОВКА')
     await goTab(page, 'ПОТОК')
+    await goTab(page, 'ДНЕС')
+    await expect(page.getByText('НАВИЦИ ДНЕС')).toBeVisible()
   })
 })
 
 test.describe('Табло ДНЕС', () => {
   test.beforeEach(async ({ page }) => {
     test.setTimeout(60000)
+    // „Днес“ е началният екран — не се стига до него, от него се тръгва.
     await enterApp(page)
-    await goTab(page, 'ПРОФИЛ')
     await expect(page.getByText('НАВИЦИ ДНЕС')).toBeVisible()
+  })
+
+  test('„Следва“ казва едно нещо и води до него', async ({ page }) => {
+    /* В харнеса няма подаден чекин за седмицата, а той е пред всичко
+       всекидневно — значи следва той. Самите правила и числата им са
+       проверени отделно, в next-action.spec.js. */
+    const next = page.locator('[data-next]')
+    await expect(next).toHaveAttribute('data-next', 'checkin', { timeout: 10000 })
+    await expect(next).toContainText('Седмичният чек-ин')
+    await next.click()
+    await expect(page.locator('[data-next]')).toHaveCount(0)
+    // „Назад“ връща там, откъдето си дошъл — на „Днес“, не в Профил.
+    await page.locator('button[aria-label="Назад"]').first().click()
+    await expect(page.locator('[data-next]')).toBeVisible()
   })
 
   test('макросите стигат стойностите си', async ({ page }) => {
@@ -112,10 +128,8 @@ test.describe('Времевата линия', () => {
      се създава с влачене, а тези два теста вече хванаха сгрешена мишена —
      натискането падаше в реда за часа вместо в платното. */
   async function openTasks(page) {
-    await enterApp(page)
-    await page.locator('header button').first().click()
-    await page.waitForTimeout(700)
-    await page.locator('button', { hasText: 'ЗАДАЧИ' }).first().click()
+    // „Задачи“ вече не е в менюто (Р25); отваря се по адрес.
+    await enterApp(page, { path: '/?tab=tasks' })
     await page.waitForTimeout(1800)
   }
 
@@ -151,10 +165,8 @@ test.describe('Времевата линия', () => {
 
   test('час, написан в текста, слага задачата на линията', async ({ page }) => {
     test.setTimeout(90000)
-    await enterApp(page)
-    await page.locator('header button').first().click()
-    await page.waitForTimeout(700)
-    await page.locator('button', { hasText: 'ЗАДАЧИ' }).first().click()
+    // „Задачи“ вече не е в менюто (Р25); отваря се по адрес.
+    await enterApp(page, { path: '/?tab=tasks' })
     await page.waitForTimeout(1800)
 
     await page.getByPlaceholder('Нова задача...').fill('Масаж 16:00 90м')
@@ -170,10 +182,8 @@ test.describe('Времевата линия', () => {
 
   test('препоръките ги няма', async ({ page }) => {
     test.setTimeout(90000)
-    await enterApp(page)
-    await page.locator('header button').first().click()
-    await page.waitForTimeout(700)
-    await page.locator('button', { hasText: 'ЗАДАЧИ' }).first().click()
+    // „Задачи“ вече не е в менюто (Р25); отваря се по адрес.
+    await enterApp(page, { path: '/?tab=tasks' })
     await page.waitForTimeout(1500)
     await expect(page.getByText('ПРЕПОРЪКИ')).toHaveCount(0)
   })
@@ -370,7 +380,6 @@ test.describe('Награди', () => {
   test('изпълнените навици вдигат лента, която сама си отива', async ({ page }) => {
     test.setTimeout(90000)
     await enterApp(page)
-    await goTab(page, 'ПРОФИЛ')
 
     // Четири от шест са отметнати в харнеса; последните два ги затваряме тук.
     for (const name of ['10 000 крачки', 'Без захар']) {
@@ -590,7 +599,6 @@ test.describe('Без мрежа', () => {
   test('отметка без мрежа остава и чака, после заминава', async ({ page }) => {
     test.setTimeout(90000)
     await enterApp(page)
-    await goTab(page, 'ПРОФИЛ')
     await page.waitForTimeout(1200)
 
     // Мрежата пада само за навиците — останалото продължава да работи,
@@ -723,7 +731,8 @@ test.describe('Чат', () => {
     await page.getByText('Николай Благьов').first().click()
     await page.waitForTimeout(1500)
 
-    const first = asked.find(u => u.includes('from_user_id'))
+    // „Днес“ брои непрочетените със своя заявка — тя не е нишката.
+    const first = asked.find(u => u.includes('from_user_id') && !u.includes('read_at=is.null'))
     expect(first, 'нишката изобщо не пита за съобщения').toBeTruthy()
     expect(first).toContain('limit=50')
     expect(first).toContain('order=created_at.desc')
@@ -736,48 +745,20 @@ test.describe('Чат', () => {
   })
 })
 
-test.describe('Балончето на бота', () => {
-  /* Балонче, което стои върху всичко, рано или късно застава точно върху
-     онова, което трябва да се натисне. Затова се мести — и си отива, ако
-     съвсем пречи. Тестът минава целия кръг, защото трите парчета живеят на
-     различни места: жестът е в балончето, скриването е в localStorage, а
-     връщането е бутон на друга страница. */
-  test('откача се след задържане, маха се и се връща', async ({ page }) => {
+test.describe('Лицето на бота в заглавието', () => {
+  /* До 10.12.2026 ботът беше плаващо балонче — местеше се и се махаше, защото
+     заставаше върху бутоните. Сега е в заглавието на всеки екран (Р25): едно
+     на екран, не плава и не покрива съдържание. */
+  test('стои в заглавието на всеки раздел и не плава', async ({ page }) => {
     test.setTimeout(90000)
     await enterApp(page)
-    await page.waitForTimeout(1600)
-
-    const bubble = page.locator('button[aria-label="БЛАГ БОТ"]')
-    await expect(bubble).toBeVisible()
-    const box = await bubble.boundingBox()
-
-    // Задържане над прага — мишената се появява.
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await page.mouse.down()
-    await page.waitForTimeout(900)
-    await expect(page.locator('[class*="drop"]').first()).toBeVisible()
-
-    // Влачене до мишената и пускане.
-    const vw = await page.evaluate(() => window.innerWidth)
-    await page.mouse.move(vw / 2, 115, { steps: 12 })
-    await page.waitForTimeout(300)
-    await page.mouse.up()
-    await page.waitForTimeout(500)
-    await expect(bubble).toHaveCount(0)
-
-    // Връща се от своята страница.
-    await page.locator('button[aria-label="Меню"]').first().click()
-    await page.waitForTimeout(600)
-    await page.getByText('БЛАГ БОТ', { exact: true }).first().click()
-    await page.waitForTimeout(1000)
-    const restore = page.getByText('Върни балончето на екрана')
-    await expect(restore).toBeVisible()
-    await restore.click()
-    await page.waitForTimeout(500)
-    /* Разговорът е слой над страницата — свива се, не се напуска. */
-    await page.locator('button[aria-label="Свий разговора"]').first().click()
-    await page.waitForTimeout(900)
-    await expect(page.locator('button[aria-label="БЛАГ БОТ"]')).toBeVisible()
+    for (const tab of ['ДНЕС', 'ХРАНЕНЕ', 'ТРЕНИРОВКА', 'ПРОФИЛ']) {
+      await goTab(page, tab)
+      const face = page.locator('header button[aria-label="БЛАГ БОТ"]')
+      await expect(face, tab).toHaveCount(1)
+      await expect(face, tab).toBeVisible()
+    }
+    await expect(page.locator('button[aria-label="БЛАГ БОТ"]')).toHaveCount(1)
   })
 })
 
@@ -804,33 +785,6 @@ test.describe('Слоят на бота', () => {
     await page.waitForTimeout(700)
     await expect(page.getByText('Аз съм Благ Бот.')).toHaveCount(0)
     await expect(page.locator('button[aria-label="БЛАГ БОТ"]')).toBeVisible()
-  })
-})
-
-test.describe('Балончето и бутоните под него', () => {
-  test('пускането на балончето не натиска бутона отдолу', async ({ page }) => {
-    test.setTimeout(90000)
-    await enterApp(page)
-    await page.waitForTimeout(1500)
-    await page.locator('nav button', { hasText: 'ХРАНЕНЕ' }).first().click()
-    await page.waitForTimeout(1400)
-  
-    const recipes = page.getByText('РЕЦЕПТИ', { exact: true }).first()
-    const target = await recipes.boundingBox()
-    const bubble = page.locator('button[aria-label="БЛАГ БОТ"]')
-    const box = await bubble.boundingBox()
-  
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await page.mouse.down()
-    await page.waitForTimeout(900)
-    await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 14 })
-    await page.waitForTimeout(200)
-    await page.mouse.up()
-    await page.waitForTimeout(900)
-  
-    // Рецептите НЕ трябва да са се отворили: решетката още показва избора.
-    await expect(page.getByText('ЧЕРНОВА', { exact: true })).toBeVisible()
-    await page.screenshot({ path: 'shots/tmp-ghost.png' })
   })
 })
 
@@ -883,13 +837,11 @@ test.describe('Полетът на лицето', () => {
     }))
     expect(fl.disp).toBe('block')
     expect(fl.anim).toContain('flyUp')
-    // Тръгва долу при балончето и в неговия размер.
-    expect(fl.dy).toBeGreaterThan(300)
-    /* Настрани се мери само посоката: на телефон балончето и заглавието са на
-       един и същи десен ръб, на широк екран разговорът е колона в средата и
-       пътят става наклонен. */
-    expect(Math.sign(fl.dx) >= 0 || Math.abs(fl.dx) < 40).toBeTruthy()
-    expect(fl.s).toBeGreaterThan(1.4)
+    /* Тръгва от лицето в заглавието на страницата (Р25) — вече не от
+       балонче долу, затова пътят е къс; важното е, че започва оттам, откъдето
+       е натиснато (проверката по-долу). */
+    expect(Number.isFinite(fl.dx) && Number.isFinite(fl.dy)).toBeTruthy()
+    expect(fl.s).toBeGreaterThan(0.8)
     // Каца горе, в заглавието.
     expect(fl.top).toBeLessThan(80)
     // А тръгването е при балончето: мястото на кацане плюс пътя дава началото.
@@ -1801,8 +1753,8 @@ test.describe('Всяка страница от менюто', () => {
      вижда последно. Тук се минава през всяка: да не пада и да има изход
      към менюто — дотук половината бяха без него и се излизаше само
      през долната лента. */
-  const PAGES = ['НАВИЦИ', 'ЗАГОТОВКИ', 'ВЪЗСТАНОВЯВАНЕ', 'СУПЛЕМЕНТИ', 'ГРАФИК',
-    'ЗАДАЧИ', 'БЮДЖЕТ', 'ЧАТ', 'ОТКРИЙ', 'ЗНАНИЯ', 'ПРОТОКОЛ', 'ПОУЗИНГ']
+  const PAGES = ['НАВИЦИ', 'ЗАГОТОВКИ', 'ГРАФИК', 'ВЪЗСТАНОВЯВАНЕ', 'СУПЛЕМЕНТИ',
+    'ЧАТ', 'ОТКРИЙ', 'ПРОТОКОЛ', 'ПОУЗИНГ']
   test('се отваря и има меню', async ({ page }) => {
     test.setTimeout(180000)
     await enterApp(page)
@@ -1814,6 +1766,41 @@ test.describe('Всяка страница от менюто', () => {
       await expect(page.getByText('Нещо се счупи'), name).toHaveCount(0)
       await expect(page.locator('main button[aria-label="Меню"], header button[aria-label="Меню"]').first(), name).toBeVisible()
     }
+  })
+})
+
+test.describe('Извадените от менюто', () => {
+  /* „Задачи“ и „Бюджет“ не са в менюто (Р25), но страниците и данните им са
+     на мястото си; „Знания“ се отваря от „Открий“. */
+  test('задачите и бюджетът се отварят по адрес, но ги няма в менюто', async ({ page }) => {
+    test.setTimeout(120000)
+    for (const [tab, title] of [['tasks', 'ЗАДАЧИ'], ['budget', 'БЮДЖЕТ']]) {
+      await enterApp(page, { path: `/?tab=${tab}` })
+      // Бюджетът отваря с настройката си, затова се гледа само че е жив.
+      if (tab === 'tasks') await expect(page.locator('header h1').first()).toContainText(title)
+      await expect(page.locator('header button[aria-label="Меню"]').first()).toBeVisible()
+      await expect(page.getByText('Нещо се счупи')).toHaveCount(0)
+    }
+    await page.locator('button[aria-label="Меню"]').first().click()
+    await page.waitForTimeout(500)
+    const drawer = page.locator('[role="navigation"]').filter({ hasText: 'ОТКРИЙ' })
+    await expect(drawer.getByText('ЗАДАЧИ', { exact: true })).toHaveCount(0)
+    await expect(drawer.getByText('БЮДЖЕТ', { exact: true })).toHaveCount(0)
+    await expect(drawer.getByText('ЗНАНИЯ', { exact: true })).toHaveCount(0)
+  })
+
+  test('„Знания“ се отваря от „Открий“ и се връща там', async ({ page }) => {
+    test.setTimeout(90000)
+    await enterApp(page)
+    await page.locator('button[aria-label="Меню"]').first().click()
+    await page.waitForTimeout(500)
+    await page.getByText('ОТКРИЙ', { exact: true }).first().click()
+    await page.waitForTimeout(900)
+    await page.getByRole('button', { name: /ЗНАНИЯ/ }).first().click()
+    await page.waitForTimeout(900)
+    await expect(page.getByText('Нещо се счупи')).toHaveCount(0)
+    await page.locator('header button[aria-label="Назад"]').first().click()
+    await expect(page.locator('header h1').first()).toContainText('ОТКРИЙ')
   })
 })
 

@@ -57,7 +57,7 @@
   right: 28px;
   white-space: nowrap;
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.16em;
   color: var(--accent);
   background: rgba(12, 10, 6, 0.92);

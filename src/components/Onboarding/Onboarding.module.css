@@ -250,7 +250,7 @@
 
 .label {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -678,7 +678,7 @@
 
 .macroLabel {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   display: flex;
   align-items: center;
@@ -698,7 +698,7 @@
 
 .macroUnit {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   margin-top: -4px;
 }
@@ -734,7 +734,7 @@
 
 .projectionLabel {
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);

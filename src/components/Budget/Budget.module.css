@@ -64,7 +64,7 @@
 .currencyToggle:hover { border-color: var(--accent); }
 .currActive   { color: var(--accent); font-weight: 700; }
 .currInactive { color: var(--muted); }
-.currSep      { color: var(--muted); font-size: 10px; }
+.currSep      { color: var(--muted); font-size: var(--fs-micro); }
 
 /* Badge shown in setup header */
 .currencyBadge {
@@ -273,7 +273,7 @@
   flex-shrink: 0;
 }
 .plannedAddNote {
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: rgba(var(--accent-rgb), 0.35);
   letter-spacing: 0.04em;
 }
@@ -317,7 +317,7 @@
 }
 .savingsLabel {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
   text-transform: uppercase;
@@ -325,7 +325,7 @@
 .savingsAlert .savingsLabel { color: var(--accent); }
 .savingsHint {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: rgba(var(--accent-rgb), 0.7);
 }
 .savingsAmt {
@@ -364,7 +364,7 @@
 }
 .statLbl {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -443,7 +443,7 @@
 }
 .chartTitle {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
   text-transform: uppercase;
@@ -494,7 +494,7 @@
   background: rgba(var(--accent-rgb), 0.08);
   border-bottom: 1px solid var(--border);
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   letter-spacing: 0.1em;
   text-transform: uppercase;

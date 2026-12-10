@@ -93,7 +93,7 @@
 
 .itemMacros {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 
@@ -223,7 +223,7 @@
 
 .hint {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   text-align: center;
   margin: 0;

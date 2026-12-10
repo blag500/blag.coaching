@@ -63,7 +63,7 @@
 
 .cardLabel {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.14em;
   color: var(--muted);
 }
@@ -97,7 +97,7 @@
 
 .ringLegendLabel {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   flex: 1;
 }
@@ -140,7 +140,7 @@
    which is why it survived the sweep. */
 .waterLabel {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: #42A5F5;
   flex-shrink: 0;
@@ -305,7 +305,7 @@
 
 .legendLabel {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
 }
@@ -323,7 +323,7 @@
 
 .legendTarget {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   font-weight: normal;
 }
@@ -446,7 +446,7 @@
 
 .recMacros {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 
@@ -456,7 +456,7 @@
   border: none;
   border-radius: var(--r-sm);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   color: var(--bg);
   cursor: pointer;
@@ -498,7 +498,7 @@
 
 .metricLabel {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -535,7 +535,7 @@
 
 .metricTarget {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   line-height: 1;
 }
@@ -719,3 +719,7 @@
   .waterDropRipple,
   .waterDropRipple::after { animation: none; }
 }
+
+/* Обвивка само за да има къде да скочи „Следва“ — без собствено място в
+   колоната, за да не се промени разстоянието между картите. */
+.anchor { display: contents; }

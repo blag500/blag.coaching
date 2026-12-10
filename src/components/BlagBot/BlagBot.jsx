@@ -5,7 +5,6 @@ import { useSettings } from '../../contexts/SettingsContext'
 import { haptic } from '../../lib/haptics'
 import { createPortal } from 'react-dom'
 import Pictogram from '../Pictogram/Pictogram'
-import { isHidden, setHidden } from './botBubbleStore'
 import { logFoodRows } from '../../hooks/useFoodLog'
 import KnowledgePanel from './KnowledgePanel'
 import { enqueueQuestion, dropQuestion, queued } from './botQueue'
@@ -455,10 +454,6 @@ export default function BlagBot({ open, from = null, onClose }) {
   /* Сгънато, докато не потрябва. */
   const [memOpen, setMemOpen] = useState(false)
 
-  /* Махнато ли е балончето. Показва се само тогава: бутон „върни го", докато
-     то си стои на екрана, е въпрос без повод. */
-  const [bubbleGone, setBubbleGone] = useState(isHidden)
-
   /* Затварянето иска време, колкото и отварянето.
      Дотук слоят просто спираше да се рисува — разгъваше се плавно и изчезваше
      на кадър, което се чете като прекъсване, а не като свиване. Тук остава
@@ -811,15 +806,6 @@ export default function BlagBot({ open, from = null, onClose }) {
 
   useEffect(() => { saveSession(user?.id, messages) }, [messages, user?.id])
 
-  /* Състоянието на балончето се чете при монтиране, а този компонент е
-     монтиран от началото на приложението и само се показва и скрива. Без това
-     „махнах балончето" не стигаше дотук и бутонът за връщане не се появяваше. */
-  useEffect(() => {
-    const on = e => setBubbleGone(!!e.detail?.hidden)
-    window.addEventListener('blag:bot-bubble', on)
-    return () => window.removeEventListener('blag:bot-bubble', on)
-  }, [])
-
   /* Надолу при всяка нова реплика — разговорът се чете отдолу нагоре. */
   useEffect(() => {
     const el = feedRef.current
@@ -1007,17 +993,6 @@ export default function BlagBot({ open, from = null, onClose }) {
             <img src="/bot.webp" alt="" width="30" height="30" />
           </button>
         </header>
-
-      {bubbleGone && (
-        <button
-          type="button"
-          className={styles.restore}
-          onClick={() => { setHidden(false); setBubbleGone(false); haptic('toggle') }}
-        >
-          <img src="/bot.webp" alt="" width="22" height="22" />
-          {t('bot.restore')}
-        </button>
-      )}
 
       {/* Без избрана нишка се рисува списъкът, не празен разговор.
           Натискането на балончето пита кое — вместо да реши вместо човека и

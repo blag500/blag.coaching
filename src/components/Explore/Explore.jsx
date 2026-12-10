@@ -4,11 +4,27 @@ import ShoppingList from '../ShoppingList/ShoppingList'
 import ShowcasePage from './ShowcasePage'
 import CalorieCalculator from '../CalorieCalculator/CalorieCalculator'
 import PWAInstallPage from '../PWAInstall/PWAInstallPage'
+import LearnPage from '../Learn/LearnPage'
 import AppHeader from '../AppHeader/AppHeader'
 import { useSettings } from '../../contexts/SettingsContext'
 import styles from './Explore.module.css'
 
+/* „Знания“ (тестът на деня) беше отделен ред в менюто до „Открий“ — два
+   раздела с ресурси, между които човек трябваше да помни кое къде е. Сега е
+   първата карта тук (Р25). */
 const SECTIONS = [
+  {
+    id: 'learn',
+    titleKey: 'learn.title',
+    descKey:  'exp.learn.desc',
+    accent: 'var(--accent)',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="28" height="28" aria-hidden="true">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+      </svg>
+    ),
+  },
   {
     id: 'calculator',
     titleKey: 'exp.calc.title',
@@ -78,15 +94,11 @@ const SECTIONS = [
   },
 ]
 
-const COMING_SOON = [
-  { titleKey: 'exp.challenges.title', descKey: 'exp.challenges.desc' },
-  { titleKey: 'exp.video.title',      descKey: 'exp.video.desc' },
-]
-
 export default function Explore({ onMenuOpen }) {
   const { t } = useSettings()
   const [page, setPage] = useState(null)
 
+  if (page === 'learn')      return <LearnPage         onBack={() => setPage(null)} />
   if (page === 'calculator') return <CalorieCalculator onBack={() => setPage(null)} />
   if (page === 'install')    return <PWAInstallPage    onBack={() => setPage(null)} />
   if (page === 'showcase')   return <ShowcasePage      onBack={() => setPage(null)} />
@@ -118,26 +130,6 @@ export default function Explore({ onMenuOpen }) {
             </div>
             <span className={styles.cardArrow}>›</span>
           </button>
-        ))}
-
-        {COMING_SOON.map((s, i) => (
-          <div
-            key={s.titleKey}
-            className={`${styles.sectionCard} ${styles.sectionCardSoon}`}
-            style={{ animationDelay: `${Math.min(SECTIONS.length + i, 5) * 55}ms` }}
-          >
-            <div className={styles.cardIcon} style={{ color: 'var(--muted)' }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="28" height="28" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
-            </div>
-            <div className={styles.cardText}>
-              <span className={styles.cardTitle} style={{ color: 'var(--muted)' }}>{t(s.titleKey)}</span>
-              <span className={styles.cardDesc}>{t(s.descKey)}</span>
-            </div>
-            <span className={styles.soonBadge}>{t('exp.soon')}</span>
-          </div>
         ))}
       </div>
     </div>

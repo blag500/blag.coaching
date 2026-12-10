@@ -55,7 +55,7 @@ const CATEGORY_COLORS = {
 }
 
 // ── Main page ─────────────────────────────────────────────────
-export default function LearnPage({ onMenuOpen }) {
+export default function LearnPage({ onMenuOpen, onBack }) {
   const { t } = useSettings()
   const { user } = useAuth()
   const [phase,       setPhase]       = useState('loading')  // 'loading' | 'quiz' | 'history'
@@ -119,18 +119,18 @@ export default function LearnPage({ onMenuOpen }) {
   if (phase === 'loading') {
     return (
       <div className={styles.page}>
-        <AppHeader onMenuOpen={onMenuOpen} title={t('learn.title')} />
+        <AppHeader onMenuOpen={onMenuOpen} onBack={onBack} title={t('learn.title')} />
         <div className={styles.loadingSpinner} />
       </div>
     )
   }
 
   if (phase === 'history') {
-    return <HistoryView todayResult={todayResult} history={history} onReplay={handleReplay} onMenuOpen={onMenuOpen} />
+    return <HistoryView todayResult={todayResult} history={history} onReplay={handleReplay} onMenuOpen={onMenuOpen} onBack={onBack} />
   }
 
   return (
-    <LearnDeck onMenuOpen={onMenuOpen}
+    <LearnDeck onMenuOpen={onMenuOpen} onBack={onBack}
       key={quizKey}
       savedProgress={savedProg}
       onComplete={handleComplete}
@@ -139,7 +139,7 @@ export default function LearnPage({ onMenuOpen }) {
 }
 
 // ── LearnDeck ─────────────────────────────────────────────────
-function LearnDeck({ savedProgress, onComplete, onMenuOpen }) {
+function LearnDeck({ savedProgress, onComplete, onMenuOpen, onBack }) {
   const { t } = useSettings()
   const cardMap = Object.fromEntries(LEARN_CARDS.map(c => [c.id, c]))
 
@@ -235,7 +235,7 @@ function LearnDeck({ savedProgress, onComplete, onMenuOpen }) {
   return (
     <div className={styles.page}>
       <AppHeader
-        onMenuOpen={onMenuOpen}
+        onMenuOpen={onMenuOpen} onBack={onBack}
         title={t('nav.learn')}
         action={
           <div className={styles.scoreRow}>
@@ -321,7 +321,7 @@ function LearnDeck({ savedProgress, onComplete, onMenuOpen }) {
 }
 
 // ── HistoryView ───────────────────────────────────────────────
-function HistoryView({ todayResult, history, onReplay, onMenuOpen }) {
+function HistoryView({ todayResult, history, onReplay, onMenuOpen, onBack }) {
   const { t } = useSettings()
   const today = todayStr()
 
@@ -362,7 +362,7 @@ function HistoryView({ todayResult, history, onReplay, onMenuOpen }) {
   return (
     <div className={styles.page}>
       <AppHeader
-        onMenuOpen={onMenuOpen}
+        onMenuOpen={onMenuOpen} onBack={onBack}
         title={t('nav.learn')}
         action={streak > 0 ? (
           <div className={styles.streakBadge}>

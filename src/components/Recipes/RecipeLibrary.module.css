@@ -97,7 +97,7 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.06em;
 }
 .time { left: 8px; color: var(--text); }
@@ -126,7 +126,7 @@
 .p { color: var(--macro-protein); }
 .steps {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(var(--accent-rgb), 0.7);

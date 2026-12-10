@@ -28,7 +28,7 @@
 
 .subtitle {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.24em;
   color: var(--muted);
   margin: 4px 0 0;
@@ -46,7 +46,7 @@
 
 .controlLabel {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.14em;
   color: var(--muted);
 }
@@ -122,7 +122,7 @@
 .listGroup {
   padding: 18px 20px 6px;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--muted);
@@ -367,7 +367,7 @@
 
 .timerLabel {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   letter-spacing: 0.1em;
 }

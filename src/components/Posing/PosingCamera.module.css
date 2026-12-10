@@ -193,7 +193,7 @@
   background: var(--surface-1);
   color: var(--muted);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.04em;
   overflow: hidden;
   cursor: pointer;

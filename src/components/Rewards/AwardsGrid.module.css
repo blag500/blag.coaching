@@ -19,7 +19,7 @@
 
 .count {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.06em;
   color: var(--muted);
 }
@@ -83,7 +83,7 @@
 
 .unit {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   line-height: 1.25;
   margin-top: 3px;
   opacity: 0.72;
@@ -103,7 +103,7 @@
 
 .name {
   font-family: var(--font-heading);
-  font-size: 9.5px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   line-height: 1.2;
   opacity: 0.85;
@@ -125,7 +125,7 @@
 
 .sub {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.04em;
   opacity: 0.7;
 }

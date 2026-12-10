@@ -37,7 +37,7 @@
 
 .burnedBadge {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--accent);
   letter-spacing: 0.06em;
   margin-bottom: 2px;
@@ -68,7 +68,7 @@
 
 .label {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   color: var(--muted);
   flex-shrink: 0;
@@ -94,13 +94,13 @@
 }
 
 .unit {
-  font-size: 8px;
+  font-size: var(--fs-micro);
   opacity: 0.75;
   margin-left: 1px;
 }
 
 .sep {
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   margin: 0 2px;
 }

@@ -51,7 +51,7 @@
 
 .dayLabel {
   text-align: center;
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   letter-spacing: 0.05em;
   font-family: var(--font-heading);

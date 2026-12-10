@@ -220,7 +220,7 @@
    научил кое е П — знакът е същият, който стои на ДНЕС и на ПРИЕМ ДНЕС. */
 .unknownTag {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   display: flex;
   align-items: center;

@@ -131,7 +131,7 @@
 .url {
   flex: 1;
   font-family: var(--font-body);
-  font-size: 8.5px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -227,7 +227,7 @@
 
 .rowText {
   font-family: var(--font-body);
-  font-size: 8.5px;
+  font-size: var(--fs-micro);
   color: var(--accent);
   white-space: nowrap;
 }
@@ -256,7 +256,7 @@
   background: linear-gradient(160deg, #C8A05A, #7A5726);
   color: #0C0A06;
   font-family: var(--font-heading);
-  font-size: 8px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   box-shadow: 0 0 22px -4px rgba(var(--accent-rgb), 0.8);
   animation: pop var(--cycle) ease-out infinite;

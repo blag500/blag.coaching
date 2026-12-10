@@ -34,7 +34,7 @@
   box-shadow: var(--panel-shadow);
   background: var(--panel-bg);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.09em;
   color: var(--muted);
   cursor: pointer;
@@ -94,7 +94,7 @@
   align-items: center;
   gap: 5px;
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   color: var(--muted);
 }
@@ -887,7 +887,7 @@
 
 .multiTotalsLabel {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.14em;
   color: var(--muted);
   flex-shrink: 0;
@@ -985,7 +985,7 @@
 
 .remainingLabel {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
 }

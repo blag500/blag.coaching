@@ -227,7 +227,7 @@
   border-radius: var(--r-pill);
   color: var(--muted);
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.06em;
   padding: 8px 13px;
   cursor: pointer;
@@ -237,7 +237,7 @@
 .count {
   margin-left: auto;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   opacity: 0.6;
 }

@@ -86,13 +86,13 @@
 
 .macros {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 
 .count {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
@@ -116,7 +116,7 @@
 
 .fieldLabel {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   color: var(--muted);
   width: 58px;
@@ -203,7 +203,7 @@
 
 .macroTag {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   display: flex;
   align-items: center;
