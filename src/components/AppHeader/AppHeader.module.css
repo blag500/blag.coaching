@@ -239,3 +239,5 @@
   background: var(--accent);
   border: 2px solid var(--bg);
 }
+
+.flush { margin-left: 0; margin-right: 0; }

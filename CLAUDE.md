@@ -23,7 +23,7 @@ holds the rewrites. A `netlify.toml` is still in the repo but the domain resolve
 
 **Entry flow:** `main.jsx` → `App.jsx` wraps everything in `<AuthProvider>`. `AppShell` renders a single-page shell: Splash → Auth check → tab-based page switcher → `<BottomNav>`.
 
-**Routing** is tab-based (no React Router). `activeTab` state in `AppShell` picks which page component renders. The bottom bar is `today` (the landing screen, Р25), `feed`, `nutrition`, `training`, `profile`; everything else (`compliance`, `chat`, `explore`, `clients` for the coach, …) opens from the drawer. `tasks` and `budget` are out of the drawer and open only by address (`?tab=tasks`). The bot is a layer opened from the face in `AppHeader`, not a tab.
+**Routing** is tab-based (no React Router). `activeTab` state in `AppShell` picks which page component renders. The bottom bar is `today` (the landing screen, Р25), `feed`, `nutrition`, `training`, `profile`; for a coach the first tab is `clients` instead and that is where he lands (Р27); everything else (`compliance`, `chat`, `explore`, `clients` for the coach, …) opens from the drawer. `tasks` and `budget` are out of the drawer and open only by address (`?tab=tasks`). The bot is a layer opened from the face in `AppHeader`, not a tab.
 
 **Auth & profile** (`src/contexts/AuthContext.jsx`) — single context that holds `session`, `profile`, and every Supabase data-access function used across the app. Components import `useAuth()` to read data and call mutations. Clients have `role: 'client'`; coaches have `role: 'coach'`. The coach sees a `clients` tab (`CoachPanel`) instead of personal tracking tabs.
 

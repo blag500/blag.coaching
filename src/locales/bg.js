@@ -3258,4 +3258,9 @@ export default {
   'next.msg.many':         'Имаш нови съобщения',
   'exp.learn.desc':        'Тест на деня за храна и тренировки',
   'fs.modesAria':          'Начини за вписване',
+  'cp.wrote':              'писа ти',
+  'cd.group.overview':     'ПРЕГЛЕД',
+  'cd.group.program':      'ПРОГРАМА',
+  'cd.group.stage':        'СЦЕНА',
+  'cd.groupsAria':         'Групи в картона',
 }

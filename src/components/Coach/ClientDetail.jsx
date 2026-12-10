@@ -52,6 +52,20 @@ const TABS = [
   { id: 'reminders',  labelKey: 'cd.tab.reminders' },
 ]
 
+/* Тринайсет раздела в един ред, който се плъзга: последните пет не се виждат,
+   докато не ги потърсиш, и никой не помни дали „Напомняния“ е преди или след
+   „Бележки“. Четири групи по това, което треньорът идва да направи — да види
+   как върви, да пише, да смени програмата, да готви за сцена — и под тях
+   разделите на избраната (10.12.2026, Р27). Самите раздели и съдържанието им
+   не са пипани: `tab` е същото състояние. */
+const GROUPS = [
+  { id: 'overview', labelKey: 'cd.group.overview', tabs: ['progress', 'checkin', 'nutrition', 'lifts'] },
+  { id: 'talk',     labelKey: 'cd.tab.chat',       tabs: ['chat'] },
+  { id: 'program',  labelKey: 'cd.group.program',  tabs: ['plan', 'goals', 'sessions', 'tasks', 'reminders', 'notes'] },
+  { id: 'stage',    labelKey: 'cd.group.stage',    tabs: ['peak', 'posing'] },
+]
+const TAB_BY_ID = Object.fromEntries(TABS.map(x => [x.id, x]))
+
 function TrashIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15" aria-hidden="true">
@@ -227,18 +241,38 @@ export default function ClientDetail({ client: initialClient, onBack, onDelete }
         </button>
       </div>
 
-      <div className={styles.tabBar}>
-        {TABS.map(item => (
+      <div className={styles.groupBar} role="tablist" aria-label={t('cd.groupsAria')}>
+        {GROUPS.map(g => (
           <button
-            key={item.id}
-            className={`${styles.tab} ${tab === item.id ? styles.tabActive : ''}`}
-            onClick={() => setTab(item.id)}
+            key={g.id}
+            role="tab"
+            aria-selected={g.tabs.includes(tab)}
+            className={`${styles.group} ${g.tabs.includes(tab) ? styles.groupActive : ''}`}
+            onClick={() => { if (!g.tabs.includes(tab)) setTab(g.tabs[0]) }}
             type="button"
           >
-            {t(item.labelKey)}
+            {t(g.labelKey)}
           </button>
         ))}
       </div>
+      {(() => {
+        const group = GROUPS.find(g => g.tabs.includes(tab))
+        if (!group || group.tabs.length < 2) return null
+        return (
+          <div className={styles.tabBar}>
+            {group.tabs.map(id => (
+              <button
+                key={id}
+                className={`${styles.tab} ${tab === id ? styles.tabActive : ''}`}
+                onClick={() => setTab(id)}
+                type="button"
+              >
+                {t(TAB_BY_ID[id].labelKey)}
+              </button>
+            ))}
+          </div>
+        )
+      })()}
 
       <div className={tab === 'chat' ? styles.bodyChat : styles.body}>
         {tab === 'progress' && <ProgressTab stats={stats} client={client} />}

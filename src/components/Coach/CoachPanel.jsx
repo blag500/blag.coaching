@@ -9,6 +9,8 @@ import { supabase } from '../../lib/supabase'
 import styles from './CoachPanel.module.css'
 import Pictogram from '../Pictogram/Pictogram'
 import { localISO, localISOOffset } from '../../utils/date'
+import AppHeader from '../AppHeader/AppHeader'
+import { attention, byAttention } from './attention'
 
 const STATUS_LABEL_KEYS = {
   pending:   'cp.status.pending',
@@ -54,22 +56,6 @@ function lastActiveLabel(t, date) {
   return t('cp.daysAgo', { n: days })
 }
 
-function sortPriority(c, stats) {
-  const s = stats[c.id]
-  if (!s?.lastActive) return 2
-  if (s.lastActive === TODAY) return 0
-  return 1
-}
-
-function clientSortCompare(a, b, stats) {
-  const ka = sortPriority(a, stats)
-  const kb = sortPriority(b, stats)
-  if (ka !== kb) return ka - kb
-  const la = stats[a.id]?.lastActive || ''
-  const lb = stats[b.id]?.lastActive || ''
-  if (la !== lb) return lb.localeCompare(la)
-  return (a.name || '').localeCompare(b.name || '')
-}
 
 function SessionCard({ s, onCancel }) {
   const { t } = useSettings()
@@ -102,7 +88,7 @@ function SessionCard({ s, onCancel }) {
   )
 }
 
-export default function CoachPanel() {
+export default function CoachPanel({ onMenuOpen }) {
   const { t } = useSettings()
   const { user, fetchClients, fetchCoaches, approveClient, fetchTrainingSessions, createTrainingSession, updateSessionStatus, sendMessage, fetchAllClientsStats } = useAuth()
   const { unreadByUser } = useUnread()
@@ -247,9 +233,7 @@ export default function CoachPanel() {
   if (loading) {
     return (
       <div className={styles.page}>
-        <header className={styles.header}>
-          <h1 className={styles.title}>{t('cp.title')}</h1>
-        </header>
+        <AppHeader flush onMenuOpen={onMenuOpen} title={t('cp.title')} />
         <p className={styles.empty}>{t('cp.loading')}</p>
       </div>
     )
@@ -259,13 +243,13 @@ export default function CoachPanel() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>{t('cp.title')}</h1>
+      <AppHeader flush onMenuOpen={onMenuOpen} title={t('cp.title')} />
+      <div className={styles.summary}>
         <p className={styles.subtitle}>
           {t('cp.approved', { n: clients.filter(c => !c.plan_pending).length })}
           {clients.filter(c => c.plan_pending).length > 0 && t('cp.waiting', { n: clients.filter(c => c.plan_pending).length })}
         </p>
-      </header>
+      </div>
 
       {/* Sessions section — always shown */}
       <div className={styles.sessionsHeader}>
@@ -382,9 +366,10 @@ export default function CoachPanel() {
               <>
                 {pending.length > 0 && <p className={styles.sectionTitle}>{t('cp.title')}</p>}
                 <div className={styles.list}>
-                  {[...approved]
-                    .sort((a, b) => clientSortCompare(a, b, clientStats))
-                    .map(client => {
+                  {approved
+                    .map(c => ({ ...c, att: attention({ unread: unreadByUser[c.id] || 0, lastActive: clientStats[c.id]?.lastActive }, TODAY) }))
+                    .sort(byAttention)
+                    .map(({ att, ...client }) => {
                       const s = clientStats[client.id]
                       const label = lastActiveLabel(t, s?.lastActive)
                       const isToday = s?.lastActive === TODAY
@@ -417,7 +402,12 @@ export default function CoachPanel() {
                                 <span className={styles.kcalTarget}>/ {client.calories}</span>
                               }
                               <span className={styles.metaDot}>·</span>
-                              <span className={isToday ? styles.activeToday : styles.activeMuted}>{label}</span>
+                              <span
+                                className={isToday ? styles.activeToday : att.rank <= 1 ? styles.activeAttn : styles.activeMuted}
+                                data-attention={att.why || undefined}
+                              >
+                                {att.why === 'wrote' ? t('cp.wrote') : label}
+                              </span>
                             </div>
                             {client.calories > 0 && (
                               <div className={styles.kcalBar}>

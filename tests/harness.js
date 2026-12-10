@@ -289,7 +289,9 @@ export async function signIn(page, { theme = 'dark', profile = {}, lang = 'bg', 
   const merged = { ...PROFILE, ...profile }
   /* `seed` подменя цели таблици за един тест. Подменя, не добавя: тест, който
      иска празен ден, не може да го получи, ако общите редове останат отдолу. */
-  const tables = { ...TABLES, ...seed, profiles: [merged] }
+  /* Допълнителни профили (клиентите на треньор) идват след влезлия човек:
+     четенето на собствения профил взима първия ред. */
+  const tables = { ...TABLES, ...seed, profiles: [merged, ...(seed.profiles ?? [])] }
   /* `rpc` подменя отговора на отделни функции за един тест — например
      собственик на Чийт Код, без всички останали треньорски тестове да виждат
      секцията с поръчките. */
@@ -455,6 +457,14 @@ export async function signIn(page, { theme = 'dark', profile = {}, lang = 'bg', 
     const DATE_COLS = ['date', 'log_date', 'completed_date', 'scheduled_at']
     const params = new URL(req.url()).searchParams
     let rows = tables[table] ?? []
+    /* Профил по id: с повече от един профил в таблицата (клиентите на
+       треньор) четенето на собствения връщаше всички, а maybeSingle() приема
+       най-много един ред. Само тази таблица и само тази колона — по същата
+       причина, по която по-долу се уважават само датите. */
+    if (table === 'profiles') {
+      const id = params.get('id')
+      if (id?.startsWith('eq.')) rows = rows.filter(r => r.id === id.slice(3))
+    }
     for (const col of DATE_COLS) {
       const raw = params.get(col)
       if (!raw) continue

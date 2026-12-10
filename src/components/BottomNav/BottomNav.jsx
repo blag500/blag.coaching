@@ -72,6 +72,17 @@ const MoreIcon = () => (
 
 const ALL_TABS = [...LEFT_TABS, ...RIGHT_TABS]
 
+const ClientsIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="4" y="3" width="16" height="18" rx="2" />
+    <line x1="8" y1="8" x2="16" y2="8" />
+    <line x1="8" y1="12" x2="16" y2="12" />
+    <line x1="8" y1="16" x2="13" y2="16" />
+  </svg>
+)
+/* Треньорът: списъкът с клиентите на мястото на „Днес“ (Р27). */
+const COACH_TABS = [{ id: 'clients', key: 'nav.clients', Icon: ClientsIcon }, ...ALL_TABS.slice(1)]
+
 /**
  * Долната лента.
  *
@@ -81,11 +92,11 @@ const ALL_TABS = [...LEFT_TABS, ...RIGHT_TABS]
  * useHideOnScroll (атрибутът `data-nav` на <html>), не състояние тук: иначе
  * всяко превъртане би рисувало лентата наново.
  */
-export default function BottomNav({ activeTab, onTabChange }) {
+export default function BottomNav({ activeTab, onTabChange, isCoach = false }) {
   const { t } = useSettings()
   return (
     <NavBar
-      tabs={ALL_TABS.map((tab) => ({ ...tab, label: t(tab.key) }))}
+      tabs={(isCoach ? COACH_TABS : ALL_TABS).map((tab) => ({ ...tab, label: t(tab.key) }))}
       activeTab={activeTab}
       onTabChange={onTabChange}
       labels={{ nav: t('nav.mainNav'), show: t('nav.showNav') }}

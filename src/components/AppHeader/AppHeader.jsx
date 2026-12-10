@@ -25,6 +25,9 @@ export default function AppHeader({
   avatarBusy = false,
   action = null,
   bot = true,
+  /* За страници без собствен страничен отстъп (треньорските): заглавието не
+     излиза с -16px встрани, защото няма от какво да излезе. */
+  flush = false,
 }) {
   const { t } = useSettings()
   /* Низът стои на снимката, защото лентата е единственото, което го има на
@@ -47,7 +50,7 @@ export default function AppHeader({
     }))
   }
   return (
-    <header className={styles.header}>
+    <header className={`${styles.header} ${flush ? styles.flush : ''}`}>
       <div className={styles.bar}>
         {/* Лявото хапче е навигацията и името на мястото, в едно — като
             „u/Blagiya ⌄" в Reddit. Натискането където и да е по него прави

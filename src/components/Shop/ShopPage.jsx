@@ -7,6 +7,7 @@ import CartDrawer from './CartDrawer'
 import CatalogManager from './CatalogManager'
 import Pictogram from '../Pictogram/Pictogram'
 import styles from './ShopPage.module.css'
+import AppHeader from '../AppHeader/AppHeader'
 
 const CATEGORIES = [
   { id: 'all',         labelKey: 'shop.cat.all'         },
@@ -15,7 +16,7 @@ const CATEGORIES = [
   { id: 'supplements', labelKey: 'shop.cat.supplements' },
 ]
 
-export default function ShopPage({ initialOrderSuccess }) {
+export default function ShopPage({ initialOrderSuccess, onMenuOpen }) {
   const { products, loading } = useShop()
   const cart = useCart()
   const { profile } = useAuth()
@@ -35,9 +36,9 @@ export default function ShopPage({ initialOrderSuccess }) {
 
   return (
     <div className={styles.page}>
+      <AppHeader flush onMenuOpen={onMenuOpen} title={t('shop.title')} />
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>{t('shop.title')}</h1>
           <p className={styles.subtitle}>{t('shop.subtitle')}</p>
         </div>
         <div className={styles.headerBtns}>

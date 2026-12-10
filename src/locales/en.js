@@ -3246,4 +3246,9 @@ export default {
   'next.msg.many':         'You have new messages',
   'exp.learn.desc':        'Daily quiz on food and training',
   'fs.modesAria':          'Ways to log',
+  'cp.wrote':              'wrote to you',
+  'cd.group.overview':     'OVERVIEW',
+  'cd.group.program':      'PROGRAM',
+  'cd.group.stage':        'STAGE',
+  'cd.groupsAria':         'Client record groups',
 }
