@@ -49,6 +49,10 @@
       "destination": "/obekt/index.html"
     },
     {
+      "source": "/obekt-demo/",
+      "destination": "/obekt-demo/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
@@ -112,6 +116,11 @@
     {
       "source": "/obekt",
       "destination": "/obekt/",
+      "permanent": false
+    },
+    {
+      "source": "/obekt-demo",
+      "destination": "/obekt-demo/",
       "permanent": false
     }
   ],

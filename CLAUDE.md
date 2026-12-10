@@ -249,6 +249,9 @@ Repo-то е публично, а моделът показва подредба
 телефонът помни ключа. Източникът е извън repo-то (`D:\blag-ai\studentski\razpredelenie\3d\oborudvane-3d.html`
 + `produkti.jpg`), паролата — в `D:\blag-ai\obekt\parola.txt`. След промяна в модела:
 `node scripts/build-obekt.mjs`, после commit. Не се отваря по http — шифърът иска https.
+**Демото** (`/obekt-demo/`, 10.12) е отворено, за външни фирми: без слоя с камерите, без
+доставчиците и цените в кода, `noindex`. Генерира се, не се пипа на ръка:
+`python D:\blag-ai\obekt\make_demo.py <oborudvane-3d.html> public/obekt-demo/index.html`.
 
 **Библиотека** (`/biblioteka/`, `biblioteka/index.html` → `src/biblioteka/`): всички
 страници на сайта на едно място — девети вход на Vite, простата система, без service

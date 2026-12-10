@@ -125,7 +125,7 @@ export default defineConfig({
         /* Пробната страница на Чийт Код не е част от приложението: снимките ѝ
            са мегабайти, а предварителният кеш ги дава на всеки клиент при
            следващото обновяване. */
-        globIgnores: ['posing-lib/**', '**/arms.png', '**/arms.jpeg', 'cheatcode/**', 'cokitchen/**', 'invest/**', 'assets/invest-*', 'tablo/**', 'assets/tablo-*', 'belezhki/**', 'assets/belezhki-*', 'shop/**', 'assets/shop-*', 'svyat/**', 'assets/svyat-*', 'vrata/**', 'assets/vrata-*', 'chetec/**', 'assets/chetec-*', 'biblioteka/**', 'assets/biblioteka-*', 'obekt/**', 'assets/Scene-*'],
+        globIgnores: ['posing-lib/**', '**/arms.png', '**/arms.jpeg', 'cheatcode/**', 'cokitchen/**', 'invest/**', 'assets/invest-*', 'tablo/**', 'assets/tablo-*', 'belezhki/**', 'assets/belezhki-*', 'shop/**', 'assets/shop-*', 'svyat/**', 'assets/svyat-*', 'vrata/**', 'assets/vrata-*', 'chetec/**', 'assets/chetec-*', 'biblioteka/**', 'assets/biblioteka-*', 'obekt/**', 'obekt-demo/**', 'assets/Scene-*'],
         /* Предварителният кеш е за обвивката, не за снимките.
            Дотук влизаше всичко — рецепти, ястия, фонове, логото за имейлите —
            около 7 MB, които всеки клиент теглеше при инсталиране и наново

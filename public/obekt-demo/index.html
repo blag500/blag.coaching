@@ -1,0 +1,834 @@
+<title>Магазин · 3D демо</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  
+  :root {
+    --ground: #15181a; --panel: rgba(21, 24, 26, .86); --line: #2c3236;
+    --ink: #e9ece8; --muted: #9aa39d; --accent: #c9e86a;
+    --shelf: #4e5754; --island: #6b7a73; --fridge: #5ea8ff; --cash: #ff8a5c; --coffee: #e0b25a;
+    --font: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  html, body { height: 100%; }
+  body { background: var(--ground); color: var(--ink); font-family: var(--font); overflow: hidden; }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; touch-action: none; }
+  .bar {
+    position: fixed; left: 0; right: 0; top: 0; z-index: 2;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 10px); padding-bottom: 10px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+    background: linear-gradient(var(--panel), rgba(21, 24, 26, 0));
+  }
+  h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: .01em; }
+  h1 small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+  .views { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+  button {
+    font: inherit; font-size: 13px; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer;
+  }
+  button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #15181a; font-weight: 600; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .legend {
+    position: fixed; z-index: 2; left: 0; right: 0; bottom: 0;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding-top: 18px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    background: linear-gradient(rgba(21, 24, 26, 0), var(--panel) 40%);
+    display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  .legend b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .note { flex-basis: 100%; }
+  [hidden] { display: none !important; }
+  
+  #fold {
+    position: fixed; z-index: 4; width: 36px; height: 36px; padding: 0; display: grid; place-items: center;
+    top: calc(env(safe-area-inset-top, 0px) + 8px); right: max(12px, env(safe-area-inset-right, 0px));
+  }
+  #fold svg { width: 18px; height: 18px; transition: transform .25s ease; }
+  .bar { transition: transform .25s ease, opacity .25s ease; padding-right: max(60px, calc(env(safe-area-inset-right, 0px) + 56px)); }
+  body.folded .bar { transform: translateY(-110%); opacity: 0; pointer-events: none; }
+  body.folded #fold svg { transform: rotate(180deg); }
+  body.folded #walkhint { display: none; }
+  
+  @media (max-width: 700px) {
+    .bar { flex-direction: column; align-items: stretch; gap: 8px; padding-right: 16px; }
+    h1 { padding-right: 48px; }
+    .views { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .views::-webkit-scrollbar { display: none; }
+    .views button { flex: none; }
+  }
+  #joy {
+    position: fixed; z-index: 3; width: 128px; height: 128px; border-radius: 50%;
+    left: max(22px, calc(env(safe-area-inset-left, 0px) + 12px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 26px);
+    background: rgba(233, 236, 232, .10); border: 1px solid rgba(233, 236, 232, .28);
+    display: grid; place-items: center; touch-action: none;
+  }
+  #joy span { width: 54px; height: 54px; border-radius: 50%; background: var(--accent); opacity: .9; pointer-events: none; }
+  #walkhint {
+    position: fixed; z-index: 2; margin: 0; max-width: 260px; font-size: 12px; line-height: 1.4; color: var(--muted);
+    right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); text-align: right;
+  }
+</style>
+
+<div id="stage" aria-label="3D изглед на магазина"></div>
+
+<button id="fold" aria-expanded="true" aria-label="Скрий изгледите"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+<header class="bar">
+  <h1>Магазин на самообслужване · демо<small>11,50 × 6,00 м · подредба и вход</small></h1>
+  <nav class="views" aria-label="Изгледи">
+    <button id="v-top" data-view="top" aria-pressed="false">Отгоре</button>
+    <button id="v-door" data-view="door" aria-pressed="true">От входа</button>
+    <button id="v-aisle" data-view="aisle" aria-pressed="false">Между островите</button>
+    <button id="v-out" data-view="out" aria-pressed="false">Отвън</button>
+    <button id="v-back" data-view="back" aria-pressed="false">От склада</button>
+    <button id="v-walk" aria-pressed="false">Ходи вътре</button>
+    <button id="v-gate" aria-pressed="true">Турникет</button>
+    <button id="v-neon" aria-pressed="false">Неон</button>
+    <button id="v-legend" aria-pressed="false">Легенда</button>
+    <button id="v-walls" aria-pressed="true">Високи стени</button>
+  </nav>
+</header>
+
+<footer class="legend" hidden>
+  <span><i style="background:var(--shelf)"></i>14 крайстенни модула <b>120 × 48</b></span>
+  <span><i style="background:var(--island)"></i>6 островни модула <b>120 × 90</b>, h 190</span>
+  <span><i style="background:var(--fridge)"></i>2 хладилни витрини <b>130 × 70</b></span>
+  <span><i style="background:var(--cash)"></i>каса на самообслужване; на входа противокражбени антени 1,69 м и турникет с крила 1,80 м</span>
+  <span><i style="background:var(--coffee)"></i>кафе автомат</span>
+  <span class="note">Пътеки: 105 до стената · 100 между островите · 119 горе · 97,5 пред хладилника. Въртиш с пръст, приближаваш с два.</span>
+</footer>
+
+<div id="joy" hidden aria-label="Джойстик за ходене"><span></span></div>
+<p id="walkhint" hidden>Джойстикът вляво те движи, плъзгането с пръст върти погледа. На компютъра: W A S D или стрелките и влачене с мишката.</p>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:ital,wght@1,400;1,800&display=block">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+  const L = 1150, W = 600, T = 25, H = 300;
+  const SK = { x: 820, y: 280, d: 330 };
+  const MW = 120, WD = 48, ID = 90, SH = 190;
+  const FR = { w: 129.5, d: 69.5, h: 199.5 };
+  const m = (v) => v / 100;
+
+  const css = getComputedStyle(document.documentElement);
+  const col = (n) => new THREE.Color(css.getPropertyValue(n).trim());
+
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const PHONE = matchMedia('(pointer: coarse)').matches;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, PHONE ? 1.5 : 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = col('--ground');
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 100);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.maxPolarAngle = Math.PI / 2 - 0.02; controls.minDistance = 0.5; controls.maxDistance = 25;
+
+  const world = new THREE.Group(); world.scale.z = -1; scene.add(world); world.updateMatrixWorld(true);
+
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x3a3f3c, 0.75); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffffff, 0.7);
+  sun.position.set(m(L / 2) - 3, 9, -m(W / 2) + 4); sun.target.position.set(m(L / 2), 0, -m(W / 2));
+  sun.castShadow = true; sun.shadow.mapSize.set(PHONE ? 1024 : 2048, PHONE ? 1024 : 2048);
+  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 });
+  scene.add(sun, sun.target);
+
+  const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8, metalness: 0.05 }, o));
+  const M = {
+    floor: mat(0xb9b6ae, { roughness: 0.95 }), wall: mat(0xe7e4dc), wallTop: mat(0x8d8a83),
+    shelf: mat(col('--shelf'), { metalness: 0.35, roughness: 0.55 }), island: mat(col('--island'), { metalness: 0.35, roughness: 0.55 }),
+    fridge: mat(0x111314, { metalness: 0.4, roughness: 0.4 }), glow: new THREE.MeshBasicMaterial({ color: 0xdff1ff }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x9fd0ff, transparent: true, opacity: 0.18, roughness: 0.05, metalness: 0 }),
+    cash: mat(col('--cash')), screen: new THREE.MeshBasicMaterial({ color: 0x9ad7ff }), coffee: mat(col('--coffee')),
+    door: mat(0x7a5a2e), store: mat(0xd2cfc6),
+  };
+
+  function box(x, y, z, w, d, h, material, parent = world, shadow = true) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(m(w), m(h), m(d)), material);
+    mesh.position.set(m(x + w / 2), m(z + h / 2), m(y + d / 2));
+    mesh.castShadow = shadow; mesh.receiveShadow = true;
+    parent.add(mesh); return mesh;
+  }
+
+  box(-T, -T, -2, L + 2 * T, W + 2 * T, 2, M.floor, world, false);
+  const walls = new THREE.Group(); world.add(walls);
+  const wallParts = [];
+  const wall = (x, y, w, d, mtl = M.wall) => { const b = box(x, y, 0, w, d, H, mtl, walls); wallParts.push(b); return b; };
+  wall(-T, -T, L + 2 * T, T); wall(-T, W, L + 2 * T, T);
+  wall(-T, 280, T, 30);
+  [[0, 95], [180, 280], [310, W]].forEach(([a, b]) => wallParts.push(box(-T / 2 - 1, a, 0, 2, b - a, H, M.glass, walls, false)));
+  [[0, 20], [110, SK.y - 10]].forEach(([a, b]) => wallParts.push(box(L - 1, a, 0, 2, b - a, H, M.glass, walls, false)));
+  wall(SK.x - 10, SK.y - 10, L - SK.x + 10, 10, M.store);
+  wall(SK.x - 10, SK.y, 10, 500 - SK.y, M.store); wall(SK.x - 10, 585, 10, W - 585, M.store);
+  box(SK.x, SK.y, 0, L - SK.x, W - SK.y, 1, mat(0x9b978e), world, false);
+
+  const PROD = {"C":10,"R":9,"items":[["6pak-beta-alanine-200",0.874,7309235],["6pak-citrulline-450",1.593,8290471],["6pak-creatine-300",0.872,7307694],["6pak-creatine-500",1.598,7830696],["6pak-glycine-200",0.868,7241901],["6pak-zinc-120",1.869,13091798],["allnutrition-mg-citrate-100",1.939,14345181],["allnutrition-omega3-90",1.871,13161178],["applied-clear-whey-875",1.385,12565705],["applied-creatine-1000",1.832,11253703],["applied-electrolyte-20",4.455,8362656],["aro-oats-1000",1.557,13878972],["arriva-rice-trakia-1000",1.893,13474194],["bw-boost-bar",0.265,13085097],["bw-core-bar",0.378,11056299],["captainblu-tuna-160",0.716,10855593],["core-champs-whey-2270",0.856,11248027],["dennis-james-whey-2000",1.588,11312566],["dialba-tuna-olive-160",0.615,11247500],["dragon-erythritol-250",1.494,12887416],["essensey-caffeine-120",1.776,5586236],["fa-ice-pump-463",1.859,10796746],["finelife-brown-basmati-1000",2.023,12631474],["finelife-buckwheat-500",1.912,12434857],["fitspo-flapjack",0.996,14402443],["greenline-red-lentils-500",1.792,14207675],["herolab-omega3-120",1.992,12173494],["herolab-ultra-omega-90",2.117,10580850],["izzi-rice-semolina-500",1.958,10988708],["izzi-wheat-semolina-500",1.97,6198194],["keskin-almond-butter-280",1.545,12430493],["keskin-almond-flour-200",1.666,12562606],["keskin-buckwheat-500",2.167,12896397],["keskin-buckwheat-flour-300",1.65,13152681],["keskin-chia-200",1.933,14125469],["keskin-chickpea-flour-250",1.62,12892077],["keskin-coconut-flour-250",1.87,10332582],["keskin-coconut-milk-400",1.327,11777203],["keskin-coconut-oil-500",1.59,12747924],["keskin-erythritol-300",1.646,12299699],["keskin-flax-200",1.933,9224374],["keskin-oat-bran-500",2.089,13198703],["keskin-oats-500",1.922,14471586],["keskin-oats-fine-500",1.926,14994847],["keskin-oats-gf-250",2.088,7641423],["keskin-peanut-butter-280",1.613,11838614],["keskin-psyllium-90",1.624,13286582],["keskin-pumpkin-200",1.933,14395242],["keskin-quinoa-200",1.933,11697012],["keskin-rice-flour-300",1.666,12433590],["keskin-seed-mix-200",1.933,12096938],["keskin-sunflower-200",1.933,14730857],["keskin-tahini-ww-280",1.562,11510161],["keskin-xylitol-300",1.651,9998226],["la-whey-1000",1.488,8026745],["levrone-crea-1000",1.622,4736319],["martino-couscous-500",1.409,11447455],["melini-couscous-400",1.57,10063738],["melissa-fusilli-ww-500",1.362,12561052],["metro-almond-flour-500",1.379,13287337],["metro-almonds-500",1.844,9799032],["metro-cashew-500",1.793,8878444],["metro-jasmine-1000",1.871,8621214],["mhn-muffin",0.696,12760734],["myprotein-alpha-men-120",2.022,14080732],["nutriversum-collagen-200",1.084,15001835],["nutriversum-d3k2-120",1.833,12502737],["nutriversum-eaa-flow-500",1.198,15065827],["ocean-tuna-water-185",0.927,10926537],["oetker-cocoa-100",1.455,4863793],["oetker-cocoa-50",1.44,7951946],["ostrovit-ashwagandha-90",1.957,14212309],["ostrovit-d3k2-drops-30",3.242,12563630],["ostrovit-eaa-600",1.35,11648963],["ostrovit-electrolytes-270",1.042,13027785],["ostrovit-pro60-60",1.848,12364201],["riceup-collagen-bar",1.038,11773874],["riceup-protein-chips",0.683,11431266],["riceup-rice-bar",0.963,14408399],["royce-dates-350",1.63,11770771],["sweetly-liquid-1000",3.201,14206141],["trec-ksm66-60",2.008,12309452],["yava-pure-iso-1000",1.362,11190476],["yava-vegan-2000",1.298,11782091]]};
+  const CAT = {
+    prot: /whey|iso|vegan|collagen-200|pro60/, sport: /crea|beta|citrull|glycine|pump|caffeine|electro|eaa/,
+    vit: /zinc|mg-|omega|d3k2|alpha|ashwa|ksm66|psyllium/, bars: /bar|flapjack|muffin|chips/,
+    nuts: /almond|cashew|chia|flax|pumpkin|seed|sunflower|quinoa|butter|tahini|dates/,
+  };
+  const BY = { prot: [], sport: [], vit: [], bars: [], nuts: [], cook: [] }, ptr = {};
+  PROD.items.forEach(([n], i) => BY[Object.keys(CAT).find((k) => CAT[k].test(n)) || 'cook'].push(i));
+  const goods = [], labels = [];
+  const PAL = [0x1f6b45, 0xe9e2d0, 0xd94b3a, 0x2f6fb3, 0xf0b429, 0x8e44ad, 0x222222, 0x4fb286, 0xff7f50, 0xc9e86a];
+  function sizeOf(i, maxH, depth) {
+    const [n, ar] = PROD.items[i], g = +(n.match(/-(\d+)$/) || [])[1];
+    let w = g ? Math.min(20, Math.max(5, 1.4 * Math.cbrt(g))) : 8;
+    let h = w * ar; if (h > maxH) { h = maxH; w = h / ar; } h = Math.max(3, h);
+    return { w, h, d: Math.min(depth - 4, Math.max(5, w * 0.75)) };
+  }
+  function stock(gx, gy, gz, len, depth, maxH, rot, cat) {
+    const list = BY[cat]; let x = gx + 2;
+    for (;;) {
+      ptr[cat] = (ptr[cat] || 0) + 1;
+      const i = list[ptr[cat] % list.length], sz = sizeOf(i, maxH, depth);
+      const faces = sz.w > 15 ? 1 : sz.w > 10 ? 2 : 3;
+      if (x + sz.w > gx + len - 2) break;
+      labels.push({ lx: x + 3.5, ly: rot ? gy - 0.4 : gy + depth + 0.4, lz: gz - 1.8, rot, v: i % 4 });
+      for (let f = 0; f < faces && x + sz.w <= gx + len - 2; f++) {
+        goods.push({ lx: x + sz.w / 2, ly: gy + 2 + sz.d / 2 + (rot ? 0 : depth - sz.d - 4), lz: gz + sz.h / 2, w: sz.w, d: sz.d, h: sz.h, rot, prod: i });
+        x += sz.w + 0.8;
+      }
+      x += 1.5;
+    }
+  }
+
+  function shelfRun(n, depth, island, material, cat) {
+    const g = new THREE.Group(), len = n * MW;
+    const post = 4, back = 2;
+    for (let i = 0; i <= n; i++) box(i * MW - (i === n ? post : 0), island ? depth / 2 - 3 : 0, 0, post, island ? 6 : 6, SH, material, g);
+    const panelY = island ? depth / 2 - back / 2 : 0;
+    box(0, panelY, 10, len, back, SH - 12, material, g);
+    const sides = island ? [[depth / 2 + back / 2, 1], [depth / 2 - back / 2, -1]] : [[back, 1]];
+    for (const [y0, s] of sides) {
+      const span = island ? depth / 2 - back / 2 : depth - back;
+      const yA = s > 0 ? y0 : y0 - span;
+      box(0, yA, 0, len, span, 10, material, g);
+      const levels = [[10, 40], [50, 35], [85, 35], [120, 35], [155, 35]];
+      for (const [z, dd] of levels) {
+        const d = Math.min(dd, span);
+        const yS = s > 0 ? y0 : y0 - d;
+        box(0, yS, z, len, d, 2.5, material, g);
+        for (let i = 0; i < n; i++) stock(i * MW, yS, z + 2.5, MW, d, z === 10 ? 36 : 30, s > 0 ? 0 : Math.PI, cat);
+      }
+    }
+    return { g, len };
+  }
+
+  function place(group, x, y, facing) {
+    group.position.set(m(x), 0, m(y));
+    if (facing === '-y') group.rotation.y = Math.PI;
+    if (facing === '-x') group.rotation.y = -Math.PI / 2;
+    world.add(group);
+    return group;
+  }
+
+  function runWithGoods(n, depth, island, material, x, y, facing, cat) {
+    const start = goods.length, lstart = labels.length;
+    const { g, len } = shelfRun(n, depth, island, material, cat);
+    place(g, x, y, facing);
+    g.updateMatrixWorld(true);
+    for (let i = start; i < goods.length; i++) goods[i].parent = g;
+    for (let i = lstart; i < labels.length; i++) labels[i].parent = g;
+    return len;
+  }
+
+  runWithGoods(7, WD, false, M.shelf, 260, 0, '+y', 'cook');
+  runWithGoods(3, WD, false, M.shelf, 245 + 3 * MW, W, '-y', 'vit');
+  runWithGoods(3, ID, true, M.island, 225, 153, '+y', 'prot');
+  runWithGoods(3, ID, true, M.island, 225, 343, '+y', 'sport');
+  runWithGoods(2, WD, false, M.shelf, SK.x - 10, 255, '-x', 'bars');
+  runWithGoods(2, WD, false, M.shelf, 830 + 2 * MW, SK.y - 10, '-y', 'nuts');
+
+  const DRINK = [0x8fd3ff, 0xeef3f6, 0xe9e2d0, 0x1f6b45, 0xd94b3a, 0xf0b429, 0x2f6fb3, 0xc9e86a, 0xffffff, 0x7a3e9d];
+  function fridge(x, y, facing, kind) {
+    const g = new THREE.Group(), body = mat(0x141617, { metalness: 0.45, roughness: 0.45 }), inner = mat(0xf3f4f2, { roughness: 0.7 });
+    const wire = mat(0x9ea3a6, { metalness: 0.7, roughness: 0.4 }), fr = mat(0x0f1011, { metalness: 0.5, roughness: 0.4 });
+    const top = FR.h - 26, bot = 10;
+    box(0, 0, 0, FR.w, FR.d, bot, mat(0x2a2c2e), g);
+    box(0, 0, bot, 4, FR.d, top - bot, body, g); box(FR.w - 4, 0, bot, 4, FR.d, top - bot, body, g);
+    box(0, 0, bot, FR.w, 4, top - bot, body, g);
+    box(0, 0, top, FR.w, FR.d, 26, body, g);
+    box(6, FR.d + 0.2, top + 4, FR.w - 12, 0.6, 18, new THREE.MeshBasicMaterial({ color: 0x1f5a40 }), g, false);
+    box(4, 4, bot, FR.w - 8, FR.d - 8, 1.5, inner, g);
+    box(4, 4.2, bot + 2, FR.w - 8, 0.4, top - bot - 4, M.glow, g, false);
+    const shelves = [bot + 2, 52, 92, 132];
+    shelves.slice(1).forEach((z) => box(5, 6, z, FR.w - 10, FR.d - 16, 1, wire, g));
+    const spots = [], packs = [];
+    const row = (z, r, h, colors, rows = 2, stack = 1) => {
+      const step = 2 * r + 1.4;
+      for (let xx = 7 + r; xx < FR.w - 7 - r; xx += step)
+        for (let q = 0; q < rows; q++) for (let st = 0; st < stack; st++)
+          spots.push([xx, FR.d - 16 - q * step, z + 1.5 + st * (h + 0.4), h, r, colors[Math.floor(xx / (step * 3)) % colors.length]]);
+    };
+    if (kind === 'drinks') {
+      row(shelves[0], 3.4, 26, [0x8fd3ff, 0xbfe6ff]);
+      row(shelves[1], 3.2, 22, [0xd94b3a, 0xf0b429, 0x1f6b45, 0x2f6fb3]);
+      row(shelves[2], 3.6, 18, [0x2a2a2a, 0xc9e86a, 0x7a3e9d, 0xffffff]);
+      row(shelves[3], 3.0, 12, [0xb9bcbe, 0xd94b3a, 0x2f6fb3, 0xc9e86a]);
+    } else {
+      row(shelves[0], 4.2, 24, [0xf4f6f6, 0x5aa0d8, 0xf4f6f6]);
+      row(shelves[1], 4.6, 8, [0xffffff, 0x1f6b45, 0xe9e2d0], 2, 2);
+      row(shelves[2], 4.0, 8, [0x2a2a2a, 0x8b5a2b, 0xd94b3a, 0xffffff], 2, 2);
+      for (let xx = 10; xx < FR.w - 16; xx += 13.5) for (const yy of [FR.d - 18, FR.d - 32]) packs.push([xx, yy, shelves[3] + 1.5]);
+    }
+    const bottle = new THREE.CylinderGeometry(1, 1, 1, 14);
+    const bm = new THREE.InstancedMesh(bottle, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.05 }), spots.length);
+    const o = new THREE.Object3D();
+    spots.forEach(([xx, yy, z, h, r, c], i) => {
+      o.position.set(m(xx), m(z + h / 2), m(yy)); o.scale.set(m(r), m(h), m(r)); o.rotation.set(0, 0, 0); o.updateMatrix();
+      bm.setMatrixAt(i, o.matrix); bm.setColorAt(i, new THREE.Color(c));
+    });
+    g.add(bm);
+    if (packs.length) {
+      const wedge = new THREE.CylinderGeometry(1, 1, 1, 3);
+      const pm = new THREE.InstancedMesh(wedge, [mat(0xd8c39a, { roughness: 0.8 }), new THREE.MeshPhysicalMaterial({ color: 0xf2efe6, roughness: 0.2, transparent: true, opacity: 0.85 }), mat(0xd8c39a)], packs.length);
+      packs.forEach(([xx, yy, z], i) => {
+        o.position.set(m(xx + 6), m(z + 6.5), m(yy)); o.rotation.set(0, 0, Math.PI / 2); o.scale.set(m(7.5), m(6), m(7.5)); o.updateMatrix();
+        pm.setMatrixAt(i, o.matrix);
+      });
+      g.add(pm);
+    }
+    const dw = (FR.w - 8) / 2 + 4;
+    [[4, FR.d - 1.5], [FR.w - 4 - dw, FR.d - 4]].forEach(([dx, dy], k) => {
+      const z0 = bot, dh = top - bot;
+      box(dx, dy, z0, dw, 1.2, dh, M.glass, g, false);
+      box(dx, dy - 0.4, z0, dw, 2, 4, fr, g); box(dx, dy - 0.4, z0 + dh - 4, dw, 2, 4, fr, g);
+      box(dx, dy - 0.4, z0, 4, 2, dh, fr, g); box(dx + dw - 4, dy - 0.4, z0, 4, 2, dh, fr, g);
+      box(k ? dx + 6 : dx + dw - 9, dy + 1.4, z0 + 50, 3, 3, 70, mat(0xb9bcbe, { metalness: 0.8, roughness: 0.3 }), g);
+    });
+    if (facing === '-y') { g.position.set(m(x + FR.w), 0, m(y + FR.d)); g.rotation.y = Math.PI; }
+    else { g.position.set(m(x + FR.d), 0, m(y)); g.rotation.y = -Math.PI / 2; }
+    world.add(g);
+  }
+  fridge(110, W - FR.d, '-y', 'drinks');
+  fridge(L - FR.d, 130, '-x', 'food');
+
+
+  const tap = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.3, 16), M.screen); tap.position.set(m(620), 0.9, m(W - 4)); world.add(tap);
+
+  const tmp = new THREE.Object3D(), v = new THREE.Vector3(), unit = new THREE.BoxGeometry(1, 1, 1);
+  function setInst(mesh, k, p) {
+    v.set(m(p.lx), m(p.lz), m(p.ly));
+    if (p.parent) { p.parent.localToWorld(v); world.worldToLocal(v); }
+    tmp.position.copy(v); tmp.rotation.set(0, (p.parent ? p.parent.rotation.y : 0) + (p.rot || 0), 0);
+    tmp.scale.set(m(p.w), m(p.h), m(p.d)); tmp.updateMatrix(); mesh.setMatrixAt(k, tmp.matrix);
+  }
+  const FLIP = true;
+  const atlasMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 });
+  new THREE.TextureLoader().load('produkti.jpg', (t) => { atlasMat.map = t; atlasMat.needsUpdate = true; });
+  function cellBox(i) {
+    const geo = new THREE.BoxGeometry(1, 1, 1), uv = geo.attributes.uv, col = i % PROD.C, row = Math.floor(i / PROD.C);
+    for (let k = 16; k < 20; k++) {
+      const u = uv.getX(k), vv = uv.getY(k);
+      uv.setXY(k, (col + (FLIP ? 1 - u : u)) / PROD.C, 1 - (row + 1) / PROD.R + vv / PROD.R);
+    }
+    return geo;
+  }
+  const byProd = new Map();
+  goods.forEach((p) => { const key = p.prod ?? -1; if (!byProd.has(key)) byProd.set(key, []); byProd.get(key).push(p); });
+  const topMat = mat(0xf2f0ea);
+  for (const [key, list] of byProd) {
+    let mesh;
+    if (key < 0) mesh = new THREE.InstancedMesh(unit, mat(0xffffff, { roughness: 0.6 }), list.length);
+    else {
+      const side = mat(PROD.items[key][2], { roughness: 0.7 });
+      mesh = new THREE.InstancedMesh(cellBox(key), [side, side, topMat, topMat, atlasMat, side], list.length);
+    }
+    list.forEach((p, k) => { setInst(mesh, k, p); if (key < 0) mesh.setColorAt(k, new THREE.Color(p.c)); });
+    mesh.castShadow = true; mesh.receiveShadow = true; world.add(mesh);
+  }
+
+  const PRICES = ['4,99', '12,90', '2,59', '29,90'];
+  PRICES.forEach((price, vi) => {
+    const list = labels.filter((l) => l.v === vi); if (!list.length) return;
+    const c = document.createElement('canvas'); c.width = 260; c.height = 140; const g = c.getContext('2d');
+    g.fillStyle = '#e4e4dc'; g.fillRect(0, 0, 260, 140); g.fillStyle = '#16191b';
+    g.font = '700 70px system-ui, sans-serif'; g.textAlign = 'right'; g.fillText(price, 238, 92);
+    g.font = '600 28px system-ui'; g.fillText('€', 252, 128);
+    for (let k = 0; k < 18; k++) g.fillRect(20 + k * 4.5, 104, k % 3 ? 2 : 3, 22);
+    const tex = new THREE.CanvasTexture(c);
+    if (FLIP) { tex.repeat.x = -1; tex.offset.x = 1; }
+    const edge = mat(0x2a2c2d), face = new THREE.MeshBasicMaterial({ map: tex });
+    const mesh = new THREE.InstancedMesh(unit, [edge, edge, edge, edge, face, edge], list.length);
+    list.forEach((l, k) => setInst(mesh, k, Object.assign({ w: 6.5, h: 3.6, d: 0.7 }, l)));
+    world.add(mesh);
+  });
+
+  const at = (o, x, y, z) => { o.position.set(m(x), m(z), -m(y)); return o; };
+  const OAT = '#EEEAE1', GREEN = '#173F2E';
+  const MARK_VB = [108.3, 115.6, 806.6, 806.6];
+  const MARK = new Path2D('M333 202C340.6 201.5 347.7 201.2 356 201.7C364.3 202.1 374.1 203.1 383 204.8C391.9 206.5 401.3 209.1 409.6 212C417.9 214.9 425.4 218.2 432.8 222C440.2 225.8 447.5 230.3 454 234.8C460.5 239.2 466 243.5 472 248.9C478 254.2 484.3 260.6 490.1 267C495.9 273.4 500.9 288.1 507 287.4C513.1 286.8 521.3 269.1 526.7 263C532 256.9 533.8 255.4 539 250.9C544.2 246.4 550 241.2 558 235.9C566 230.5 578.8 223.1 587 218.9C595.2 214.8 601.7 212.8 607.1 211L619.4 208L583.1 264C573 276.7 564.7 278.8 559 284C553.3 289.2 552.2 290.8 548.6 295C545.1 299.2 542.1 302.2 537.8 309C533.4 315.8 527.8 325.2 522.6 336L507 373.6L488.4 332C484.1 322.9 485.1 324.8 481.5 319C477.8 313.2 471.8 303.7 466.4 297C461 290.3 455.9 284.6 449 278.5C442.1 272.5 433 265.6 425 260.6C417 255.7 409 251.8 401 248.6C393 245.5 385.3 243.3 377 241.7C368.7 240 360.2 239 351 238.8C341.8 238.6 331.2 239.2 322 240.5C312.8 241.9 304.7 243.7 296 246.7C287.3 249.7 277.5 254.4 270 258.6C262.5 262.7 257.5 266.2 251 271.5C244.5 276.7 237.2 283.1 231 290C224.8 296.9 218 306.3 213.6 313C209.1 319.7 207 324.8 204.6 330C202.1 335.2 200.7 337.8 198.7 344C196.7 350.2 193.9 359.5 192.4 367C190.9 374.5 190.2 382 189.7 389C189.2 396 189.3 402 189.6 409C190 416 190.6 423.7 191.8 431C192.9 438.3 194.5 445.8 196.5 453C198.5 460.2 201.1 467.3 203.7 474C206.4 480.7 208.7 485.8 212.5 493C216.3 500.2 222.3 510.2 226.7 517C231 523.8 234.2 528 238.7 534C243.3 540 248.2 546.3 253.9 553C259.5 559.7 262.5 563.6 272.7 574C282.8 584.4 300.1 601.6 315 615.3C329.9 629 330.5 629.7 362 656.2C393.5 682.8 480 754.9 504 774.5C528 794.1 500.8 779.6 505.9 774C511.1 768.4 526.3 750.3 534.8 741C543.3 731.7 549.1 725.9 557 718.2C564.9 710.6 573.3 702.6 582 694.9C590.7 687.1 599 675.1 609 671.8C619 668.5 633.1 674.6 642 675.3L662.2 676L595 733.6C577.9 749.1 571.1 756.6 559.4 769C547.7 781.4 532.3 800 524.7 808C517.1 816 516.8 815.2 514 817.3C511.2 819.3 510.7 820.4 508 820.3C505.3 820.1 501.3 818 498 816.2C494.7 814.3 511 828.1 488 809.3C465 790.5 391.3 729.6 360 703.4C328.7 677.2 317.5 667.9 300 652.2C282.5 636.6 268 622.8 255 609.6C242 596.5 231.7 584.9 222 573.3C212.3 561.7 203.2 549.1 196.8 540C190.4 530.9 187.3 525.3 183.7 519C180 512.7 177.4 507.5 174.7 502C172.1 496.5 170.1 492 167.8 486C165.5 480 162.9 472.8 160.9 466C158.9 459.2 157.1 451.8 155.8 445C154.4 438.2 153.6 432.5 152.9 425C152.1 417.5 151.5 408.2 151.5 400C151.5 391.8 152 383.7 152.9 376C153.8 368.3 155.1 361.2 156.8 354C158.4 346.8 160.2 340.2 162.8 333C165.3 325.8 168.2 318.5 172 311C175.7 303.5 180.7 294.9 185 288.2C189.3 281.6 192.8 276.9 197.8 271C202.8 265.1 209.3 258.2 215 252.8C220.7 247.4 226.2 243 232 238.6C237.8 234.3 243.3 230.6 250 226.8C256.7 223 265 218.7 272 215.7C279 212.7 285.7 210.7 292 208.8C298.3 207 303.2 205.9 310 204.7C316.8 203.6 325.3 202.5 333 202ZM667.1 204C671 203.8 675.9 203.6 682 204.7C688.1 205.8 697.8 208.9 704 210.8C710.2 212.6 709.3 212 719 215.7C728.7 219.4 751.9 228.5 761.9 233C771.9 237.5 773.8 239.4 779 242.8C784.2 246.1 789.3 249.9 793 252.9C796.7 256 798.6 258 801.1 261C803.6 264 806.1 267.3 808.2 271C810.2 274.7 809.8 272.8 813.2 283C816.6 293.2 821.6 312.5 828.6 332C835.6 351.5 849.4 383.7 855.3 400C861.3 416.3 862 421 864.1 430C866.3 439 867.3 446 868.2 454C869.2 462 869.8 467.8 870 478C870.2 488.2 868.9 505.3 869.2 515C869.5 524.7 871.7 530 871.7 536C871.7 542 870.2 547.2 869.2 551C868.3 554.8 867.6 556.2 866.1 559C864.6 561.8 862.5 565.2 860.2 568C857.9 570.8 855.2 573.5 852.2 576C849.2 578.5 849 579.2 842 583.3C835 587.4 821.7 593.7 810 600.5C798.3 607.3 781.5 618.7 772 624.1C762.5 629.6 760.7 630 753 633.2C745.3 636.4 733.7 640.7 726 643.3C718.3 645.8 713 646.9 707 648.2C701 649.6 696 650.4 690 651.2C684 652 676.7 652.6 671 652.9C665.3 653.2 664.8 653.6 656 653C647.2 652.4 631 651.4 618 649.2C605 647 587.3 637.4 578 639.7C568.7 642 567.2 656.3 562 663C556.8 669.7 552.4 674.4 546.8 680C541.1 685.6 533.5 692 528 696.4C522.5 700.7 517.5 704 514 706.2L507 709.6L507 649.3C511.2 636.9 525.7 639.3 532 635.3C538.3 631.3 540.9 629 545 625.4C549.1 621.9 553.4 617.4 556.7 614C559.9 610.6 561.2 609.2 564.4 605C567.5 600.8 571 596.8 575.4 589C579.9 581.2 588.2 563.6 591 558.5C593.8 553.4 591.8 557.1 592 558.3C592.2 559.6 592.3 561.9 592.2 566C592 570.1 591.8 577.7 591.1 583C590.5 588.3 589.2 593.8 588.1 598C587 602.2 585.1 606 584.6 608C584.1 610 581.4 608.4 585 610.1C588.6 611.9 598.2 616 606 618.5C613.8 621 623.7 623.8 632 625.3C640.3 626.9 648.2 627.5 656 627.9C663.8 628.3 671.2 628.4 679 627.8C686.8 627.2 693.7 626.6 703 624.4C712.3 622.2 725.8 617.9 735 614.5C744.2 611.1 749.3 608.8 758 604.3C766.7 599.7 782.2 590.3 787 587.2C791.8 584.1 788.3 586.3 787 585.6C785.7 584.9 782.2 584.5 779 583.1C775.8 581.7 770.9 579.1 768 577.2C765.1 575.4 762.9 573.4 761.6 572C760.3 570.6 759.6 569.6 760 568.9C760.4 568.2 760.5 567.4 764 567.8C767.5 568.2 776 570.6 781 571.4C786 572.2 789.7 572.5 794 572.4C798.3 572.4 803.5 571.9 807 571.4C810.5 570.9 811.7 570.5 815 569.4C818.3 568.2 823.7 565.9 827 564.3C830.3 562.6 832.4 561.4 835 559.4C837.6 557.3 840.4 554.7 842.5 552C844.6 549.3 846.6 546 847.6 543C848.5 540 848.7 538.5 848.4 534C848.1 529.5 846 522.5 845.8 516C845.6 509.5 847.2 502.3 847.4 495C847.7 487.7 847.7 478.5 847.5 472C847.3 465.5 847 461.7 846.3 456C845.6 450.3 845.1 445.8 843.2 438C841.4 430.2 841.3 425.8 835.4 409C829.5 392.2 815.3 358.2 807.8 337C800.3 315.8 794.3 292.7 790.3 282C786.3 271.3 786.3 275.6 784.1 273C781.8 270.4 781.8 269.9 777 266.5C772.2 263 766 257.7 755 252.4C744 247.1 724 239.2 711 234.5C698 229.9 684.3 226.1 677 224.4C669.7 222.8 670 223.9 667 224.6C664 225.4 661.2 227.3 658.9 229C656.7 230.7 658.4 228.3 653.7 235C649 241.7 635.3 262 630.8 269C626.3 276 627.6 274.5 626.8 277C625.9 279.5 625.7 281.8 625.8 284C626 286.2 626.6 288 627.8 290C629.1 292 631.9 294.8 633.4 296C634.8 297.2 635.2 298.7 636.4 297C637.6 295.3 638.7 290 640.6 286C642.5 282 644.2 278.6 647.8 273C651.3 267.4 659 256.3 662 252.2C665 248.1 665.1 249 666 248.4C666.9 247.9 667.1 248.6 667.4 249C667.8 249.4 668 249.8 668 251C667.9 252.2 669.7 249.7 667.2 256C664.6 262.3 655.5 281.8 652.6 289C649.7 296.2 650.1 296.3 649.7 299C649.4 301.7 650.1 303.5 650.5 305C650.8 306.5 650.6 306.6 652 308C653.4 309.4 656.7 312.2 659 313.4C661.3 314.7 664.7 316.8 666 315.6C667.3 314.4 666.2 309.3 667 306.2C667.8 303.1 667.6 303 670.9 297C674.2 291 683 275.7 686.9 270C690.7 264.3 692.5 263.9 694 263C695.5 262.2 695.8 263.8 696 265C696.2 266.2 697.8 263 695.3 270C692.7 277 683.3 299.8 680.7 307C678 314.2 679.6 311.2 679.5 313C679.5 314.8 680 316.5 680.5 318C681.1 319.5 680.8 320 683 321.9C685.2 323.8 691.2 327.8 694 329.4C696.8 331 697.8 331 700 331.4C702.2 331.7 704.8 332 707 331.5C709.2 331 711.1 329.9 713 328.3C714.9 326.7 717.2 324.1 718.4 322C719.7 319.9 720.5 317.5 720.5 316C720.4 314.5 718.9 313.5 718 312.8C717.1 312.1 717 311.1 715 311.8L706 316.4L706 313.8C705.4 312.9 703 311.8 702.2 311C701.4 310.2 700.5 309.9 701.3 309C702.1 308.1 705.3 306.8 707 305.4C708.7 304.1 709.7 304 711.5 301C713.4 298 716.5 289.8 718 287.1C719.5 284.5 719.4 285 720.3 285C721.2 285 722.8 284.7 723.5 287C724.2 289.3 722.5 295.2 724.5 299C726.4 302.8 731.9 306.9 735 309.5C738.1 312.1 740.7 313.5 743 314.5C745.3 315.5 746.8 315.5 749 315.5C751.2 315.5 753.7 315.3 756 314.5C758.3 313.6 760.4 312.4 763 310.3C765.6 308.2 769.7 303.4 771.5 302C773.3 300.6 773.4 301.7 774 301.8C774.6 302 775.1 301.6 775.3 303C775.5 304.4 775.6 307.5 775.1 310C774.6 312.5 774.4 314.8 772.3 318C770.2 321.2 763.2 325.2 762.5 329C761.8 332.8 766.4 336 768.1 341C769.9 346 772 353 773.1 359C774.3 365 774.9 371.3 775.1 377C775.3 382.7 774.6 390.1 774.2 393L773 394.4L768.4 377C766.5 371.3 763.5 364.5 761.5 360C759.4 355.5 757.3 351.9 756.3 350C755.2 348.1 755.4 348.5 755 348.3C754.6 348.2 753.9 345.4 754 349C754.1 352.6 755.5 362.8 755.7 370C755.9 377.2 755.7 385.3 755.1 392C754.5 398.7 753.8 402 752.1 410C750.4 418 746.3 432 744.7 440C743.2 448 742.9 452.5 742.7 458C742.6 463.5 742.9 468.2 743.7 473C744.5 477.8 745.4 481.8 747.6 487C749.7 492.2 753.4 499 756.8 504L767.6 517L762 516.3C759.1 515.2 755.8 514.6 750 510.4C744.2 506.1 733.2 495.4 727 490.7C720.8 486.1 718 484.8 713 482.5C708 480.1 702.5 478 697 476.7C691.5 475.4 684.8 474.8 680 474.7C675.2 474.5 671.3 475.2 668 475.7C664.7 476.2 663.2 476.6 660 477.7C656.8 478.9 652.5 480.6 649 482.4C645.5 484.3 642.2 486.5 639 488.9C635.8 491.4 632.5 494.1 629.5 497C626.5 499.9 624.9 501.1 621 506.5C617.1 511.9 608.7 525.6 606 529.2C603.3 532.7 605 530 604.6 528C604.3 526 603.5 521.3 603.8 517C604.2 512.7 609.1 505.7 606.8 502C604.5 498.3 595.3 496.4 590 494.7C584.7 493 580.8 492.2 575 491.8C569.2 491.5 560.7 491.8 555 492.5C549.3 493.3 546.3 494.2 541 496.6C535.7 498.9 528.7 502.4 523 506.5L506.9 521L507 487.4C510 480 519.8 479.4 525 476.8C530.2 474.2 533.5 473.2 538 471.8C542.5 470.5 545.8 469.3 552 468.7C558.2 468.1 568.2 467.8 575 468.1C581.8 468.4 586.3 469 593 470.7C599.7 472.3 609 478.5 615 477.9C621 477.3 625 469.7 629 466.9C633 464 635.5 462.6 639 460.8C642.5 458.9 646.2 457.3 650 456C653.8 454.6 657.5 453.5 662 452.7C666.5 451.9 672.2 451.4 677 451.2C681.8 451.1 686.2 451.2 691 451.8C695.8 452.4 701.3 453.5 706 454.8C710.7 456.1 716.6 458.8 719 459.5C721.4 460.2 719.7 462.9 720.3 459C720.9 455.1 720.9 445.7 722.7 436C724.6 426.3 729.5 409.8 731.4 401C733.3 392.2 733.8 389 734.3 383C734.7 377 734.9 372.1 734.2 365L730 340.3L716.8 349C712.8 350.9 709.5 351.5 706 351.9C702.5 352.2 700.8 352.3 696 351.1C691.2 349.9 682.3 343.7 677 344.5C671.7 345.3 667.5 353.5 664 356C660.5 358.5 658.3 358.6 656 359.3C653.7 359.9 652.7 360.1 650 359.8C647.3 359.4 644.7 359.3 640 357C635.3 354.7 625.7 348.8 621.6 346C617.6 343.2 617.3 342.7 615.7 340C614.1 337.3 612.5 333.2 611.9 330C611.2 326.8 611.1 324.7 611.8 321C612.4 317.3 616.1 311.8 615.7 308C615.2 304.2 610.6 301.3 609 298C607.3 294.7 606.2 291.7 605.6 288C605.1 284.3 605.1 279.7 605.7 276C606.2 272.3 606.1 271.3 608.9 266C611.7 260.7 617.2 252.2 622.7 244C628.2 235.8 636.9 222.9 641.8 217C646.7 211.1 649.1 210.6 652 208.7C654.9 206.8 656.5 206.5 659 205.8C661.5 205 663.3 204.2 667.1 204ZM635 318.7C633.4 318.3 633.1 320.1 632.5 321C631.9 321.9 631.6 323 631.5 324C631.4 325 631.4 326 631.9 327C632.3 328 631 327.9 634 330.1C637 332.3 646.7 338.5 650 340.1C653.3 341.7 652.7 340.2 654 339.5C655.3 338.8 656.8 337.1 657.5 336C658.3 334.9 658.8 334.2 658.4 333C658 331.8 657.7 330.5 655 328.9C652.3 327.2 645.3 325 642 323.3C638.7 321.6 636.6 319 635 318.7ZM805.7 413L808 414.2C808.9 415.2 809.7 415.7 811.2 419C812.7 422.3 815.6 429.3 817.1 434C818.6 438.7 819.5 442.2 820.1 447C820.7 451.8 821.1 457.8 820.7 463C820.4 468.2 819.4 473.5 818.2 478C816.9 482.5 815 486.7 813.1 490C811.2 493.3 808.5 496.3 806.8 498C805.1 499.7 804.2 499.8 803 500.3C801.8 500.8 800.3 501 799.4 501C798.5 501 798 500.5 797.6 500C797.2 499.5 795.9 501.2 797 498C798.1 494.8 802.4 487.3 804.3 481C806.2 474.7 807.8 466.8 808.5 460C809.2 453.2 809.1 447.8 808.6 440L805.7 413ZM727.8 544C731.5 541.7 728.8 543.6 729 543.8C729.2 543.9 729.8 543.3 729 545C728.2 546.7 725.8 551.5 724.4 554C722.9 556.5 722.2 557.6 720.2 560C718.1 562.4 715.5 565.3 712 568.2C708.5 571.1 703.8 574.6 699 577.3C694.2 580 688.2 582.6 683 584.2C677.8 585.9 673.2 586.7 668 587.2C662.8 587.7 656.7 587.5 652 587.1C647.3 586.8 643.7 586 640 585.1C636.3 584.3 632.2 582.9 630 582C627.8 581.1 627.5 580.8 626.6 580C625.8 579.2 625.1 578 625 577C624.8 576 625 574.9 625.7 574C626.3 573.1 622.8 572 629 571.5C635.2 571 655.2 571.4 663 571.1C670.8 570.7 671.5 570.3 676 569.4C680.5 568.4 684.8 567.4 690 565.5C695.2 563.5 700.7 561.1 707 557.5C713.3 553.9 724.2 546.3 727.8 544Z');
+  function drawMark(g, cx, cy, size, color) {
+    const k = size / MARK_VB[2];
+    g.save(); g.translate(cx - size / 2 - MARK_VB[0] * k, cy - size / 2 - MARK_VB[1] * k); g.scale(k, k);
+    g.fillStyle = color; g.fill(MARK, 'evenodd'); g.restore();
+  }
+  function canvasTex(w, h, draw) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 8;
+    const paint = () => { const g = c.getContext('2d'); g.clearRect(0, 0, w, h); draw(g, w, h); t.needsUpdate = true; };
+    paint(); return { t, paint };
+  }
+  function signPlane(wcm, hcm, tex, x, y, z, both) {
+    const g = new THREE.Group();
+    const front = new THREE.Mesh(new THREE.PlaneGeometry(m(wcm), m(hcm)), new THREE.MeshBasicMaterial({ map: tex }));
+    front.rotation.y = -Math.PI / 2; g.add(front);
+    if (both) { const back = front.clone(); back.rotation.y = Math.PI / 2; back.position.x = 0.004; g.add(back); }
+    return at(g, x, y, z);
+  }
+
+  const outside = new THREE.Group(); scene.add(outside);
+  const walkway = new THREE.Mesh(new THREE.BoxGeometry(m(520), 0.04, m(1300)), mat(0x8f8d88, { roughness: 1 }));
+  at(walkway, -T - 260, W / 2, -2); walkway.receiveShadow = true; scene.add(walkway);
+  const curb = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.15, m(1300)), mat(0xbab7b0));
+  at(curb, -T - 520, W / 2, 5); scene.add(curb);
+  const road = new THREE.Mesh(new THREE.BoxGeometry(m(700), 0.02, m(1300)), mat(0x3b3d3f, { roughness: 1 }));
+  at(road, -T - 520 - 350, W / 2, -12); road.receiveShadow = true; scene.add(road);
+
+  const facade = new THREE.Mesh(new THREE.BoxGeometry(m(20), m(140), m(W + 2 * T + 40)), mat(0xd9d4c8));
+  at(facade, -T - 5, W / 2, H + 70); facade.castShadow = true; outside.add(facade);
+  const FAS = { w: 560, h: 70, y: W / 2, z: H + 45 };
+  let neonOn = false, neonT0 = 0;
+  const win = (t, a, b) => (t >= a && t < b ? 1 : 0);
+  function neonLevel(sign, t) {
+    if (t < 0) return 0;
+    if (sign === 'mark') return Math.min(1, win(t, 0, 0.06) + win(t, 0.15, 0.19) + 0.5 * win(t, 0.3, 0.36) + (t >= 0.5 ? 1 : 0));
+    if (sign === 'hours') return Math.min(1, win(t, 1.4, 1.46) + win(t, 1.53, 1.56) + (t >= 1.7 ? 1 : 0));
+    return Math.min(1, win(t, 2.2, 2.25) + win(t, 2.32, 2.35) + (t >= 2.45 ? 1 : 0));
+  }
+  const fascia = canvasTex(2400, 300, (g, w, h) => {
+    g.fillStyle = GREEN; g.fillRect(0, 0, w, h);
+    const big = 'italic 800 200px "Fira Sans Extra Condensed", "Arial Narrow", sans-serif';
+    const thin = 'italic 400 200px "Fira Sans Extra Condensed", "Arial Narrow", sans-serif';
+    const parts = [['ЗДРАВЕ', big], [' & ', thin], ['СИЛА', big]];
+    let total = 0; for (const [t, f] of parts) { g.font = f; total += g.measureText(t).width; }
+    const k = Math.min(w * 0.84 / total, 1.3), size = 200 * k;
+    let x = (w - total * k) / 2;
+    g.textBaseline = 'middle';
+    if (!neonOn) {
+      g.fillStyle = OAT;
+      for (const [t, f] of parts) { g.font = f.replace('200px', size + 'px'); g.fillText(t, x, h / 2 + size * 0.04); x += g.measureText(t).width; }
+      return;
+    }
+    g.fillStyle = '#08140f'; g.fillRect(0, 0, w, h);
+    const t = (performance.now() - neonT0) / 1000;
+    parts.forEach(([txt, f], i) => {
+      g.font = f.replace('200px', size + 'px');
+      const L = neonLevel(['mark', 'hours', 'name'][i], t), y = h / 2 + size * 0.04;
+      g.lineJoin = 'round';
+      g.shadowBlur = 0; g.lineWidth = 7; g.strokeStyle = 'rgba(190,182,160,.22)'; g.strokeText(txt, x, y);
+      if (L > 0) {
+        g.shadowColor = `rgba(255,226,170,${L})`; g.shadowBlur = 48 * L;
+        g.lineWidth = 9; g.strokeStyle = `rgba(255,214,150,${L})`; g.strokeText(txt, x, y); g.strokeText(txt, x, y);
+        g.shadowBlur = 14 * L; g.lineWidth = 3; g.strokeStyle = `rgba(255,252,240,${L})`; g.strokeText(txt, x, y);
+      }
+      x += g.measureText(txt).width;
+    });
+    g.shadowBlur = 0;
+  });
+  outside.add(signPlane(FAS.w, FAS.h, fascia.t, -T - 17, FAS.y, FAS.z));
+  const fasBox = new THREE.Mesh(new THREE.BoxGeometry(m(8), m(FAS.h + 4), m(FAS.w + 4)), mat(0x10291f));
+  at(fasBox, -T - 12, FAS.y, FAS.z); outside.add(fasBox);
+
+  const flag = canvasTex(600, 1600, (g, w, h) => {
+    g.fillStyle = GREEN; g.fillRect(0, 0, w, h);
+    drawMark(g, w / 2, h * 0.36, w * 0.78, OAT);
+    g.fillStyle = OAT; g.font = 'italic 800 92px "Fira Sans Extra Condensed", sans-serif'; g.textAlign = 'center';
+    g.fillText('24/7', w / 2, h * 0.72);
+  });
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.7, 12), mat(0x2a2c2d, { metalness: 0.6 }));
+  at(pole, -60, -45, 135); pole.castShadow = true; outside.add(pole);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.06, 24), mat(0x2a2c2d));
+  at(base, -60, -45, 3); outside.add(base);
+  const banner = signPlane(60, 160, flag.t, -60, -77, 175, true); banner.children.forEach((c) => (c.castShadow = true)); outside.add(banner);
+
+  [[95, 4], [176, 4]].forEach(([y, d]) => outside.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.06, m(220), m(d)), mat(0x2a2c2d, { metalness: 0.5 })), -T / 2, y + d / 2, 110)));
+  outside.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, m(85)), mat(0x2a2c2d, { metalness: 0.5 })), -T / 2, 137.5, 220));
+  outside.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.02, m(H - 220), m(85)), M.glass), -T / 2, 137.5, 220 + (H - 220) / 2));
+  const leaf = new THREE.Group();
+  const leafGlass = new THREE.Mesh(new THREE.BoxGeometry(0.02, m(216), m(77)), M.glass); leafGlass.position.set(0, 0, -m(77) / 2); leaf.add(leafGlass);
+  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.5, 0.03), mat(0xb9bcbe, { metalness: 0.8, roughness: 0.3 })); handle.position.set(-0.03, 0, -m(70)); leaf.add(handle);
+  at(leaf, -T / 2, 99, 110); leaf.rotation.y = 0.35; outside.add(leaf);
+
+  const reader = canvasTex(240, 360, (g, w, h) => {
+    g.fillStyle = '#16191b'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#0d1f17'; g.fillRect(18, 18, w - 36, 200);
+    g.strokeStyle = '#c9e86a'; g.lineWidth = 6; const s = 120, x0 = (w - s) / 2, y0 = 52;
+    [[x0, y0, 1, 1], [x0 + s, y0, -1, 1], [x0, y0 + s, 1, -1], [x0 + s, y0 + s, -1, -1]].forEach(([x, y, dx, dy]) => { g.beginPath(); g.moveTo(x, y + 30 * dy); g.lineTo(x, y); g.lineTo(x + 30 * dx, y); g.stroke(); });
+    g.fillStyle = OAT; g.font = '600 24px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('Покажи QR', w / 2, 205);
+    g.fillStyle = '#c9e86a'; g.beginPath(); g.arc(w / 2, 250, 9, 0, 7); g.fill();
+    g.fillStyle = '#2b3033'; g.fillRect(40, 280, w - 80, 60);
+  });
+  const readerBox = new THREE.Mesh(new THREE.BoxGeometry(m(4), m(18), m(12)), mat(0x16191b));
+  at(readerBox, -T - 2, 192, 130); outside.add(readerBox);
+  outside.add(signPlane(12, 18, reader.t, -T - 4.1, 192, 130));
+  const keypad = canvasTex(160, 220, (g, w, h) => {
+    g.fillStyle = '#202426'; g.fillRect(0, 0, w, h); g.fillStyle = '#cfd3d0'; g.font = '600 26px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    '123456789*0#'.split('').forEach((c, i) => g.fillText(c, 32 + (i % 3) * 48, 34 + Math.floor(i / 3) * 52));
+  });
+  const padBox = new THREE.Mesh(new THREE.BoxGeometry(m(3), m(11), m(8)), mat(0x202426));
+  at(padBox, -T - 1.5, 192, 108); outside.add(padBox);
+  outside.add(signPlane(8, 11, keypad.t, -T - 3.1, 192, 108));
+
+  Promise.all([document.fonts.load('italic 800 100px "Fira Sans Extra Condensed"'), document.fonts.load('italic 400 100px "Fira Sans Extra Condensed"')])
+    .then(() => { fascia.paint(); flag.paint(); }).catch(() => {});
+
+  function planeAt(wcm, hcm, tex, x, y, z, rotY, parent = outside) {
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(m(wcm), m(hcm)), new THREE.MeshBasicMaterial({ map: tex }));
+    pl.rotation.y = rotY; return parent.add(at(pl, x, y, z)), pl;
+  }
+  const FACE = { mx: -Math.PI / 2, px: Math.PI / 2, my: 0, py: Math.PI };
+  const white = mat(0xeceae4, { roughness: 0.5 }), dark = mat(0x1c1e20, { roughness: 0.5, metalness: 0.3 }), steel = mat(0xb9bcbe, { metalness: 0.7, roughness: 0.35 });
+
+  box(38, 278, 0, 34, 34, 100, white); box(30, 268, 100, 20, 56, 46, white);
+  box(49.5, 314, 102, 7, 10, 9, dark); box(49.5, 272, 104, 6, 9, 16, dark); box(28, 314, 80, 50, 21, 3, steel);
+  const kiosk = canvasTex(420, 280, (g, w, h) => {
+    g.fillStyle = '#10140f'; g.fillRect(0, 0, w, h); g.fillStyle = GREEN; g.fillRect(0, 0, w, 54);
+    g.fillStyle = OAT; g.font = 'italic 800 34px "Fira Sans Extra Condensed", sans-serif'; g.fillText('ЗДРАВЕ & СИЛА', 18, 39);
+    g.font = '600 30px system-ui, sans-serif'; g.fillText('Сканирай продукта', 22, 120);
+    g.fillStyle = '#9aa39d'; g.font = '22px system-ui'; g.fillText('Баркодът към скенера отдясно', 22, 158);
+    g.fillStyle = '#c9e86a'; g.fillRect(22, 205, 180, 52); g.fillStyle = '#12140F'; g.font = '700 24px system-ui'; g.fillText('Плащане', 62, 240);
+  });
+  planeAt(40, 27, kiosk.t, 50.2, 296, 125, FACE.px, scene);
+
+  const ANT = [[85, 95], [180, 190]], AX0 = 6, AL = 46;
+  const antPanel = new THREE.MeshPhysicalMaterial({ color: 0xe6edf0, transparent: true, opacity: 0.5, roughness: 0.15 });
+  ANT.forEach(([y0, y1]) => {
+    box(AX0, y0, 0, AL, y1 - y0, 12, mat(0xd5d8d9, { roughness: 0.5 }));
+    box(AX0 + 2, y0 + 2, 12, AL - 4, y1 - y0 - 4, 154, antPanel);
+    box(AX0, y0 + 1, 166, AL, y1 - y0 - 2, 3, new THREE.MeshBasicMaterial({ color: 0x9fe8b8 }));
+  });
+
+  const TGX = 95, TGL = 40, TGH = 100, POSTS = [[75, 95], [180, 200]];
+  const gatePost = new THREE.Group(); world.add(gatePost);
+  const inox = mat(0xc4c8cb, { metalness: 0.75, roughness: 0.32 });
+  POSTS.forEach(([y0, y1]) => {
+    box(TGX, y0, 0, TGL, y1 - y0, TGH, inox, gatePost);
+    box(TGX, y0, TGH, TGL, y1 - y0, 1.5, new THREE.MeshBasicMaterial({ color: 0x3f7dff }), gatePost);
+  });
+  const FENCE = [[73, 75], [200, 202]], FX1 = TGX + TGL;
+  const fenceGlass = new THREE.MeshPhysicalMaterial({ color: 0xcfe6ee, transparent: true, opacity: 0.28, roughness: 0.05, side: THREE.DoubleSide });
+  FENCE.forEach(([y0, y1]) => {
+    box(0, y0, 8, FX1, y1 - y0, 180, fenceGlass, gatePost, false);
+    box(0, y0 - 0.5, 186, FX1, y1 - y0 + 1, 4, inox, gatePost);
+    box(0, y0 - 0.5, 0, FX1, y1 - y0 + 1, 8, inox, gatePost);
+    for (let x = 0; x <= FX1 - 4; x += (FX1 - 4) / 3) box(x, y0 - 1, 0, 4, y1 - y0 + 2, 190, inox, gatePost);
+  });
+  const gate = new THREE.Group(); world.add(gate);
+  const plexi = new THREE.MeshPhysicalMaterial({ color: 0xdfe8ec, transparent: true, opacity: 0.42, roughness: 0.2, side: THREE.DoubleSide });
+  const edge = mat(0xaab3b8, { metalness: 0.5, roughness: 0.4 });
+  const wings = [];
+  [[95, 1], [180, -1]].forEach(([yh, s]) => {
+    const pivot = new THREE.Group(); pivot.position.set(m(TGX + TGL / 2), 0, m(yh)); gate.add(pivot);
+    const leafW = 42, z0 = 10, hgt = 180;
+    const pane = new THREE.Mesh(new THREE.BoxGeometry(m(1.5), m(hgt), m(leafW)), plexi);
+    pane.position.set(0, m(z0 + hgt / 2), m(s * (leafW / 2 + 0.5))); pivot.add(pane);
+    const post = new THREE.Mesh(new THREE.BoxGeometry(m(3), m(hgt), m(3)), edge);
+    post.position.set(0, m(z0 + hgt / 2), m(s * 1.5)); pivot.add(post);
+    for (let k = 0; k < 6; k++) {
+      const v = new THREE.Mesh(new THREE.BoxGeometry(m(1.7), m(2.2), m(16)), edge);
+      v.position.set(0, m(z0 + 30 + k * 25), m(s * (leafW / 2 + 0.5))); pivot.add(v);
+    }
+    wings.push({ pivot, s });
+  });
+  let gateOn = true, gateOpen = false, gateK = 0;
+
+  box(640, 526, 0, 60, 74, 170, dark);
+  const coffee = canvasTex(300, 850, (g, w, h) => {
+    g.fillStyle = '#1c1e20'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#2a2d30'; g.fillRect(14, 14, w - 28, 92); g.fillStyle = OAT; g.font = '700 46px system-ui'; g.textAlign = 'center'; g.fillText('Кафе', w / 2, 76);
+    g.fillStyle = '#0b0c0d'; g.fillRect(26, 140, w - 52, 330);
+    const items = ['Еспресо', 'Дълго', 'Капучино', 'Лате', 'Американо', 'Шоколад'];
+    items.forEach((t, k) => { const x = 40 + (k % 2) * 115, y = 160 + Math.floor(k / 2) * 100;
+      g.fillStyle = '#3a2a1e'; g.fillRect(x, y, 104, 86); g.fillStyle = OAT; g.font = '600 18px system-ui'; g.fillText(t, x + 52, y + 74); });
+    g.fillStyle = '#c9e86a'; g.fillRect(w - 86, 500, 56, 70); g.fillStyle = '#111'; g.font = '700 14px system-ui'; g.fillText('карта', w - 58, 590);
+    g.fillStyle = '#060707'; g.fillRect(60, 600, 180, 170); g.fillStyle = '#d9d4c8'; g.fillRect(126, 720, 48, 50);
+  });
+  planeAt(60, 170, coffee.t, 670, 525.6, 85, FACE.my, scene);
+
+  const signs = [];
+  function hang(text, x, y, along) {
+    const t = canvasTex(1000, 230, (g, w, h) => {
+      g.fillStyle = GREEN; g.fillRect(0, 0, w, h); g.fillStyle = OAT; g.textAlign = 'center'; g.textBaseline = 'middle';
+      let size = 130; g.font = `italic 800 ${size}px "Fira Sans Extra Condensed", sans-serif`;
+      const tw = g.measureText(text).width; if (tw > w * 0.88) size *= w * 0.88 / tw;
+      g.font = `italic 800 ${size}px "Fira Sans Extra Condensed", sans-serif`; g.fillText(text, w / 2, h / 2 + 6);
+    });
+    signs.push(t);
+    const [a, b] = along === 'x' ? [FACE.my, FACE.py] : [FACE.mx, FACE.px];
+    const o = along === 'x' ? [0, 0.6] : [0.6, 0];
+    planeAt(130, 30, t.t, x + o[0], y - o[1], 228, a); planeAt(130, 30, t.t, x - o[0], y + o[1], 228, b);
+    [-55, 55].forEach((d) => outside.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, m(57)), dark), along === 'x' ? x + d : x, along === 'x' ? y : y + d, 271)));
+  }
+  hang('За готвене', 680, 40, 'x');
+  hang('Витамини и минерали', 425, 560, 'x');
+  hang('Протеини', 405, 198, 'x');
+  hang('Креатин · аминокиселини', 405, 388, 'x');
+  hang('Барове', 780, 375, 'y');
+  hang('Ядки и семена', 950, 240, 'x');
+
+  const alu = mat(0x2a2c2d, { metalness: 0.5, roughness: 0.45 });
+  function sbox(x, y, z, w, d, h, mtl, parent = outside) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(m(w), m(h), m(d)), mtl); b.castShadow = true;
+    return parent.add(at(b, x + w / 2, y + d / 2, z + h / 2)), b;
+  }
+  const FX = -T / 2 - 4, FD = 7;
+  [0, 180, 280, 310, 455, 600].forEach((y) => sbox(FX, y - 3, 0, FD, 6, H, alu));
+  [[0, 95], [180, 280], [310, 600]].forEach(([a, b]) => {
+    sbox(FX, a, 0, FD, b - a, 30, alu);
+    sbox(FX, a, 217, FD, b - a, 6, alu);
+  });
+  sbox(FX, 0, H - 6, FD, W, 6, alu);
+
+  const TV = { w: 123, h: 71, y: 382, z: 182, x: 6 };
+  sbox(TV.x, TV.y - TV.w / 2 - 2, TV.z - TV.h / 2 - 2, 5, TV.w + 4, TV.h + 4, mat(0x0c0d0e, { roughness: 0.3, metalness: 0.4 }));
+  [-35, 35].forEach((d) => sbox(TV.x + 1.5, TV.y + d - 1, TV.z + TV.h / 2 + 2, 2, 2, H - TV.z - TV.h / 2 - 2, alu));
+  let slide = 0;
+  const tv = canvasTex(1280, 720, (g, w, h) => {
+    g.fillStyle = GREEN; g.fillRect(0, 0, w, h); g.fillStyle = OAT; g.textAlign = 'center';
+    const fit = (t, size, y, weight = 'italic 800', fam = '"Fira Sans Extra Condensed", sans-serif') => {
+      g.font = `${weight} ${size}px ${fam}`; const k = Math.min(1, w * 0.86 / g.measureText(t).width);
+      g.font = `${weight} ${Math.floor(size * k)}px ${fam}`; g.fillText(t, w / 2, y);
+    };
+    if (slide === 0) { fit('ОТВОРЕНО 24/7', 230, 330); fit('Влизаш с QR от телефона', 64, 470, '600', 'system-ui, sans-serif'); fit('или с код на клавиатурата', 48, 545, '400', 'system-ui, sans-serif'); }
+    else if (slide === 1) { drawMark(g, w / 2, 280, 380, OAT); fit('ЗДРАВЕ & СИЛА', 120, 610); }
+    else { fit('Протеини · Креатин · Витамини', 84, 250); fit('За готвене · Ядки · Барове', 84, 380); fit('Кафе от автомата', 64, 520, '600', 'system-ui, sans-serif'); }
+    g.fillStyle = 'rgba(238,234,225,.35)'; [0, 1, 2].forEach((k) => { g.beginPath(); g.arc(w / 2 - 40 + k * 40, h - 40, slide === k ? 11 : 7, 0, 7); g.fill(); });
+  });
+  planeAt(TV.w, TV.h, tv.t, TV.x - 0.2, TV.y, TV.z, FACE.mx);
+  setInterval(() => { slide = (slide + 1) % 3; tv.paint(); }, 5000);
+
+  const proj = sbox(-T - 22, 128, 286, 16, 18, 12, mat(0x1a1b1c, { metalness: 0.6, roughness: 0.4 }));
+  const gobo = canvasTex(900, 900, (g, w, h) => {
+    const rg = g.createRadialGradient(w / 2, h / 2, w * 0.05, w / 2, h / 2, w / 2);
+    rg.addColorStop(0, 'rgba(255,253,240,.92)'); rg.addColorStop(0.85, 'rgba(255,252,236,.82)'); rg.addColorStop(1, 'rgba(255,252,236,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(w / 2, h / 2, w / 2, 0, 7); g.fill();
+    drawMark(g, w / 2, h * 0.36, w * 0.42, GREEN);
+    g.fillStyle = GREEN; g.textAlign = 'center'; g.font = 'italic 800 100px "Fira Sans Extra Condensed", sans-serif';
+    g.fillText('ЗДРАВЕ & СИЛА', w / 2, h * 0.72);
+    g.font = '600 46px system-ui, sans-serif'; g.fillText('денонощно', w / 2, h * 0.81);
+  });
+  const goboMat = new THREE.MeshBasicMaterial({ map: gobo.t, transparent: true, depthWrite: false });
+  const spot = new THREE.Mesh(new THREE.PlaneGeometry(m(150), m(150)), goboMat);
+  spot.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
+  outside.add(at(spot, -175, 137, 0.6));
+  const beam = new THREE.Mesh(new THREE.ConeGeometry(m(75), 1, 40, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xfffbe8, transparent: true, opacity: 0.03, side: THREE.DoubleSide, depthWrite: false }));
+  { const a = new THREE.Vector3(m(-T - 14), m(286), -m(137)), b = new THREE.Vector3(m(-175), 0, -m(137));
+    beam.scale.y = a.distanceTo(b); beam.position.copy(a).add(b).multiplyScalar(0.5);
+    beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), b.clone().sub(a).normalize()); outside.add(beam); }
+
+  const hpl = mat(0xc9a477, { roughness: 0.6 }), frame = mat(0x1d1f20, { metalness: 0.5, roughness: 0.5 });
+  const TH = 105, STH = 75, SS = 36, P = 3.5, cap = mat(0xe8742a, { roughness: 0.6 });
+  function kalimera(cx, y0, len, perSide) {
+    const TW = 67, x0 = cx - TW / 2;
+    sbox(x0, y0, TH - 1.2, TW, len, 1.2, hpl);
+    sbox(x0 + 2, y0 + 2, TH - 5, TW - 4, P, 4, frame); sbox(x0 + 2, y0 + len - 2 - P, TH - 5, TW - 4, P, 4, frame);
+    sbox(x0 + 2, y0 + 2, TH - 5, P, len - 4, 4, frame); sbox(x0 + TW - 2 - P, y0 + 2, TH - 5, P, len - 4, 4, frame);
+    [[x0 + 2, y0 + 2], [x0 + TW - 2 - P, y0 + 2], [x0 + 2, y0 + len - 2 - P], [x0 + TW - 2 - P, y0 + len - 2 - P]]
+      .forEach(([x, y]) => { sbox(x, y, 1.5, P, P, TH - 6.5, frame); sbox(x - 0.3, y - 0.3, 0, P + 0.6, P + 0.6, 1.5, cap); });
+    sbox(x0 + 2, y0 + 2, 18, P, len - 4, P, frame); sbox(x0 + TW - 2 - P, y0 + 2, 18, P, len - 4, P, frame);
+    for (const side of [-1, 1]) for (let k = 0; k < perSide; k++) {
+      const yy = y0 + len * (k + 0.5) / perSide - SS / 2, xx = cx + side * (TW / 2 - 4) - (side > 0 ? 0 : SS);
+      sbox(xx, yy, STH - 1.2, SS, SS, 1.2, hpl);
+      [[0, 0], [SS - P, 0], [0, SS - P], [SS - P, SS - P]].forEach(([dx, dy]) => { sbox(xx + dx, yy + dy, 1.5, P, P, STH - 2.7, frame); sbox(xx + dx - 0.3, yy + dy - 0.3, 0, P + 0.6, P + 0.6, 1.5, cap); });
+      sbox(xx, yy, 22, SS, P, P, frame); sbox(xx, yy + SS - P, 22, SS, P, P, frame);
+      sbox(xx, yy, 22, P, SS, P, frame); sbox(xx + SS - P, yy, 22, P, SS, P, frame);
+    }
+  }
+  kalimera(-T - 170, 285, 180, 3);
+  kalimera(-T - 170, 490, 140, 2);
+
+  const human = new THREE.Group(); world.add(human); human.position.set(m(540), 0, m(266)); human.rotation.y = Math.PI / 2;
+  const skin = mat(0xd9b49a), shirt = mat(0x48627c), pants = mat(0x2b2f36), shoe = mat(0x161718);
+  const limb = (r1, r2, h, mt, x, y, z, rz = 0) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 14), mt); c.position.set(x, y, z); c.rotation.z = rz; c.castShadow = true; human.add(c); return c; };
+  limb(0.065, 0.055, 0.86, pants, -0.1, 0.47, 0); limb(0.065, 0.055, 0.86, pants, 0.1, 0.47, 0);
+  [-0.1, 0.1].forEach((x) => { const sh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.07, 0.26), shoe); sh.position.set(x, 0.035, 0.05); human.add(sh); });
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.6, 0.24), shirt); torso.position.y = 1.2; torso.castShadow = true; human.add(torso);
+  limb(0.05, 0.04, 0.62, shirt, -0.27, 1.17, 0, 0.08); limb(0.05, 0.04, 0.62, shirt, 0.27, 1.17, 0, -0.08);
+  limb(0.05, 0.05, 0.08, skin, 0, 1.54, 0);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 14), skin); head.scale.y = 1.15; head.position.y = 1.67; head.castShadow = true; human.add(head);
+
+  Promise.all([document.fonts.load('italic 800 100px "Fira Sans Extra Condensed"')])
+    .then(() => { signs.forEach((t) => t.paint()); kiosk.paint(); tv.paint(); gobo.paint(); }).catch(() => {});
+
+  let tall = false;
+  function setWalls(full) {
+    tall = full;
+    for (const w of wallParts) {
+      const h = full ? H : 110;
+      w.scale.y = h / H; w.position.y = m(h / 2);
+    }
+    outside.visible = full;
+    document.getElementById('v-walls').setAttribute('aria-pressed', String(full));
+  }
+
+  const VIEWS = {
+    top:   { pos: [m(L / 2), 11.5, -m(W / 2) + 6.2], at: [m(L / 2), 0, -m(W / 2)], walls: false },
+    door:  { pos: [m(-60), 1.65, -m(137)], at: [m(600), 1.35, -m(200)], walls: true },
+    aisle: { pos: [m(150), 1.6, -m(298)], at: [m(700), 1.0, -m(298)], walls: true },
+    back:  { pos: [m(720), 1.7, -m(150)], at: [m(0), 0.9, -m(330)], walls: true },
+    out:   { pos: [m(-560), 1.75, -m(40)], at: [m(0), 1.7, -m(330)], walls: true },
+  };
+  let tween = null;
+  function go(name, instant) {
+    const vw = VIEWS[name];
+    document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
+    setWalls(vw.walls);
+    const to = { p: new THREE.Vector3(...vw.pos), t: new THREE.Vector3(...vw.at) };
+    if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      camera.position.copy(to.p); controls.target.copy(to.t); controls.update(); return;
+    }
+    tween = { from: { p: camera.position.clone(), t: controls.target.clone() }, to, t0: performance.now(), dur: 900 };
+  }
+  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { if (walking) setWalk(false); go(b.dataset.view); }));
+
+  const OBST = [
+    [810, 270, 340, 330],
+    [260, 0, 840, 48], [245, 552, 360, 48],
+    [225, 153, 360, 90], [225, 343, 360, 90],
+    [762, 255, 48, 240], [830, 222, 240, 48],
+    [110, 530.5, 129.5, 69.5], [1080.5, 130, 69.5, 129.5],
+    [640, 526, 60, 74], [28, 268, 50, 67],
+    [525, 251, 30, 30],
+  ];
+  const R = 22, EYE = 1.62, SPEED = 140;
+  let walking = false, px = 60, py = 100, yaw = 0, pitch = -0.06, last = 0;
+  const keys = new Set(), joy = { x: 0, y: 0 };
+  const OUT_OBST = [[-75, -115, 30, 75], [-T - 170 - 66, 285, 132, 180], [-T - 170 - 66, 490, 132, 140]];
+  const hit = (list, x, y) => list.some(([ox, oy, w, h]) => x > ox - R && x < ox + w + R && y > oy - R && y < oy + h + R);
+  const free = (x, y) => {
+    if (x < -T - R) return x > -500 && y > -250 && y < 850 && !hit(OUT_OBST, x, y);
+    if (x < R) return y > 95 + 10 && y < 180 - 10 && !(x > AX0 - 12 && (y < 95 + 12 || y > 180 - 12));
+    const near = (ox, oy, w, h) => x > ox - 12 && x < ox + w + 12 && y > oy - 12 && y < oy + h + 12;
+    if (ANT.some(([a, b]) => near(AX0, a, AL, b - a))) return false;
+    if (gateOn && FENCE.some(([a, b]) => near(0, a, FX1, b - a))) return false;
+    if (gateOn && (POSTS.some(([a, b]) => near(TGX, a, TGL, b - a)) || (!gateOpen && x > TGX + TGL / 2 - 12 && x < TGX + TGL / 2 + 12 && y > 95 && y < 180))) return false;
+    return x < L - R && y > R && y < W - R && !hit(OBST, x, y);
+  };
+  function placeCam() {
+    const c = Math.cos(pitch);
+    camera.position.set(m(px), EYE, -m(py));
+    camera.lookAt(m(px) + Math.cos(yaw) * c, EYE + Math.sin(pitch), -m(py) - Math.sin(yaw) * c);
+  }
+  function setWalk(on) {
+    walking = on; tween = null; controls.enabled = !on;
+    document.getElementById('v-walk').setAttribute('aria-pressed', String(on));
+    document.getElementById('joy').hidden = !on;
+    document.getElementById('walkhint').hidden = !on;
+    document.querySelector('.legend').hidden = on || !legendOn;
+    if (on) {
+      document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      px = -330; py = 137.5; yaw = 0; pitch = 0.04;
+      setWalls(true); last = performance.now(); placeCam();
+    }
+  }
+  function stepWalk(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    let f = joy.y, s = joy.x;
+    if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1;
+    if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1;
+    if (keys.has('KeyD')) s += 1;
+    if (keys.has('KeyA')) s -= 1;
+    if (keys.has('ArrowLeft')) yaw += 1.8 * dt;
+    if (keys.has('ArrowRight')) yaw -= 1.8 * dt;
+    const n = Math.hypot(f, s); if (n > 1) { f /= n; s /= n; }
+    const dx = (Math.cos(yaw) * f + Math.sin(yaw) * s) * SPEED * dt;
+    const dy = (Math.sin(yaw) * f - Math.cos(yaw) * s) * SPEED * dt;
+    if (free(px + dx, py)) px += dx;
+    else if (dx > 0 && px > -120 && px < 160 && Math.abs(py - 137.5) > 2) {
+      const ny = py + Math.sign(137.5 - py) * Math.min(Math.abs(137.5 - py), Math.abs(dx) * 1.2);
+      if (free(px, ny)) py = ny;
+    }
+    if (free(px, py + dy)) py += dy;
+    placeCam();
+  }
+  const DAY = { hemi: 0.75, sun: 0.7, bg: scene.background.clone() };
+  document.getElementById('v-neon').addEventListener('click', (e) => {
+    neonOn = !neonOn; neonT0 = performance.now();
+    hemi.intensity = neonOn ? 0.28 : DAY.hemi; sun.intensity = neonOn ? 0.12 : DAY.sun;
+    scene.background = neonOn ? new THREE.Color(0x07090b) : DAY.bg;
+    fascia.paint(); e.currentTarget.setAttribute('aria-pressed', String(neonOn));
+    if (neonOn && !walking) go('out');
+  });
+  const foldBtn = document.getElementById('fold');
+  const setFold = (on) => {
+    document.body.classList.toggle('folded', on);
+    foldBtn.setAttribute('aria-expanded', String(!on));
+    foldBtn.setAttribute('aria-label', on ? 'Покажи изгледите' : 'Скрий изгледите');
+    try { localStorage.setItem('obekt-folded', on ? '1' : ''); } catch {  }
+  };
+  foldBtn.addEventListener('click', () => setFold(!document.body.classList.contains('folded')));
+  try { if (localStorage.getItem('obekt-folded')) setFold(true); } catch {  }
+  let legendOn = false;
+  document.getElementById('v-legend').addEventListener('click', (e) => {
+    legendOn = !legendOn; document.querySelector('.legend').hidden = !legendOn || walking;
+    e.currentTarget.setAttribute('aria-pressed', String(legendOn));
+  });
+  document.getElementById('v-gate').addEventListener('click', (e) => {
+    gateOn = !gateOn; gatePost.visible = gate.visible = gateOn;
+    e.currentTarget.setAttribute('aria-pressed', String(gateOn));
+  });
+  document.getElementById('v-walk').addEventListener('click', () => { if (walking) { setWalk(false); go('top'); } else setWalk(true); });
+  addEventListener('keydown', (e) => { if (!walking) return; keys.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault(); });
+  addEventListener('keyup', (e) => keys.delete(e.code));
+  addEventListener('blur', () => keys.clear());
+
+  const cv = renderer.domElement; let drag = null;
+  cv.addEventListener('pointerdown', (e) => { if (!walking) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    yaw -= (e.clientX - drag.x) * 0.005;
+    pitch = Math.max(-1.1, Math.min(1.1, pitch - (e.clientY - drag.y) * 0.004));
+    drag.x = e.clientX; drag.y = e.clientY;
+  });
+  const endDrag = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
+  cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+
+  const joyEl = document.getElementById('joy'), knob = joyEl.firstElementChild; let jid = null;
+  const joyMove = (e) => {
+    const r = joyEl.getBoundingClientRect();
+    let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2);
+    const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+    joy.x = x; joy.y = -y; knob.style.transform = `translate(${x * 37}px, ${y * 37}px)`;
+  };
+  joyEl.addEventListener('pointerdown', (e) => { jid = e.pointerId; joyEl.setPointerCapture(jid); joyMove(e); });
+  joyEl.addEventListener('pointermove', (e) => { if (e.pointerId === jid) joyMove(e); });
+  const joyEnd = (e) => { if (e.pointerId !== jid) return; jid = null; joy.x = joy.y = 0; knob.style.transform = ''; };
+  joyEl.addEventListener('pointerup', joyEnd); joyEl.addEventListener('pointercancel', joyEnd);
+  document.getElementById('v-walls').addEventListener('click', () => setWalls(!tall));
+
+  function resize() {
+    const w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+    VIEWS.out.pos = w / h < 0.8 ? [m(-1150), 1.9, -m(10)] : [m(-560), 1.75, -m(40)];
+    VIEWS.top.pos = w / h < 0.8 ? [m(L / 2), 17, -m(W / 2) + 8] : [m(L / 2), 11.5, -m(W / 2) + 6.2];
+  }
+  addEventListener('resize', resize); resize();
+  go('door', true);
+
+  renderer.setAnimationLoop((now) => {
+    if (tween) {
+      const k = Math.min(1, (now - tween.t0) / tween.dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      camera.position.lerpVectors(tween.from.p, tween.to.p, e); controls.target.lerpVectors(tween.from.t, tween.to.t, e);
+      if (k === 1) tween = null;
+    }
+    gateOpen = walking && px > -150 && px < 200 && py > 80 && py < 195;
+    gateK += ((gateOpen ? 1 : 0) - gateK) * 0.08;
+    wings.forEach(({ pivot, s }) => { pivot.rotation.y = s * gateK * Math.PI * 0.47; });
+    if (walking) stepWalk(now); else controls.update();
+    if (neonOn && performance.now() - neonT0 < 3000) fascia.paint();
+    renderer.render(scene, camera);
+  });
+})();
+</script>
