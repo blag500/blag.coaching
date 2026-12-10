@@ -85,6 +85,10 @@
     .legend span { white-space: normal; align-items: flex-start; }
     .legend i { flex: none; margin-top: 2px; }
     #walkhint { max-width: 170px; }
+    
+    .bar { gap: 10px; }
+    .views { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; gap: 6px; }
+    .views button { font-size: 12.5px; padding: 6px 11px; }
   }
   @media (max-height: 500px) and (orientation: landscape) {
     .bar { flex-wrap: nowrap; padding-top: calc(env(safe-area-inset-top, 0px) + 6px); padding-bottom: 6px; gap: 12px; }
@@ -104,7 +108,7 @@
 
 <button id="fold" aria-expanded="true" aria-label="Скрий изгледите"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
 <header class="bar">
-  <h1>Магазин на самообслужване · демо<small>11,50 × 6,00 м · подредба и вход</small></h1>
+  <h1>Магазин на самообслужване<small>демо · 11,50 × 6,00 м · подредба и вход</small></h1>
   <nav class="views" aria-label="Изгледи">
     <button id="v-top" data-view="top" aria-pressed="false">Отгоре</button>
     <button id="v-door" data-view="door" aria-pressed="true">От входа</button>
