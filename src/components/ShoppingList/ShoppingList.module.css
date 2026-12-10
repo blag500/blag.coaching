@@ -322,14 +322,14 @@
 
 .stripLabel {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   letter-spacing: 0.03em;
 }
 
 .stripNum {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 
@@ -437,7 +437,7 @@
 .ringPct {
   position: absolute;
   font-family: var(--font-body);
-  font-size: 8px;
+  font-size: var(--fs-micro);
   color: var(--accent);
   line-height: 1;
 }

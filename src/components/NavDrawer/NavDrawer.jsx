@@ -75,12 +75,6 @@ const RecoveryIcon = () => (
     <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" />
   </svg>
 )
-const LearnIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-  </svg>
-)
 const ChatIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -97,19 +91,6 @@ const BotIcon = () => (
   </svg>
 )
 
-const BudgetIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="2" y="5" width="20" height="14" rx="2"/>
-    <line x1="2" y1="10" x2="22" y2="10"/>
-    <line x1="7" y1="15" x2="9" y2="15"/>
-  </svg>
-)
-const TasksIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <polyline points="9 11 12 14 22 4" />
-    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-  </svg>
-)
 const MyDayIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <circle cx="12" cy="12" r="10" />
@@ -177,17 +158,12 @@ const CLIENT_SECTIONS = [
       // Заготовките стоят до тренировката, защото се пълнят оттам и се
       // ползват там — не са ресурс, а част от вписването.
       { id: 'library',    key: 'nav.library',      Icon: LibraryIcon   },
+      /* Календарът на тренировките с треньора. Стоеше в „Планиране“ до
+         задачите и бюджета, които излязоха от менюто (Р25). */
+      { id: 'calendar',   key: 'nav.schedule',     Icon: CalendarIcon  },
       { id: 'recovery',    key: 'nav.recovery',    Icon: RecoveryIcon   },
       { id: 'supplements', key: 'nav.supplements', Icon: SupplementIcon },
       // { id: 'shop', ... } — магазинът е скрит за клиенти до пускането му (само треньор го вижда)
-    ],
-  },
-  {
-    labelKey: 'drawer.section.planning',
-    tabs: [
-      { id: 'calendar', key: 'nav.schedule', Icon: CalendarIcon },
-      { id: 'tasks',    key: 'nav.tasks',    Icon: TasksIcon    },
-      { id: 'budget',   key: 'nav.budget',   Icon: BudgetIcon   },
     ],
   },
   {
@@ -200,7 +176,6 @@ const CLIENT_SECTIONS = [
          кого питаш, не в това какво правиш. */
       { id: 'bot',     key: 'nav.bot',     Icon: BotIcon     },
       { id: 'explore', key: 'nav.explore', Icon: ExploreIcon },
-      { id: 'learn',   key: 'nav.learn',   Icon: LearnIcon   },
     ],
   },
   {
@@ -240,17 +215,12 @@ const COACH_SECTIONS = [
       // Треньорът също тренира — заготовките бяха само в клиентското
       // чекмедже, тоест единственият човек, който ги поиска, не ги виждаше.
       { id: 'library',    key: 'nav.library',      Icon: LibraryIcon   },
+      /* Календарът на тренировките с треньора. Стоеше в „Планиране“ до
+         задачите и бюджета, които излязоха от менюто (Р25). */
+      { id: 'calendar',   key: 'nav.schedule',     Icon: CalendarIcon  },
       { id: 'recovery',    key: 'nav.recovery',    Icon: RecoveryIcon   },
       { id: 'supplements', key: 'nav.supplements', Icon: SupplementIcon },
       { id: 'shop',        key: 'nav.shop',        Icon: ShopIcon       },
-    ],
-  },
-  {
-    labelKey: 'drawer.section.planning',
-    tabs: [
-      { id: 'calendar', key: 'nav.schedule', Icon: CalendarIcon },
-      { id: 'tasks',    key: 'nav.tasks',    Icon: TasksIcon    },
-      { id: 'budget',   key: 'nav.budget',   Icon: BudgetIcon   },
     ],
   },
   {
@@ -258,7 +228,6 @@ const COACH_SECTIONS = [
     tabs: [
       { id: 'feed',    key: 'nav.feed',    Icon: FeedIcon    },
       { id: 'explore', key: 'nav.explore', Icon: ExploreIcon },
-      { id: 'learn',   key: 'nav.learn',   Icon: LearnIcon   },
     ],
   },
   {

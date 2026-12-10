@@ -7,7 +7,7 @@
 
 .label {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
 }

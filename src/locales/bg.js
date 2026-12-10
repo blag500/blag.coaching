@@ -2,7 +2,7 @@
 // Ключовете са споделени с en.js. Плейсхолдери като {n}, {date} се
 // заместват от t(key, params) в SettingsContext.
 export default {
-  'nav.today':        'ТАБЛО',
+  'nav.today':        'ДНЕС',
   'nav.nutrition':    'ХРАНЕНЕ',
   'nav.training':     'ТРЕНИРОВКА',
   'nav.training_long':'ТРЕНИРОВКА',
@@ -3236,4 +3236,25 @@ export default {
   'cco.to.confirmed': 'ПОТВЪРДИ',
   'cco.to.ready': 'ГОТОВА',
   'cco.to.picked_up': 'ВЗЕТА',
+  /* „Следва“ на „Днес“ (Р25) */
+  'next.eyebrow':          'СЛЕДВА',
+  'next.eyebrowDone':      'ДНЕС',
+  'next.checkin.title':    'Седмичният чек-ин',
+  'next.checkin.sub':      'Снимки, сън и как мина седмицата',
+  'next.weigh.title':      'Претегли се',
+  'next.weigh.sub':        'Сутрин, преди закуска',
+  'next.firstMeal.title':  'Впиши първото хранене',
+  'next.firstMeal.sub':    'Дневникът за днес е празен',
+  'next.train.title':      'Тренировка',
+  'next.train.sub':        'Още не е отчетена днес',
+  'next.train.subLast':    'Последно: {last}',
+  'next.eat.title':        'Остават {kcal} ккал',
+  'next.eat.sub':          'Протеинът за деня е покрит',
+  'next.eat.subProtein':   'и {protein} г протеин до целта',
+  'next.habits.title':     'Остават навици: {n}',
+  'next.done.title':       'Всичко за днес е вписано',
+  'next.done.sub':         'Храна, тренировка и навици',
+  'next.msg.one':          'Имаш ново съобщение',
+  'next.msg.many':         'Имаш нови съобщения',
+  'exp.learn.desc':        'Тест на деня за храна и тренировки',
 }

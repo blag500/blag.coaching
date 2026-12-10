@@ -50,7 +50,7 @@
 
 .eyebrow {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.24em;
   text-indent: 0.24em;
   text-align: center;

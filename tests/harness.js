@@ -495,7 +495,7 @@ export async function signIn(page, { theme = 'dark', profile = {}, lang = 'bg', 
 /** Сплашът стои три секунди отгоре; всичко останало е под него. */
 export async function enterApp(page, opts = {}) {
   await signIn(page, opts)
-  await page.goto('/')
+  await page.goto(opts.path ?? '/')
   await page.locator('nav').first().waitFor({ state: 'visible', timeout: 20000 })
 
   /* Поздравът за новия ден стои пред екрана и чака натискане — точно както

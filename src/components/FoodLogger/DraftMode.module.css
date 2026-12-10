@@ -73,7 +73,7 @@
 
 .macroTag {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   display: flex;
   align-items: center;
@@ -153,7 +153,7 @@
 
 .itemMacros {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 
@@ -231,7 +231,7 @@
 
 .projLabel {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
 }
@@ -250,7 +250,7 @@
 
 .projName {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   width: 46px;
   flex-shrink: 0;
@@ -276,7 +276,7 @@
 
 .projVal {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
@@ -341,7 +341,7 @@
 
 .hitMacros {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   flex-shrink: 0;
 }

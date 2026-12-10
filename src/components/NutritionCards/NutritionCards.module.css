@@ -96,7 +96,7 @@
 .toggleLabel {
   max-width: 100%;
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   line-height: 1;
@@ -211,7 +211,7 @@
   border-radius: var(--r-sm);
   color: var(--accent);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -275,7 +275,7 @@
 
 .groupLabel {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.14em;
   color: var(--muted);
   margin: 0 0 8px;
@@ -342,7 +342,7 @@
 }
 
 .foodCardChevron {
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   flex-shrink: 0;
 }
@@ -387,7 +387,7 @@
 
 .servingsLabel {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   color: var(--muted);
   white-space: nowrap;

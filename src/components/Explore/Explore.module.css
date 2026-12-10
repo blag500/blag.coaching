@@ -89,6 +89,6 @@
   border: 1px solid var(--border);
   border-radius: var(--r-xs);
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }

@@ -35,7 +35,7 @@
 
 .cardLabel {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.16em;
   color: var(--muted);
   text-transform: uppercase;
@@ -60,7 +60,7 @@
    it qualifies the reading without arguing with it. */
 .coverage {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.04em;
   color: var(--muted);
   margin-top: -2px;
@@ -101,7 +101,7 @@
 
 .barLabel {
   font-family: var(--font-body);
-  font-size: 8px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   color: var(--muted);
   white-space: nowrap;
@@ -130,7 +130,7 @@
 
 .barVal {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.04em;
   width: 26px;
   text-align: right;
@@ -140,7 +140,7 @@
 
 .cta {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   color: var(--accent);
   opacity: 0.7;
@@ -159,7 +159,7 @@
 
 .muscleSectionLabel {
   font-family: var(--font-body);
-  font-size: 8px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.16em;
   color: var(--muted);
   text-transform: uppercase;
@@ -174,7 +174,7 @@
 
 .muscleLabel {
   font-family: var(--font-body);
-  font-size: 8px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   color: var(--muted);
   width: 58px;
@@ -209,7 +209,7 @@
 
 .muscleHours {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   width: 44px;
   text-align: right;
@@ -274,7 +274,7 @@
    truncated on all of them. */
 .footnote {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   opacity: 0.75;
   margin-top: 2px;

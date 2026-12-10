@@ -385,7 +385,7 @@
 
 .chatsHead {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.14em;
   color: var(--muted);
   margin: 8px 2px 2px;
@@ -435,7 +435,7 @@
 
 .chatWhen {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   opacity: 0.8;
 }
@@ -474,7 +474,7 @@
 
 .titleHint {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   color: var(--accent);
   opacity: 0.85;

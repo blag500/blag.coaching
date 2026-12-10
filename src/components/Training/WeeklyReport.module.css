@@ -89,7 +89,7 @@
 
 .statLabel {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   color: var(--muted);
   text-transform: lowercase;
@@ -169,14 +169,14 @@
 
 .hint {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   letter-spacing: 0.04em;
 }
 
 .date {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.16em;
   color: var(--muted);
 }

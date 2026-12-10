@@ -82,7 +82,7 @@
 }
 .hSet, .hPrev, .hVal, .hCheck {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(var(--text-rgb), 0.35);
@@ -279,7 +279,7 @@
 /* Says what happened and that it does not stick — the programme is untouched. */
 .swapNote {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--accent);
   opacity: 0.85;
   margin-top: -2px;
@@ -345,7 +345,7 @@
 .swapGroupsLabel {
   flex-shrink: 0;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.06em;
   color: var(--muted);
   text-transform: uppercase;
@@ -364,7 +364,7 @@
   border-radius: 999px;
   color: var(--muted);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -686,7 +686,7 @@
   border-radius: 3px;
   background: rgba(0, 0, 0, 0.62);
   color: var(--accent);
-  font-size: 8px;
+  font-size: var(--fs-micro);
   line-height: 1;
   pointer-events: none;
 }
@@ -732,7 +732,7 @@
 
 .swapLibLabel {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
 }
@@ -775,7 +775,7 @@
 /* От кой блок идва упражнение от плана — за да се различи от заготовка. */
 .swapLibFrom {
   margin-left: 6px;
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 
@@ -795,7 +795,7 @@
 
 .swapLibSectionTitle {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--accent);
   opacity: 0.8;

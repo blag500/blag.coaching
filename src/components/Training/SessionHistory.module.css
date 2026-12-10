@@ -76,7 +76,7 @@
 
 .dateMon {
   font-family: var(--font-body);
-  font-size: 8.5px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.05em;
   color: var(--muted);
   text-transform: uppercase;
@@ -160,7 +160,7 @@
   border-radius: var(--r-xs);
   background: rgba(var(--accent-rgb), 0.18);
   font-family: var(--font-heading);
-  font-size: 8.5px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   color: var(--accent);
 }
@@ -183,7 +183,7 @@
 
 .swapNote {
   font-family: var(--font-body);
-  font-size: 10.5px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   opacity: 0.85;
 }
@@ -197,7 +197,7 @@
 
 .table th {
   font-family: var(--font-body);
-  font-size: 8.5px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   color: var(--muted);
   font-weight: 400;

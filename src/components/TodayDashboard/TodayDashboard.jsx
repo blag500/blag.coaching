@@ -7,12 +7,16 @@ import { useFoodLog } from '../../hooks/useFoodLog'
 import { useHabitsToday } from '../../hooks/useHabitsToday'
 import { useWaterLog } from '../../hooks/useWaterLog'
 import { useSupplements } from '../../hooks/useSupplements'
-import { useShop, recommendProducts } from '../../hooks/useShop'
-import { useCart } from '../../hooks/useCart'
+import { useWeightLog } from '../../hooks/useWeightLog'
+import { useCheckin } from '../../hooks/useCheckin'
+import { useUnread } from '../../hooks/useUnread'
 import Confetti from './Confetti'
 import Pictogram from '../Pictogram/Pictogram'
 import MacroScale from './MacroScale'
 import WeightCard from './WeightCard'
+import NextUp from './NextUp'
+import nextStyles from './NextUp.module.css'
+import { nextAction } from './nextAction'
 import ReadinessWidget from '../ReadinessWidget/ReadinessWidget'
 import AppHeader from '../AppHeader/AppHeader'
 import { layout } from './cards'
@@ -105,8 +109,10 @@ export default function TodayDashboard({ onNavigate, onMenuOpen, embedded = fals
     supplements, taken: suppTaken, toggle: toggleSupp,
     takenCount: suppTakenCount, totalCount: suppTotal,
   } = useSupplements()
-  const { products: shopProducts } = useShop()
-  const cart = useCart()
+  /* За „Следва“: мерил ли се е днес, дължи ли се чекинът, има ли писмо. */
+  const { todayEntry: weighedToday } = useWeightLog()
+  const { due: checkinDue, loading: checkinLoading } = useCheckin(null, { withAuto: false })
+  const { unreadByUser, totalUnread } = useUnread()
   const [workouts, setWorkouts] = useState([])
   const [workoutsLoaded, setWorkoutsLoaded] = useState(false)
 
@@ -129,10 +135,16 @@ export default function TodayDashboard({ onNavigate, onMenuOpen, embedded = fals
     if (!user?.id) return
     const since = dateStr(13)
     Promise.all([
-      supabase.from('exercise_logs').select('block_label, completed_date').eq('user_id', user.id).gte('completed_date', since),
+      /* Колоната в exercise_logs е `date`. Тук се искаше `completed_date`,
+         която я има само в workout_completions — заявката падаше и вписани
+         серии без отметка „завършена“ не се брояха за тренировка (10.12). */
+      supabase.from('exercise_logs').select('date').eq('user_id', user.id).gte('date', since),
       supabase.from('workout_completions').select('block_label, completed_date').eq('user_id', user.id).gte('completed_date', since),
     ]).then(([ex, wo]) => {
-      const merged = [...(ex.data || []), ...(wo.data || [])]
+      const merged = [
+        ...(ex.data || []).map(r => ({ completed_date: r.date, block_label: null })),
+        ...(wo.data || []),
+      ].filter(r => r.completed_date)
       merged.sort((a, b) => b.completed_date.localeCompare(a.completed_date))
       setWorkouts(merged)
       setWorkoutsLoaded(true)
@@ -142,8 +154,6 @@ export default function TodayDashboard({ onNavigate, onMenuOpen, embedded = fals
   const todayWorkouts = workouts.filter(w => w.completed_date === dateStr(0))
 
   const suppColor = suppColors(supplements)
-
-  const recommendations = recommendProducts(shopProducts, targets, totals)
 
   const completedHabits = habits.filter(h => checked[h.id]).length
   const trainedToday    = todayWorkouts.length > 0
@@ -243,6 +253,48 @@ export default function TodayDashboard({ onNavigate, onMenuOpen, embedded = fals
 
   const { visible } = layout(profile?.dashboard_cards)
 
+  /* ── Следва ──
+     Фактите за деня, събрани за nextAction(). „Готово“ значи, че всичко,
+     по което правилата съдят, е пристигнало: подкана „впиши първото хранене“,
+     която светва за половин секунда, преди дневникът да дойде, учи човека да
+     не ѝ вярва. */
+  const yesterday = dateStr(1)
+  const plan = Array.isArray(profile?.training_plan) ? profile.training_plan : []
+  const hasPlan = plan.some(b => b && b.day === undefined && !b.isRest && !/ПОЧИВК|\bREST\b/.test((b.label || '').toUpperCase()))
+  const lastWorkout = workouts.find(w => w.block_label)?.block_label ?? null
+  const nextReady = !logLoading && !habitsLoading && workoutsLoaded && !checkinLoading
+  const next = nextAction({
+    hour,
+    checkinDue,
+    weightCard: visible.includes('weight'),
+    weighedToday: !!weighedToday,
+    meals: (log || []).length,
+    kcal: totals.kcal || 0,
+    kcalTarget: targets.kcal,
+    protein: totals.protein || 0,
+    proteinTarget: targets.protein,
+    hasPlan,
+    trainedToday,
+    trainedYesterday: workouts.some(w => w.completed_date === yesterday),
+    trainingHabitOpen: habits.some(h => h.id === 'training' && !checked[h.id]),
+    lastWorkout,
+    habitsLeft: habits.filter(h => !checked[h.id]).map(h => h.label),
+  })
+
+  const pageRef = useRef(null)
+  function goNext(to) {
+    if (!to.startsWith('#')) { onNavigate(to); return }
+    /* Действието е на тази страница — картата идва под пръста, а при теглото
+       полето взима фокуса: „претегли се“ и после търсене къде, е половин
+       подкана. */
+    const el = pageRef.current?.querySelector(`[data-card="${to.slice(1)}"]`)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    if (to === '#weight') setTimeout(() => el.querySelector('input')?.focus({ preventScroll: true }), 350)
+  }
+
+  const unreadFrom = Object.keys(unreadByUser)
+
   /* Every card the page can show, keyed by id. Built as a table rather than
      written out in order, because the order is the client's: what follows
      renders whichever of these they kept, in the sequence they put them. */
@@ -266,7 +318,10 @@ export default function TodayDashboard({ onNavigate, onMenuOpen, embedded = fals
           /* Извън Профил това е път към страницата; вътре в него — към
              раздела, в който стои редакторът, защото „иди в профила" не
              помага на човек, който вече е там. */
-          onClick={onHabitsSetup ?? (() => onNavigate('profile'))}
+          onClick={onHabitsSetup ?? (() => {
+            try { sessionStorage.setItem('blag_profile_seg', 'settings') } catch { /* частен режим */ }
+            onNavigate('profile')
+          })}
         >
           <span className={styles.habitsEmptyLead}>{t('today.habitsEmpty')}</span>
           <span className={styles.habitsEmptyCta}>{t('today.habitsEmptyCta')}</span>
@@ -410,45 +465,10 @@ export default function TodayDashboard({ onNavigate, onMenuOpen, embedded = fals
         </div>
       </div>
     ),
-
-    /* ── Recommendation widget ── */
-    shop: recommendations.length > 0 && (
-      <div className={styles.recCard}>
-        <div className={styles.recHeader}>
-          <span className={styles.cardLabel}>{t('today.shopRec')}</span>
-          <span className={styles.recDeficit}>
-            {t('today.shopRecSub')} {Math.round(Math.max(0, targets.protein - (totals.protein || 0)))}g П
-            {targets.kcal > 0 && Math.max(0, targets.kcal - (totals.kcal || 0)) > 100
-              ? ` · ${Math.round(Math.max(0, targets.kcal - (totals.kcal || 0)))} kcal`
-              : ''}
-          </span>
-        </div>
-        <div className={styles.recList}>
-          {recommendations.map(p => {
-            const inCart = cart.items.find(i => i.product_id === p.id)
-            return (
-              <div key={p.id} className={styles.recRow}>
-                <div className={styles.recInfo}>
-                  <span className={styles.recName}>{p.name}</span>
-                  <span className={styles.recMacros}>{p.protein_per_serving}g П · {p.kcal_per_serving} kcal · {(p.price_stotinki / 100).toFixed(2)} лв.</span>
-                </div>
-                <button
-                  type="button"
-                  className={`${styles.recOrderBtn} ${inCart ? styles.recOrderBtnDone : ''}`}
-                  onClick={() => { if (!inCart) { haptic('tap'); cart.addItem(p); onNavigate('shop') } }}
-                >
-                  {inCart ? '✓' : t('today.shopOrder')}
-                </button>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-    ),
   }
 
   return (
-    <div className={`${styles.page} ${embedded ? styles.pageEmbedded : ''}`}>
+    <div ref={pageRef} className={`${styles.page} ${embedded ? styles.pageEmbedded : ''}`}>
       {!embedded && <AppHeader
         onMenuOpen={onMenuOpen}
         eyebrow={greeting}
@@ -462,7 +482,27 @@ export default function TodayDashboard({ onNavigate, onMenuOpen, embedded = fals
           the page makes on its own: the verdict first, then the things they
           tick or type here, then the tallies that read back what was logged
           somewhere else. */}
-      {visible.map(id => <Fragment key={id}>{cardNodes[id]}</Fragment>)}
+      <NextUp action={next} ready={nextReady} onGo={goNext} />
+
+      {/* Писмо от треньора (или от приятел). Клиентът нямаше как да разбере,
+          че му е писано, освен ако сам не отвори чата през менюто. */}
+      {totalUnread > 0 && (
+        <button
+          type="button"
+          className={nextStyles.note}
+          onClick={() => onNavigate('chat', { peer: unreadFrom.length === 1 ? unreadFrom[0] : null })}
+        >
+          <span className={nextStyles.noteIcon} aria-hidden="true"><Pictogram name="chat" size={18} /></span>
+          <span className={nextStyles.noteText}>{t(totalUnread === 1 ? 'next.msg.one' : 'next.msg.many')}</span>
+          <span className={nextStyles.noteCount}>{totalUnread}</span>
+        </button>
+      )}
+
+      {visible.map(id => (
+        id === 'habits' || id === 'weight'
+          ? <div key={id} data-card={id} className={styles.anchor}>{cardNodes[id]}</div>
+          : <Fragment key={id}>{cardNodes[id]}</Fragment>
+      ))}
     </div>
   )
 }

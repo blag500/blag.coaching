@@ -20,7 +20,7 @@
 
 .dow {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   line-height: 1;
   color: var(--muted);
   display: flex;
@@ -50,7 +50,7 @@
 
 .month {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   line-height: 1;
   color: var(--muted);
   white-space: nowrap;
@@ -99,6 +99,6 @@
 
 .legendLabel {
   font-family: var(--font-body);
-  font-size: 9.5px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }

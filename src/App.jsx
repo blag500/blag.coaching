@@ -4,12 +4,10 @@ import { SettingsProvider } from './contexts/SettingsContext'
 import { RewardsProvider } from './contexts/RewardsContext'
 import { isCoached } from './utils/plans'
 import OutboxBanner from './components/OutboxBanner/OutboxBanner'
-import { startOutbox } from './lib/outbox'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 import BottomNav from './components/BottomNav/BottomNav'
 import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary'
 import NavDrawer from './components/NavDrawer/NavDrawer'
-import BotBubble from './components/BlagBot/BotBubble'
 import Splash from './components/Splash/Splash'
 import NotificationPrompt from './components/Notifications/NotificationPrompt'
 import UpdateBanner from './components/UpdateBanner/UpdateBanner'
@@ -22,6 +20,7 @@ import SupplementBanner from './components/Supplements/SupplementBanner'
 import { trackPage } from './lib/analytics'
 import { setErrorScreen } from './lib/reportError'
 import { tr } from './utils/locale'
+import { layout as todayLayout } from './components/TodayDashboard/cards'
 import styles from './App.module.css'
 
 /* Разделянето по маршрути.
@@ -42,17 +41,18 @@ import styles from './App.module.css'
    разделите от лентата се дотеглят веднага след първото рисуване
    (prefetchTabs по-долу), за да не чака плъзгането между тях. */
 const loadTabs = {
+  today:      () => import('./components/TodayDashboard/TodayDashboard'),
   feed:       () => import('./components/Feed/FeedPage'),
   nutrition:  () => import('./components/NutritionCards/NutritionCards'),
   training:   () => import('./components/Training/Training'),
   profile:    () => import('./components/Profile/Profile'),
 }
+const TodayDashboard = lazy(loadTabs.today)
 const FeedPage = lazy(loadTabs.feed)
 const NutritionCards = lazy(loadTabs.nutrition)
 const Training = lazy(loadTabs.training)
 const Profile = lazy(loadTabs.profile)
 const Compliance = lazy(() => import('./components/Compliance/Compliance'))
-const TodayDashboard = lazy(() => import('./components/TodayDashboard/TodayDashboard'))
 const ChatPage = lazy(() => import('./components/Chat/ChatPage'))
 const AuthScreen = lazy(() => import('./components/Auth/AuthScreen'))
 const RegistrationSuccess = lazy(() => import('./components/RegistrationSuccess/RegistrationSuccess'))
@@ -88,14 +88,17 @@ const Recovery = lazy(() => import('./pages/Recovery'))
 const Tasks = lazy(() => import('./components/Tasks/Tasks'))
 
 
-/* Фийдът зае мястото, което таблото освободи, когато се прибра в Профил.
-   Редът е същият, само първият адрес е друг. */
-const NAV_ORDER = ['feed', 'nutrition', 'training', 'profile']
+/* „Днес“ е първият раздел и началният екран (10.12.2026, Р25): приложението
+   се отваря, за да се впише нещо, и първото, което човек вижда, е какво
+   следва. Потокът остава втори — място, където се ходи, не откъдето се тръгва. */
+const NAV_ORDER = ['today', 'feed', 'nutrition', 'training', 'profile']
 
 /* Кои раздели може да отвори кратък път от иконата. Отделен списък, а не
    ключовете на `pages`: там стоят и страници, които нямат смисъл като вход —
    чат без събеседник, награди, панелът на треньора. */
-const SHORTCUT_TABS = ['nutrition', 'training', 'compliance', 'feed', 'profile']
+/* „Задачи“ и „Бюджет“ излязоха от менюто (Р25) — не са за храна и тренировки.
+   Страниците и данните са на мястото си и се отварят по адрес (?tab=tasks). */
+const SHORTCUT_TABS = ['today', 'nutrition', 'training', 'compliance', 'feed', 'profile', 'tasks', 'budget']
 
 
 /* Чакането, докато една отложена страница пристига. Същата точка, която стои
@@ -127,13 +130,12 @@ function AppShell() {
        самият екран я поема, щом се нарисува. */
     if (q.get('share') === '1') return 'nutrition'
     const want = q.get('tab')
-    return SHORTCUT_TABS.includes(want) ? want : 'feed'
+    return SHORTCUT_TABS.includes(want) ? want : 'today'
   })
   const [slideDir, setSlideDir] = useState('up')
   const pagerRef = useRef(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [showSupplementBanner, setShowSupplementBanner] = useState(false)
-  const [showWelcome, setShowWelcome] = useState(() => !localStorage.getItem('blag_welcome_seen'))
   // How far the side navigation has been pulled out by a finger, or null when
   // no drag is in progress and the stylesheet is in charge of its position.
   const [drawerDrag, setDrawerDrag] = useState(null)
@@ -240,6 +242,17 @@ function AppShell() {
 
   useEffect(() => { trackPage(activeTab); setErrorScreen(activeTab) }, [activeTab])
 
+  /* Откъде е дошъл човекът. Наградите и чекинът връщаха винаги в Профил,
+     независимо дали са отворени от „Днес“, от огънчето в заглавието или от
+     менюто — „назад“ водеше на място, където не си бил. */
+  const cameFrom = useRef('today')
+  const hereRef = useRef(activeTab)
+  useEffect(() => {
+    if (hereRef.current === activeTab) return
+    if (!['rewards', 'checkin'].includes(hereRef.current)) cameFrom.current = hereRef.current
+    hereRef.current = activeTab
+  }, [activeTab])
+
   // A new tab starts at its top. During a swipe the incoming page is shown from
   // the top, so landing halfway down it after the finger lifts would contradict
   // what was on screen a moment earlier. Layout effect, so the jump happens
@@ -253,9 +266,10 @@ function AppShell() {
       } else if (document.visibilityState === 'visible' && hiddenAtRef.current) {
         const away = Date.now() - hiddenAtRef.current
         hiddenAtRef.current = null
-        if (away > 30000) {
-          setSplash(true)
-        } else if (away > 5000 && supplementPending > 0) {
+        /* Сплашът е само за студен старт. Дотук излизаше и след половин
+           минута на заден план — човек, който се връща от калкулатора или от
+           чата, чакаше церемония, за да впише обяда си. */
+        if (away > 5000 && supplementPending > 0) {
           setShowSupplementBanner(true)
         }
       }
@@ -286,8 +300,15 @@ function AppShell() {
   navRef.current = navigate
   useEffect(() => {
     const go = () => navRef.current('rewards')
+    /* Лицето на бота стои в заглавието на всеки екран (AppHeader) и праща
+       същия вид съобщение — с мястото си, за да тръгне полетът оттам. */
+    const bot = (e) => navRef.current('bot', { from: e.detail?.from ?? null })
     window.addEventListener('blag:open-rewards', go)
-    return () => window.removeEventListener('blag:open-rewards', go)
+    window.addEventListener('blag:open-bot', bot)
+    return () => {
+      window.removeEventListener('blag:open-rewards', go)
+      window.removeEventListener('blag:open-bot', bot)
+    }
   }, [])
 
   /* Сплашът е слой над приложението, не вместо него.
@@ -406,9 +427,6 @@ function AppShell() {
 
     const pages = {
       feed:       <FeedPage onNavigate={navigate} onMenuOpen={openMenu} />,
-      /* Таблото вече живее като раздел ДНЕС вътре в Профил. Адресът остава
-         заради треньора, чийто профил е друга страница, и заради всяка връзка,
-         която още сочи насам. */
       today:      <TodayDashboard onNavigate={navigate} onMenuOpen={openMenu} />,
       nutrition:  <NutritionCards onNavigate={navigate} onMenuOpen={openMenu} />,
       compliance: <Compliance onMenuOpen={openMenu} />,
@@ -423,27 +441,25 @@ function AppShell() {
       library:    <ExerciseLibrary onMenuOpen={openMenu} />,
       learn:      <LearnPage onMenuOpen={openMenu} />,
       chat:       <ChatPage peerId={chatPeer} key={chatPeer || 'list'} onMenuOpen={openMenu} />,
-      rewards:    <RewardsPage onBack={() => setActiveTab('profile')} />,
+      rewards:    <RewardsPage onBack={() => setActiveTab(cameFrom.current)} />,
       budget:     <Budget onMenuOpen={openMenu} />,
       tasks:      <Tasks onMenuOpen={openMenu} />,
       protocol:   <PrepProtocol onMenuOpen={openMenu} />,
       /* Чекинът е седмичен, не всекидневен — затова не е таб, а страница, до
          която се стига от Профил и от лентата, когато се дължи. */
-      checkin:    <CheckinPage onBack={() => setActiveTab('profile')} />,
+      checkin:    <CheckinPage onBack={() => setActiveTab(cameFrom.current)} />,
       posing:       <PosingPage onMenuOpen={openMenu} />,
       supplements:  <SupplementsPage onMenuOpen={openMenu} />,
       shop:         isCoach ? <ShopPage initialOrderSuccess={!!orderSuccessId} /> : null,
       orders:       <OrdersPanel />,
     }
 
-    function dismissWelcome() {
-      localStorage.setItem('blag_welcome_seen', '1')
-      setShowWelcome(false)
-    }
-
     return (
       <div className={styles.shell}>
-        {!isCoach && showSupplementBanner && supplementPending > 0 && (
+        {/* На „Днес“ добавките са карта на самия екран; лента отгоре, която
+            казва същото и покрива заглавието, е излишна там. */}
+        {!isCoach && showSupplementBanner && supplementPending > 0
+          && !(activeTab === 'today' && todayLayout(profile.dashboard_cards).visible.includes('supplements')) && (
           <SupplementBanner
             count={supplementPending}
             onNavigate={() => { setActiveTab('supplements'); setShowSupplementBanner(false) }}
@@ -484,11 +500,6 @@ function AppShell() {
             )}
           />
         </main>
-        {/* Балончето на бота стои тук, а не вътре в страница: разделите се
-            движат с трансформация при плъзгане и fixed вътре в тях се закача за
-            тях, не за прозореца. Оттук е на един и същи ъгъл на всеки екран. */}
-        <BotBubble activeTab={botOpen ? 'bot' : activeTab} onOpen={navigate} />
-
         <Suspense fallback={null}>
         <BlagBot open={botOpen} from={botFrom} onClose={() => setBotOpen(false)} />
       </Suspense>

@@ -88,7 +88,7 @@
 
 .eyebrow {
   font-family: var(--font-body);
-  font-size: 8px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.24em;
   color: rgba(var(--accent-rgb), 0.6);
   margin: 0 0 2px;
@@ -139,7 +139,7 @@
   border: 1px solid rgba(var(--accent-rgb), 0.5);
   color: var(--accent);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   line-height: 1;
   letter-spacing: 0.02em;
   box-shadow: 0 0 10px -3px rgba(var(--accent-rgb), 0.7);
@@ -200,3 +200,42 @@
 /* Тъмната сянка под буквите е за тъмната тема; на светло хапче я
    удвояваше като размазан отпечатък. */
 :global(html[data-theme="light"]) .title { text-shadow: none; }
+
+/* Лицето на бота. Същият кръг като снимката на човека, без златната рамка:
+   рамката е за единствения портрет на екрана, а това е помощник. */
+.botBtn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--panel-border);
+  background: var(--glass-bg);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.botBtn img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.botBtn:active { transform: scale(0.94); }
+
+.botDot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+}

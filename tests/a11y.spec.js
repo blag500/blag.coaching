@@ -10,7 +10,7 @@ import { enterApp } from './harness.js'
  * дизайн системата (виж „Отворената дупка" в docs/DESIGN.md), не грешки, и
  * се гледат в одита на /tablo/, не тук. */
 
-const TABS = ['ПОТОК', 'ХРАНЕНЕ', 'ТРЕНИРОВКА', 'ПРОФИЛ']
+const TABS = ['ДНЕС', 'ПОТОК', 'ХРАНЕНЕ', 'ТРЕНИРОВКА', 'ПРОФИЛ']
 
 for (const theme of ['glass', 'light']) {
   test(`достъпност — тема ${theme}`, async ({ page }) => {

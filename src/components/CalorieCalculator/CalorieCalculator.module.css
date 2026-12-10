@@ -36,7 +36,7 @@
 
 .brandSub {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.2em;
   color: var(--muted);
   text-transform: uppercase;
@@ -102,7 +102,7 @@
 
 .label {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -140,7 +140,7 @@
 
 .coeffDesc {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.06em;
   opacity: 0.6;
   text-transform: uppercase;
@@ -214,7 +214,7 @@
 
 .activityDesc {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 
@@ -266,7 +266,7 @@
 
 .resultLabel {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
   text-transform: uppercase;
@@ -282,7 +282,7 @@
 
 .resultUnit {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 
@@ -305,7 +305,7 @@
 
 .bmiLabel {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
   text-transform: uppercase;
@@ -357,20 +357,20 @@
 
 .goalLabel {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--text);
   text-align: center;
 }
 
 .goalDelta {
   font-family: var(--font-body);
-  font-size: 8px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 
 .goalKgWeek {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   font-weight: bold;
   opacity: 0.85;
 }
@@ -400,7 +400,7 @@
 
 .macroLabel {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   display: flex;
@@ -451,7 +451,7 @@
 /* Disclaimer */
 .disclaimer {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   line-height: 1.6;
   opacity: 0.6;

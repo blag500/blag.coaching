@@ -26,7 +26,7 @@
 
 .subtitle {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.18em;
   color: var(--muted);
   margin: 4px 0 0;
@@ -90,7 +90,7 @@
   background: var(--accent);
   color: var(--bg);
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-weight: bold;
   display: flex;
   align-items: center;
@@ -140,7 +140,7 @@
   border-radius: var(--r-lg);
   background: var(--surface-2);
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   color: var(--muted);
   cursor: pointer;
@@ -221,7 +221,7 @@
 
 .cardDesc {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   line-height: 1.3;
 }
@@ -235,7 +235,7 @@
 
 .macroChip {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.04em;
   display: inline-flex;
   align-items: center;
@@ -244,7 +244,7 @@
 
 .cardServing {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   opacity: 0.6;
 }
@@ -272,7 +272,7 @@
   border: none;
   border-radius: var(--r-sm);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   color: var(--bg);
   cursor: pointer;

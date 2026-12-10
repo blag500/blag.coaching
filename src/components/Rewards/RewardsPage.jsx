@@ -37,7 +37,8 @@ export default function RewardsPage({ onBack }) {
     Promise.all([
       supabase.from('food_logs').select('date, kcal').eq('user_id', user.id).gte('date', start).lte('date', end),
       supabase.from('habit_completions').select('date, habit_id, completed').eq('user_id', user.id).gte('date', start).lte('date', end),
-      supabase.from('exercise_logs').select('completed_date').eq('user_id', user.id).gte('completed_date', start).lte('completed_date', end),
+      // Колоната тук е `date` — виж бележката в TodayDashboard.
+      supabase.from('exercise_logs').select('date').eq('user_id', user.id).gte('date', start).lte('date', end),
       supabase.from('workout_completions').select('completed_date').eq('user_id', user.id).gte('completed_date', start).lte('completed_date', end),
     ]).then(([food, hab, ex, wo]) => {
       const kcalByDay = {}
@@ -51,7 +52,7 @@ export default function RewardsPage({ onBack }) {
       }
 
       const trained = new Set([
-        ...(ex.data || []).map(r => r.completed_date),
+        ...(ex.data || []).map(r => r.date),
         ...(wo.data || []).map(r => r.completed_date),
       ])
 

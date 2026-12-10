@@ -71,7 +71,7 @@
 
 .sumLabel {
   font-family: var(--font-body);
-  font-size: 8.5px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   color: var(--muted);
 }
@@ -97,7 +97,7 @@
 
 .panelSub {
   font-family: var(--font-body);
-  font-size: 10.5px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   margin: 0 0 6px;
 }

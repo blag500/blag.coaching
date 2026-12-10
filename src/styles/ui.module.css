@@ -1,0 +1,80 @@
+/* Общите части.
+ *
+ * В приложението има сто и седемдесет класа за бутон и трийсет и една собствена
+ * „.card“ — всеки екран си е рисувал своите и те са се разминали по малко:
+ * радиус тук, отстъп там. Това е мястото, откъдето новото ги взима с
+ * `composes`, вместо да ги преписва. Старите екрани минават насам, когато им
+ * дойде редът (етапи 3 и 4) — не наведнъж: сто и седемдесет замени в една
+ * стъпка никой не може да прегледа.
+ *
+ * Правилата са тези от docs/DESIGN.md: --panel-bg за карта (без размазване),
+ * радиус и време само от токените.
+ */
+
+/* Картата. */
+.panel {
+  position: relative;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--panel-shadow);
+}
+
+/* Надписът над съдържанието на карта: „НАВИЦИ ДНЕС“, „СЛЕДВА“. */
+.label {
+  font-family: var(--font-heading);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Бутоните. Един ред висок 48px — целта за пръст; `quiet` е вторият по
+   важност на екрана, `primary` е един на екран. */
+.btn {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--panel-border);
+  background: var(--panel-bg);
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: var(--fs-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-press) var(--ease-out), opacity var(--dur-state) var(--ease-out);
+}
+
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+.primary {
+  composes: btn;
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--bg);
+}
+
+.quiet {
+  composes: btn;
+  background: transparent;
+}
+
+/* Празно състояние: едно изречение какво няма и едно какво да направиш. */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--fs-body);
+  line-height: 1.45;
+}

@@ -198,25 +198,25 @@
 
 .kcalTarget {
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   opacity: 0.6;
 }
 
 .metaDot {
   color: var(--muted);
   opacity: 0.4;
-  font-size: 10px;
+  font-size: var(--fs-micro);
 }
 
 .activeToday {
   color: #66BB6A;
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.04em;
 }
 
 .activeMuted {
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   opacity: 0.7;
 }
 
@@ -330,7 +330,7 @@
   background: #ef4444;
   color: #fff;
   border-radius: var(--r-sm);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-family: var(--font-body);
   font-weight: 700;
   display: flex;
@@ -415,7 +415,7 @@
 
 .upcomingBadge {
   font-family: var(--font-heading);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   padding: 3px 7px;
   border-radius: var(--r-xs);
@@ -474,7 +474,7 @@
 
 .sessionsSubLabel {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
   margin: 6px 16px 0;
@@ -566,7 +566,7 @@
 
 .formLabel {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   color: var(--muted);
 }

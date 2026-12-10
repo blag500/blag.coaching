@@ -148,7 +148,7 @@
 }
 
 .tagline {
-  font-size: 10px;
+  font-size: var(--fs-micro);
   /* The same brushed-gold ramp as the name above it — the tagline is the
      slogan for the mark, so it is cast in the mark's own material rather than
      a grey caption. Poured through a flatter angle because the line is a

@@ -24,7 +24,7 @@
 
 .saving {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--accent);
   opacity: 0.7;
 }
@@ -41,7 +41,7 @@
 .subhead {
   margin-top: 6px;
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.14em;
   color: var(--muted);
   opacity: 0.6;

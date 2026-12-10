@@ -206,7 +206,7 @@
   overflow: hidden;
   white-space: nowrap;
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;

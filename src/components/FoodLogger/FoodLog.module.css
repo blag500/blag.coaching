@@ -71,7 +71,7 @@
 }
 
 .totalLabel {
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   letter-spacing: 0.1em;
 }
@@ -352,7 +352,7 @@
 
 .entryMacros {
   display: block;
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--muted);
 }
 
@@ -366,7 +366,7 @@
 }
 
 .entryGrams {
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--accent);
   font-family: var(--font-heading);
   letter-spacing: 0.04em;
@@ -436,7 +436,7 @@
 
 .editLabel {
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.1em;
   color: var(--muted);
   display: block;
@@ -715,7 +715,7 @@
 
 .macro {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   line-height: 1;
   padding: 2px 5px 2px 4px;
   border-radius: var(--r-sm);

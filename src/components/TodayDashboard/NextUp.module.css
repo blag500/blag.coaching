@@ -1,0 +1,138 @@
+/* „Следва“ — единствената карта на „Днес“ със златна рамка: тя е въпросът, на
+   който страницата отговаря. Всичко под нея е справка. */
+.card {
+  composes: arrive from '../../styles/arrive.module.css';
+  composes: panel from '../../styles/ui.module.css';
+
+  width: 100%;
+  min-height: 92px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-color: rgba(var(--accent-rgb), 0.42);
+  text-align: left;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-press) var(--ease-out), border-color var(--dur-state) var(--ease-out);
+}
+
+button.card:active { transform: scale(0.985); }
+
+.waiting {
+  border-color: var(--panel-border);
+  animation: none;
+  opacity: 0.5;
+  cursor: default;
+}
+
+.done {
+  border-color: var(--panel-border);
+  cursor: default;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent);
+}
+
+.done .icon {
+  background: rgba(var(--text-rgb), 0.06);
+  color: var(--muted);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.eyebrow {
+  composes: label from '../../styles/ui.module.css';
+  color: var(--accent);
+}
+
+.done .eyebrow { color: var(--muted); }
+
+.title {
+  font-family: var(--font-heading);
+  font-size: var(--fs-title);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.sub {
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  color: var(--muted);
+  /* Два реда, не един: имената на навиците и „Снимки, сън и как мина
+     седмицата“ не се събират на тесен телефон, а отрязано изречение не казва
+     какво следва. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.go {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* Съобщението от треньора: ред, не карта — новина, не задача. */
+.note {
+  composes: arrive from '../../styles/arrive.module.css';
+  composes: panel from '../../styles/ui.module.css';
+
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  text-align: left;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.note:active { transform: scale(0.985); }
+
+.noteIcon { color: var(--accent); display: flex; }
+.noteText { flex: 1; min-width: 0; }
+
+.noteCount {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--font-heading);
+  font-size: var(--fs-small);
+}

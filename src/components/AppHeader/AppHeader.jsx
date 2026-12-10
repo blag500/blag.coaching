@@ -1,5 +1,7 @@
 import { useSettings } from '../../contexts/SettingsContext'
 import { useRewards } from '../../contexts/RewardsContext'
+import { useBotUnread } from '../../hooks/useBotUnread'
+import { haptic } from '../../lib/haptics'
 import Pictogram from '../Pictogram/Pictogram'
 import styles from './AppHeader.module.css'
 
@@ -22,6 +24,7 @@ export default function AppHeader({
   avatarEditable = false,
   avatarBusy = false,
   action = null,
+  bot = true,
 }) {
   const { t } = useSettings()
   /* Низът стои на снимката, защото лентата е единственото, което го има на
@@ -29,6 +32,20 @@ export default function AppHeader({
      тя просто седи там. */
   const { streak } = useRewards()
   const lead = onBack ?? onMenuOpen
+  /* Лицето на бота живее тук, а не в плаващо балонче (10.12.2026, Р25).
+     Балончето стоеше върху всеки екран и рано или късно — върху онова, което
+     трябва да се натисне; затова се местеше и се махаше. В заглавието е на
+     същото място на всеки екран и не покрива нищо. Точката е непрочетеното
+     наблюдение от вечерта. */
+  const botUnread = useBotUnread()
+  function openBot(e) {
+    e.stopPropagation()
+    haptic('tap')
+    const r = e.currentTarget.getBoundingClientRect()
+    window.dispatchEvent(new CustomEvent('blag:open-bot', {
+      detail: { from: { x: r.left + r.width / 2, y: r.top + r.height / 2, size: r.width } },
+    }))
+  }
   return (
     <header className={styles.header}>
       <div className={styles.bar}>
@@ -57,8 +74,14 @@ export default function AppHeader({
           </div>
         </div>
 
-        {(action || onAvatarClick) && <div className={`${styles.pill} ${styles.right}`}>
+        {(action || onAvatarClick || bot) && <div className={`${styles.pill} ${styles.right}`}>
           {action}
+          {bot && (
+            <button type="button" className={styles.botBtn} onClick={openBot} aria-label={t('nav.bot')}>
+              <img src="/bot.webp" alt="" width="30" height="30" draggable="false" />
+              {botUnread > 0 && <span className={styles.botDot} aria-hidden="true" />}
+            </button>
+          )}
           {onAvatarClick && (
             /* Обвивка, защото самият бутон е с overflow: hidden — кръглата
                снимка го иска, а значката трябва да излиза извън кръга. */
