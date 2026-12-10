@@ -201,7 +201,8 @@ const COACH_SECTIONS = [
     tabs: [
       { id: 'clients',  key: 'nav.clients', Icon: ClientsIcon },
       { id: 'orders',   key: 'nav.orders',  Icon: OrdersIcon  },
-      { id: 'coachday', key: 'nav.myDay',   Icon: MyDayIcon   },
+      /* „Мой ден“ беше тук: отметка за тренировка и навиците — и двете ги има
+         в „Днес“ по-долу, със същите данни (11.12.2026, Р29). */
       { id: 'chat',     key: 'nav.chat',    Icon: ChatIcon    },
       { id: 'bot',      key: 'nav.bot',     Icon: BotIcon     },
     ],

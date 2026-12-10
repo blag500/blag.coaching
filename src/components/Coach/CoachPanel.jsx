@@ -224,6 +224,8 @@ export default function CoachPanel({ onMenuOpen }) {
     return (
       <ClientDetail
         client={selectedClient}
+        /* Писал ти е — картонът отваря на разговора, не на графиките. */
+        initialTab={unreadByUser[selectedClient.id] ? 'chat' : 'progress'}
         onBack={() => setSelectedClient(null)}
         onDelete={handleClientDeleted}
       />
