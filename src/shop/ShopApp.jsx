@@ -142,7 +142,7 @@ export default function ShopApp() {
           <a href="#/vhod" className={styles.doorBtn} aria-current={route.page === 'vhod' ? 'page' : undefined} aria-label="Влез с QR">
             <Icon name="qr" size={20} stroke={2} /><span>Влез с QR</span>
           </a>
-          <a href="#/cart" className={`${styles.cartBtn} ${count ? styles.cartFull : ''}`} aria-label={`Количка, ${count} продукта`}>
+          <a href="#/cart" data-cart-target className={`${styles.cartBtn} ${count ? styles.cartFull : ''}`} aria-label={`Количка, ${count} продукта`}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" /><circle cx="10" cy="20" r="1.2" /><circle cx="17" cy="20" r="1.2" />
             </svg>
@@ -150,14 +150,26 @@ export default function ShopApp() {
           </a>
         </div>
       </header>
-      <main className={`${styles.page} ${route.page === 'c' ? styles.wide : ''}`}>{body}</main>
+      {/* Ключът е екранът: при смяна съдържанието влиза наново (styles.view). */}
+      <main key={route.page} className={`${styles.page} ${styles.view} ${route.page === 'c' ? styles.wide : ''}`}>{body}</main>
       <NavDrawer open={navOpen} onClose={closeNav} products={products ?? []} deals={deals}
         current={route.page === 'c' ? `#/c/${route.args[0] || 'all'}` : route.page === 'cart' ? '#/cart' : route.page === 'catalog' ? '#/' : ''} />
       <p role="status" className={styles.srOnly}>{toast || ''}</p>
       <footer className={styles.foot}>
-        <div className={styles.footMark}><Wordmark size={18} /></div>
-        <p>Благ Холдинг ЕООД · ЕИК 208845685 · София</p>
-        <p>Подбрано от Николай Благьов — натурален културист.</p>
+        <div className={styles.footIn}>
+          <div className={styles.footMark}><Wordmark size={20} /></div>
+          <nav className={styles.footNav} aria-label="Долу">
+            <a href="#/">Начало</a>
+            <a href="#/c/all">Всички продукти</a>
+            <a href="#/vhod">Влез с QR</a>
+            <a href="#/cart">Количка</a>
+          </nav>
+          <div className={styles.footLegal}>
+            <p>Благ Холдинг ЕООД · ЕИК 208845685 · София</p>
+            <p>Подбрано от Николай Благьов — натурален културист.</p>
+          </div>
+        </div>
+        <p className={styles.footBig} aria-hidden="true">ЗДРАВЕ <i>&amp;</i> СИЛА</p>
       </footer>
       {tabs && <TabBar active={tabs} count={count} onMenu={() => setNavOpen(true)} />}
     </>

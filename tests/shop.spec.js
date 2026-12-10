@@ -152,6 +152,10 @@ test('долната лента: на телефона е, сгъва се пр�
   await page.getByRole('button', { name: 'Добави Тест D3 в количката' }).click()
   const cartTab = page.getByRole('button', { name: 'Количка', exact: true })
   await expect(cartTab).toContainText('1')        // броят е върху знака
+  // Страницата е по-висока след редизайна (10.12) и натискането на „Добави“ я
+  // превърта надолу — лентата се сгъва. Едно побутване нагоре я отваря пак.
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.nav ?? '')).toBe('')
   await cartTab.click()
   await expect(page).toHaveURL(/#\/cart/)
   await page.goto('/shop/#/p/whey')
