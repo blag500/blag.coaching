@@ -8,63 +8,51 @@
    Смисълът е в петия случай: откакто ботът излезе оттук, редовете са три и
    два, а два бутона от по една трета оставят дупка вдясно. Така последните
    два си поделят реда наравно и решетката пак затваря правоъгълник. */
+/* Един ред, който се плъзга настрани, ако не се събере. Отстъпите навън
+   стигат до ръба на екрана, за да личи, че редът продължава. */
 .modeBar {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  display: flex;
   gap: 6px;
-  margin-bottom: 14px;
+  margin: 0 -16px 12px;
+  padding: 0 16px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
-
-.modeBtn { grid-column: span 2; }
-
-.modeBtn:nth-child(4):nth-last-child(2),
-.modeBtn:nth-child(4):nth-last-child(2) ~ .modeBtn {
-  grid-column: span 3;
-}
+.modeBar::-webkit-scrollbar { display: none; }
 
 .modeBtn {
-  display: flex;
-  flex-direction: column;
+  flex: 0 0 auto;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 11px 4px;
-  border-radius: var(--r-md);
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
   border: 1px solid var(--panel-border);
-  box-shadow: var(--panel-shadow);
   background: var(--panel-bg);
   font-family: var(--font-heading);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.09em;
+  font-size: var(--fs-small);
+  letter-spacing: 0.08em;
   color: var(--muted);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  white-space: nowrap;
+  transition: background var(--dur-state) var(--ease-out), color var(--dur-state) var(--ease-out), border-color var(--dur-state) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 
 .modeBtnIcon {
-  font-size: 15px;
-  line-height: 1;
-  opacity: 0.7;
-  /* Слотът носи и знак, и рисунка: без flex рисуваната иконка сяда на
-     базовата линия на текста и реди се с два пиксела по-ниско от глифовете
-     до нея. */
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 15px;
+  opacity: 0.75;
 }
 
 .modeBtnActive {
-  background: rgba(var(--accent-rgb), 0.1);
+  background: rgba(var(--accent-rgb), 0.12);
   border-color: rgba(var(--accent-rgb), 0.55);
   color: var(--accent);
-  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.12);
 }
 
-.modeBtnActive .modeBtnIcon {
-  opacity: 1;
-}
+.modeBtnActive .modeBtnIcon { opacity: 1; }
 
 /* Manual entry */
 .manualWrap {

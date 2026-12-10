@@ -1,6 +1,9 @@
 .banner {
   position: fixed;
-  top: calc(env(safe-area-inset-top) + 12px);
+  /* Долу, над лентата с разделите — не горе. Горе покриваше името на
+     раздела, менюто и лицето на бота, а под заглавието — превключвателя на
+     самия раздел. Над долната лента няма какво да покрие, което се натиска. */
+  bottom: calc(env(safe-area-inset-bottom) + var(--nav-height) + 28px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 500;
@@ -14,11 +17,11 @@
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
   max-width: calc(100vw - 32px);
   width: max-content;
-  animation: slideDown 0.25s ease;
+  animation: slideUp var(--dur-enter) var(--ease-out);
 }
 
-@keyframes slideDown {
-  from { opacity: 0; transform: translateX(-50%) translateY(-12px); }
+@keyframes slideUp {
+  from { opacity: 0; transform: translateX(-50%) translateY(12px); }
   to   { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 

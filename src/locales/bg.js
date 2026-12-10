@@ -3257,4 +3257,5 @@ export default {
   'next.msg.one':          'Имаш ново съобщение',
   'next.msg.many':         'Имаш нови съобщения',
   'exp.learn.desc':        'Тест на деня за храна и тренировки',
+  'fs.modesAria':          'Начини за вписване',
 }
