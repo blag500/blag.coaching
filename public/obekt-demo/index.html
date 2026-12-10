@@ -1,3 +1,9 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15181a">
 <title>Магазин · 3D демо</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -70,6 +76,27 @@
   #walkhint {
     position: fixed; z-index: 2; margin: 0; max-width: 260px; font-size: 12px; line-height: 1.4; color: var(--muted);
     right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); text-align: right;
+  }
+
+  #walkhint { animation: hintout .6s ease 7s forwards; }
+  @keyframes hintout { to { opacity: 0; visibility: hidden; } }
+  @media (max-width: 700px) {
+    .legend { font-size: 11.5px; gap: 5px 12px; }
+    .legend span { white-space: normal; align-items: flex-start; }
+    .legend i { flex: none; margin-top: 2px; }
+    #walkhint { max-width: 170px; }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    .bar { flex-wrap: nowrap; padding-top: calc(env(safe-area-inset-top, 0px) + 6px); padding-bottom: 6px; gap: 12px; }
+    h1 { font-size: 15px; white-space: nowrap; }
+    h1 small { display: none; }
+    .views { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; min-width: 0; }
+    .views::-webkit-scrollbar { display: none; }
+    .views button { flex: none; padding: 6px 12px; }
+    #fold { top: calc(env(safe-area-inset-top, 0px) + 4px); }
+    .legend { font-size: 11px; padding-top: 10px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); }
+    .legend .note { display: none; }
+    #joy { width: 104px; height: 104px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
   }
 </style>
 
@@ -810,9 +837,9 @@
 
   function resize() {
     const w = innerWidth, h = innerHeight;
-    renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h); camera.aspect = w / h; camera.fov = w < h ? Math.min(92, 2 * Math.atan(Math.tan(31 * Math.PI / 180) / (w / h)) * 180 / Math.PI) : 50; camera.updateProjectionMatrix();
     VIEWS.out.pos = w / h < 0.8 ? [m(-1150), 1.9, -m(10)] : [m(-560), 1.75, -m(40)];
-    VIEWS.top.pos = w / h < 0.8 ? [m(L / 2), 17, -m(W / 2) + 8] : [m(L / 2), 11.5, -m(W / 2) + 6.2];
+    VIEWS.top.pos = w / h < 0.8 ? [m(L / 2) - 2.2, 9, -m(W / 2)] : [m(L / 2), 11.5, -m(W / 2) + 6.2];
   }
   addEventListener('resize', resize); resize();
   go('door', true);
