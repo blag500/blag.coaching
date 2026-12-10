@@ -12,7 +12,7 @@
   flex-direction: column;
   gap: 10px;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 300ms var(--ease-out);
+  transition: border-color var(--dur-enter) var(--ease-out);
 }
 
 /* All four inside their bands: edged rather than filled — a whole panel going
@@ -84,7 +84,7 @@
   flex: 1;
   min-width: 0;
   height: 6px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(var(--text-rgb), 0.06);
   border-radius: var(--r-xs);
   overflow: hidden;
 }
@@ -92,7 +92,7 @@
 .fill {
   height: 100%;
   border-radius: var(--r-xs);
-  transition: width 500ms var(--ease-out);
+  transition: width var(--dur-travel) var(--ease-out);
 }
 
 /* Lit once it is inside the band — the bar stops being a measurement and
@@ -137,7 +137,7 @@
 .inner {
   position: relative;
   transform-style: preserve-3d;
-  transition: transform 420ms var(--ease-glide);
+  transition: transform var(--dur-travel) var(--ease-glide);
 }
 
 .turned {

@@ -478,7 +478,8 @@ function AppShell() {
       <div className={styles.shell}>
         {/* На „Днес“ добавките са карта на самия екран; лента отгоре, която
             казва същото и покрива заглавието, е излишна там. */}
-        {!isCoach && showSupplementBanner && supplementPending > 0
+        {/* И на самата страница с добавките: там списъкът е пред очите. */}
+        {!isCoach && showSupplementBanner && supplementPending > 0 && activeTab !== 'supplements'
           && !(activeTab === 'today' && todayLayout(profile.dashboard_cards).visible.includes('supplements')) && (
           <SupplementBanner
             count={supplementPending}

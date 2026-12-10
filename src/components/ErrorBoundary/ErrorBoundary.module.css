@@ -58,7 +58,7 @@
   letter-spacing: 0.1em;
   padding: 12px;
   cursor: pointer;
-  transition: transform 140ms var(--ease-out);
+  transition: transform var(--dur-state) var(--ease-out);
   display: flex;
   align-items: center;
   justify-content: center;

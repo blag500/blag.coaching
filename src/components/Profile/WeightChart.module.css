@@ -40,7 +40,7 @@
 }
 
 .statPos { color: var(--red); }
-.statNeg { color: #66BB6A; }
+.statNeg { color: var(--ok); }
 
 .pills {
   display: flex;
@@ -58,7 +58,7 @@
   letter-spacing: 0.08em;
   color: var(--muted);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background var(--dur-state), color var(--dur-state), border-color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 

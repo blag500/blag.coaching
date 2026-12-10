@@ -52,7 +52,7 @@
   align-items: baseline;
   gap: 8px;
   padding: 7px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(var(--text-rgb), 0.05);
 }
 .row:first-of-type { border-top: none; }
 
@@ -103,7 +103,7 @@
    отгоре и по-блед: контекст, не равностоен участник. */
 .textRow {
   padding: 9px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(var(--text-rgb), 0.05);
 }
 .textRow:first-of-type { border-top: none; }
 
@@ -115,7 +115,7 @@
   color: var(--muted);
   opacity: 0.75;
   padding-left: 10px;
-  border-left: 2px solid rgba(255, 255, 255, 0.08);
+  border-left: 2px solid rgba(var(--text-rgb), 0.08);
 }
 
 .textCur {
@@ -131,7 +131,7 @@
 
 .poseRow {
   padding: 10px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(var(--text-rgb), 0.05);
 }
 .poseRow:first-of-type { border-top: none; }
 
@@ -170,7 +170,7 @@
 /* Липсващата снимка държи мястото си. Ако редът се свие до една снимка,
    лявото и дясното престават да значат минала и сегашна седмица. */
 .poseEmpty {
-  border: 1px dashed rgba(255, 255, 255, 0.08);
+  border: 1px dashed rgba(var(--text-rgb), 0.08);
   border-radius: var(--r-md);
   aspect-ratio: 3 / 4;
   display: block;

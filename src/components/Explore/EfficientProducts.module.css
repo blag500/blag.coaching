@@ -52,7 +52,7 @@
   letter-spacing: 0.08em;
   cursor: pointer;
   margin-bottom: 20px;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background var(--dur-state), border-color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -102,7 +102,7 @@
   font-family: var(--font-body);
   font-size: 16px;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
   box-sizing: border-box;
   width: 100%;
 }
@@ -127,7 +127,7 @@
   border-radius: var(--r-sm);
   cursor: pointer;
   overflow: hidden;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -159,7 +159,7 @@
 .formError {
   font-family: var(--font-body);
   font-size: 12px;
-  color: #ef4444;
+  color: var(--red);
   margin: 0 0 10px;
 }
 
@@ -197,7 +197,7 @@
   font-size: 14px;
   letter-spacing: 0.06em;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -238,7 +238,7 @@
   font-size: 12px;
   letter-spacing: 0.06em;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition: background var(--dur-state), border-color var(--dur-state), color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -264,7 +264,7 @@
   box-shadow: var(--panel-shadow);
   border-radius: var(--r-md);
   overflow: hidden;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
 }
 
 .cardPhoto {
@@ -360,7 +360,7 @@
   font-size: 14px;
   color: var(--muted);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color var(--dur-state), background var(--dur-state);
   -webkit-tap-highlight-color: transparent;
   line-height: 1;
 }
@@ -402,7 +402,7 @@
   justify-content: center;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--dur-state), border-color var(--dur-state);
 }
 
 .editBtn:active {
@@ -425,12 +425,12 @@
   justify-content: center;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--dur-state), border-color var(--dur-state);
 }
 
 .deleteBtn:active {
-  color: #ef4444;
-  border-color: #ef4444;
+  color: var(--red);
+  border-color: var(--red);
 }
 
 /* Lightbox */

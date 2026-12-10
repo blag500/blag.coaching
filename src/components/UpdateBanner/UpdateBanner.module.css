@@ -39,7 +39,7 @@
   flex-shrink: 0;
   width: 36px;
   height: 36px;
-  background: #0C0A06;
+  background: var(--bg);
   border: none;
   border-radius: 50%;
   color: var(--accent);

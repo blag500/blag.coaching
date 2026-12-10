@@ -3,6 +3,7 @@ import { readSource } from '../utils/source'
 import { supabase } from '../lib/supabase'
 import { tr } from '../utils/locale'
 import { localISO, localISOOffset } from '../utils/date'
+import { forgetAll } from '../lib/kept'
 
 const AuthContext = createContext(null)
 
@@ -113,7 +114,7 @@ export function AuthProvider({ children }) {
         if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') return
         fetchProfile(s.user.id)
         maybeNotifyFirstOAuthSignup(s.user)
-      } else setProfile(null)
+      } else { setProfile(null); forgetAll() }
     })
 
     return () => subscription.unsubscribe()
@@ -268,6 +269,7 @@ export function AuthProvider({ children }) {
   }
 
   async function signOut() {
+    forgetAll()
     await supabase.auth.signOut()
   }
 

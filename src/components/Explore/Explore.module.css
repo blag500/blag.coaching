@@ -31,7 +31,7 @@
   text-align: left;
   width: 100%;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color var(--dur-state), background var(--dur-state);
 }
 
 .sectionCard:not(.sectionCardSoon):active {

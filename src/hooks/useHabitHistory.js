@@ -2,10 +2,11 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { HABITS } from '../data/appData'
+import { useKept, hasKept } from '../lib/kept'
 
 export function useHabitHistory() {
   const { user } = useAuth()
-  const [historyMap, setHistoryMap] = useState(new Map())
+  const [historyMap, setHistoryMap] = useKept(user?.id ? `habitHistory:${user.id}` : null, new Map())
 
   useEffect(() => {
     if (!user) return

@@ -77,7 +77,7 @@
 
 .gridHead {
   padding: 2px 0 4px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(var(--text-rgb), 0.05);
   margin-bottom: 2px;
 }
 .hSet, .hPrev, .hVal, .hCheck {
@@ -105,8 +105,8 @@
 .setDone .field {
   border-color: rgba(var(--accent-rgb), 0.28);
   background: linear-gradient(180deg,
-    rgba(200, 160, 90, 0.06) 0%,
-    rgba(200, 160, 90, 0.02) 100%);
+    rgba(var(--accent-rgb), 0.06) 0%,
+    rgba(var(--accent-rgb), 0.02) 100%);
 }
 
 .prevChip {
@@ -123,7 +123,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   border-radius: var(--r-sm);
-  transition: color 120ms, background 120ms;
+  transition: color var(--dur-press), background var(--dur-press);
 }
 .prevChip:not(:disabled):active {
   color: var(--accent);
@@ -142,7 +142,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 150ms, background 150ms;
+  transition: border-color var(--dur-state), background var(--dur-state);
 }
 .field:focus-within {
   border-color: rgba(var(--accent-rgb), 0.55);
@@ -177,7 +177,7 @@
   line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 150ms, border-color 150ms, color 150ms, transform 100ms;
+  transition: background var(--dur-state), border-color var(--dur-state), color var(--dur-state), transform var(--dur-press);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -361,22 +361,22 @@
   padding: 5px 10px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   color: var(--muted);
   font-family: var(--font-heading);
   font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 150ms, color 150ms, background 150ms;
+  transition: border-color var(--dur-state), color var(--dur-state), background var(--dur-state);
 }
 
 .groupChipOn {
   border-color: rgba(var(--accent-rgb), 0.55);
   color: var(--accent);
   background: linear-gradient(180deg,
-    rgba(200, 160, 90, 0.14) 0%,
-    rgba(200, 160, 90, 0.04) 100%);
+    rgba(var(--accent-rgb), 0.14) 0%,
+    rgba(var(--accent-rgb), 0.04) 100%);
 }
 
 /* Group dropdown — native select, so iOS gives its own wheel picker and we
@@ -567,7 +567,7 @@
   letter-spacing: 0.08em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 150ms;
+  transition: background var(--dur-state);
 }
 .doneLift:active {
   background: linear-gradient(to bottom,
@@ -593,7 +593,7 @@
   line-height: 1;
   color: var(--muted);
   opacity: 0.5;
-  transition: opacity 0.2s, color 0.2s;
+  transition: opacity var(--dur-state), color var(--dur-state);
 }
 
 .markFlash {
@@ -710,7 +710,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color 150ms, background 150ms;
+  transition: color var(--dur-state), background var(--dur-state);
 }
 .halfBtn:active { background: rgba(var(--accent-rgb), 0.12); }
 .halfBtnOn {
@@ -747,7 +747,7 @@
   padding: 7px 11px;
   border-radius: var(--r-pill);
   border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(var(--text-rgb), 0.03);
   color: var(--text);
   font-family: var(--font-body);
   font-size: 12px;

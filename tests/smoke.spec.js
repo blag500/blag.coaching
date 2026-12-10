@@ -820,7 +820,10 @@ test.describe('Полетът на лицето', () => {
     const fly  = page.locator('img[aria-hidden="true"][src="/bot.webp"]')
 
     await bubble.click()
-    await page.waitForTimeout(120)
+    /* Чака се самото тръгване, не 120 ms: под натоварване (пълният пробег на
+       четири работника) кадърът закъснява и четенето хващаше лицето още
+       скрито — тестът падаше веднъж на няколко пробега. */
+    await expect.poll(() => fly.evaluate(el => getComputedStyle(el).display), { timeout: 3000, intervals: [20] }).toBe('block')
 
     /* Пътят се чете от стиловете, не от кадрите: кадърът в тази среда се хваща
        наслуки, а WebKit без компоузитор не брои rAF. Тук се проверява самата
@@ -848,14 +851,13 @@ test.describe('Полетът на лицето', () => {
     expect(Math.abs(fl.top + fl.dy - (box.y + box.height / 2))).toBeLessThan(40)
 
     // Полетът свършва и лицето в заглавието поема.
-    await page.waitForTimeout(700)
-    expect(await fly.evaluate(el => getComputedStyle(el).display)).toBe('none')
+    await expect.poll(() => fly.evaluate(el => getComputedStyle(el).display), { timeout: 5000 }).toBe('none')
 
     // Обратно: същият път, изминат назад.
     await page.getByText('Нов разговор').first().click()
     await page.waitForTimeout(600)
     await page.locator('button[aria-label="Свий разговора"]').last().click()
-    await page.waitForTimeout(120)
+    await expect.poll(() => fly.evaluate(el => getComputedStyle(el).display), { timeout: 3000, intervals: [20] }).toBe('block')
     const back = await fly.evaluate(el => ({
       anim: getComputedStyle(el).animationName,
       disp: getComputedStyle(el).display,

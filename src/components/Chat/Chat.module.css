@@ -71,7 +71,7 @@
   max-width: 80%;
   opacity: 1;
   transform: translateY(0);
-  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+  transition: opacity var(--dur-state) var(--ease-out), transform var(--dur-state) var(--ease-out);
 
   @starting-style {
     opacity: 0;
@@ -142,7 +142,7 @@
   font-family: var(--font-body);
   font-size: 16px;
   outline: none;
-  transition: border-color 180ms var(--ease-out);
+  transition: border-color var(--dur-state) var(--ease-out);
 }
 
 .field:focus {
@@ -168,7 +168,7 @@
   align-items: center;
   justify-content: center;
   -webkit-tap-highlight-color: transparent;
-  transition: background 180ms var(--ease-out);
+  transition: background var(--dur-state) var(--ease-out);
 }
 
 .send:disabled {
@@ -194,7 +194,7 @@
   align-items: center;
   justify-content: center;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 180ms;
+  transition: border-color var(--dur-state);
 }
 
 .cameraBtn:not(:disabled):active {

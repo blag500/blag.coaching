@@ -29,7 +29,7 @@
   padding: 4px 10px;
   font-size: 12px;
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--dur-state), border-color var(--dur-state);
 }
 
 .arrow:not(:disabled):hover {
@@ -78,7 +78,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s;
+  transition: background var(--dur-state);
 }
 
 /* Днес е плътно, не очертано. Контурът се губи върху запълнена клетка —

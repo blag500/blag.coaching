@@ -68,7 +68,7 @@
   text-transform: uppercase;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+  transition: color var(--dur-state) var(--ease-out), border-color var(--dur-state) var(--ease-out);
 }
 .tabOn {
   color: var(--accent);
@@ -157,7 +157,7 @@
 
 .field {
   padding: 11px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(var(--text-rgb), 0.05);
 }
 .field:first-of-type { border-top: none; }
 
@@ -197,7 +197,7 @@
   font-size: 13px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 140ms var(--ease-out), border-color 140ms var(--ease-out), background 140ms var(--ease-out);
+  transition: color var(--dur-state) var(--ease-out), border-color var(--dur-state) var(--ease-out), background var(--dur-state) var(--ease-out);
 }
 .scaleOn {
   color: var(--bg);
@@ -292,7 +292,7 @@
   aspect-ratio: 3 / 4;
   padding: 0;
   background: var(--surface-2);
-  border: 1px dashed rgba(255, 255, 255, 0.12);
+  border: 1px dashed rgba(var(--text-rgb), 0.12);
   border-radius: var(--r-md);
   overflow: hidden;
   cursor: pointer;
@@ -331,7 +331,7 @@
   text-transform: uppercase;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 240ms var(--ease-out), transform 140ms var(--ease-out);
+  transition: background var(--dur-enter) var(--ease-out), transform var(--dur-state) var(--ease-out);
 }
 .submit:active:not(:disabled) { transform: scale(0.985); }
 .submitDone { background: var(--ok); }

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { localISO } from '../utils/date'
+import { useKept, hasKept } from '../lib/kept'
 
 function todayStr() {
   return localISO()
@@ -54,10 +55,11 @@ export function useSupplements(userId = null, { historyDays = 60 } = {}) {
   const { user } = useAuth()
   const uid = userId ?? user?.id
 
-  const [supplements, setSupplements] = useState([])
-  const [taken, setTaken]             = useState({})
-  const [historyLogs, setHistoryLogs] = useState([])
-  const [loading, setLoading]         = useState(true)
+  const key = uid ? `supplements:${uid}:${historyDays}:${todayStr()}` : null
+  const [supplements, setSupplements] = useKept(key && `${key}:list`, [])
+  const [taken, setTaken]             = useKept(key && `${key}:taken`, {})
+  const [historyLogs, setHistoryLogs] = useKept(key && `${key}:history`, [])
+  const [loading, setLoading]         = useState(() => !hasKept(key && `${key}:taken`))
 
   const load = useCallback(async () => {
     if (!uid) return

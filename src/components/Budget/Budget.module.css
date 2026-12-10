@@ -59,7 +59,7 @@
   font-family: var(--font-body);
   font-size: 11px;
   letter-spacing: 0.06em;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
 }
 .currencyToggle:hover { border-color: var(--accent); }
 .currActive   { color: var(--accent); font-weight: 700; }
@@ -86,7 +86,7 @@
   background: var(--panel-bg);
   color: var(--muted);
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--dur-state), border-color var(--dur-state);
 }
 .settingsBtn:hover { color: var(--accent); border-color: var(--accent); }
 .backBtn {
@@ -123,7 +123,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--dur-state), border-color var(--dur-state);
 }
 .monthNavBtn:hover { color: var(--accent); border-color: var(--accent); }
 .monthNavLabel {
@@ -154,12 +154,12 @@
   text-align: center;
   margin-bottom: 10px;
   box-shadow: 0 4px 24px rgba(76, 175, 80, 0.12);
-  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+  transition: background var(--dur-enter), border-color var(--dur-enter), box-shadow var(--dur-enter);
 }
 .hero.heroNeg {
   background: linear-gradient(135deg, #2a0a0a 0%, #3d1212 100%);
-  border-color: rgba(255, 68, 85, 0.25);
-  box-shadow: 0 4px 24px rgba(255, 68, 85, 0.12);
+  border-color: rgba(var(--red-rgb), 0.25);
+  box-shadow: 0 4px 24px rgba(var(--red-rgb), 0.12);
 }
 .heroAmt {
   font-family: var(--font-heading);
@@ -181,7 +181,7 @@
   text-transform: uppercase;
   margin-top: 4px;
 }
-.heroNeg .heroLabel { color: rgba(255, 68, 85, 0.7); }
+.heroNeg .heroLabel { color: rgba(var(--red-rgb), 0.7); }
 
 /* ── Planned expenses (dashboard) ───────────────────────────── */
 .plannedWrap {
@@ -224,7 +224,7 @@
   cursor: pointer;
   padding: 0 2px;
   line-height: 1;
-  transition: color 0.15s;
+  transition: color var(--dur-state);
 }
 .plannedEditBtn:hover { color: var(--accent); }
 
@@ -304,7 +304,7 @@
   border-radius: var(--radius);
   padding: 10px 14px;
   margin-bottom: 12px;
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color var(--dur-state), background var(--dur-state);
 }
 .savingsAlert {
   border-color: rgba(var(--accent-rgb), 0.5);
@@ -411,7 +411,7 @@
   padding: 0 18px;
   cursor: pointer;
   white-space: nowrap;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
 }
 .addBtn:disabled { opacity: 0.35; cursor: default; }
 .addBtn:not(:disabled):hover { opacity: 0.88; }
@@ -426,7 +426,7 @@
   border-radius: var(--r-sm);
   padding: 9px 12px;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
   width: 100%;
 }
 .input::placeholder { color: var(--muted); }
@@ -466,7 +466,7 @@
   letter-spacing: 0.08em;
   cursor: pointer;
   margin-bottom: 8px;
-  transition: border-color 0.15s, color 0.15s;
+  transition: border-color var(--dur-state), color var(--dur-state);
 }
 .calToggle:hover { border-color: var(--accent); color: var(--text); }
 .calToggleMonth {
@@ -509,7 +509,7 @@
   font-family: var(--font-body);
   font-size: 12px;
   color: var(--muted);
-  transition: background 0.1s;
+  transition: background var(--dur-press);
 }
 .calRow:last-child { border-bottom: none; }
 .calRow:nth-child(even) { background: rgba(255,255,255,0.01); }
@@ -600,7 +600,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--dur-state), border-color var(--dur-state);
   flex-shrink: 0;
 }
 .txnDel:hover { color: var(--red); border-color: var(--red); }
@@ -674,7 +674,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--dur-state), border-color var(--dur-state);
 }
 .removeBtn:hover { color: var(--red); border-color: var(--red); }
 
@@ -688,7 +688,7 @@
   border-radius: var(--r-lg);
   padding: 4px 10px;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background var(--dur-state);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -711,7 +711,7 @@
   padding: 14px;
   cursor: pointer;
   margin-top: 4px;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
 }
 .saveBtn:disabled { opacity: 0.35; cursor: default; }
 .saveBtn:not(:disabled):hover { opacity: 0.88; }

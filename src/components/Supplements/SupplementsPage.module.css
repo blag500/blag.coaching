@@ -121,7 +121,7 @@
   box-shadow: var(--panel-shadow);
   border-radius: var(--r-md);
   padding: 14px 14px 14px 12px;
-  transition: border-color 150ms, background 150ms;
+  transition: border-color var(--dur-state), background var(--dur-state);
 }
 
 .rowDone {
@@ -142,7 +142,7 @@
   font-size: 14px;
   color: var(--bg);
   -webkit-tap-highlight-color: transparent;
-  transition: background 150ms, border-color 150ms;
+  transition: background var(--dur-state), border-color var(--dur-state);
 }
 
 .checkDone {
@@ -163,7 +163,7 @@
   font-size: 13px;
   color: var(--text);
   letter-spacing: 0.03em;
-  transition: color 150ms, opacity 150ms;
+  transition: color var(--dur-state), opacity var(--dur-state);
 }
 
 .nameDone {
@@ -208,7 +208,7 @@
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
   opacity: 0.5;
-  transition: opacity 150ms;
+  transition: opacity var(--dur-state);
 }
 
 .del:active {
@@ -230,7 +230,7 @@
   color: var(--accent);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 150ms;
+  transition: background var(--dur-state);
 }
 
 .addBtn:active {
@@ -260,7 +260,7 @@
   font-size: 14px;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 150ms;
+  transition: border-color var(--dur-state);
 }
 
 .input:focus {
@@ -283,7 +283,7 @@
   color: var(--muted);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 150ms, border-color 150ms, color 150ms;
+  transition: background var(--dur-state), border-color var(--dur-state), color var(--dur-state);
 }
 
 .chipActive {
@@ -323,7 +323,7 @@
   color: var(--bg);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 150ms;
+  transition: opacity var(--dur-state);
 }
 
 .saveBtn:disabled {

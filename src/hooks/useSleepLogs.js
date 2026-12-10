@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { localISO } from '../utils/date'
+import { useKept, hasKept } from '../lib/kept'
 
 export function calcReadiness(log) {
   if (!log) return null
@@ -19,8 +20,9 @@ export function calcReadiness(log) {
 export function useSleepLogs() {
   const { user } = useAuth()
   const today = localISO()
-  const [logs, setLogs]       = useState([])
-  const [loading, setLoading] = useState(true)
+  const key = user?.id ? `sleep:${user.id}` : null
+  const [logs, setLogs]       = useKept(key, [])
+  const [loading, setLoading] = useState(() => !hasKept(key))
 
   useEffect(() => {
     if (!user) return

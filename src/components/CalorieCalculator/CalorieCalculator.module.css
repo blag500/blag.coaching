@@ -125,7 +125,7 @@
   font-size: 13px;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: border-color 150ms, color 150ms;
+  transition: border-color var(--dur-state), color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
   display: flex;
   flex-direction: column;
@@ -170,7 +170,7 @@
   font-size: 15px;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 150ms;
+  transition: border-color var(--dur-state);
 }
 
 .input:focus {
@@ -195,7 +195,7 @@
   text-align: left;
   cursor: pointer;
   position: relative;
-  transition: border-color 150ms;
+  transition: border-color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -237,7 +237,7 @@
   font-size: 15px;
   letter-spacing: 0.1em;
   cursor: pointer;
-  transition: opacity 150ms;
+  transition: opacity var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -340,7 +340,7 @@
   border: 1.5px solid var(--border);
   border-radius: var(--r-md);
   cursor: pointer;
-  transition: border-color 150ms, background 150ms;
+  transition: border-color var(--dur-state), background var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -432,7 +432,7 @@
   font-size: 13px;
   letter-spacing: 0.1em;
   cursor: pointer;
-  transition: background 150ms;
+  transition: background var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 

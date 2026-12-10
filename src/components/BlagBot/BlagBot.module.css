@@ -46,7 +46,7 @@
   width: 100%;
   margin: 0 auto;
   padding: 0 16px calc(12px + env(safe-area-inset-bottom) + var(--kb-inset, 0px));
-  transition: padding-bottom 180ms var(--ease-out);
+  transition: padding-bottom var(--dur-state) var(--ease-out);
   transform-origin: top right;
   animation: sheetIn 300ms var(--ease-spring-soft) 110ms both;
 }
@@ -502,7 +502,7 @@
 
 .draft {
   border: 1px solid rgba(var(--accent-rgb), 0.35);
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: var(--surface-1);
   padding: 10px 12px;
   display: flex;
@@ -566,7 +566,7 @@
 .draftNo {
   flex: 1;
   min-height: 38px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   font-family: var(--font-body);
   font-size: 0.8rem;
   cursor: pointer;
@@ -642,7 +642,7 @@
 
 /* Стрелката сочи надолу, когато е сгънато, и нагоре, когато е отворено. */
 .memChevron {
-  transition: transform 220ms var(--ease-out);
+  transition: transform var(--dur-state) var(--ease-out);
 }
 
 .memOpen .memChevron {
@@ -654,7 +654,7 @@
 .memBody {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 260ms var(--ease-glide);
+  transition: grid-template-rows var(--dur-enter) var(--ease-glide);
 }
 
 .memOpen .memBody {
@@ -692,7 +692,7 @@
   gap: 8px;
   padding: 7px 10px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--surface-1);
 }
 
@@ -814,7 +814,7 @@
   border: 1px solid rgba(var(--accent-rgb), 0.55);
   background: transparent;
   color: var(--accent);
-  border-radius: 9px;
+  border-radius: var(--r-md);
   padding: 4px 10px;
   font-family: var(--font-body);
   font-size: 0.72rem;
@@ -850,7 +850,7 @@
    едно нещо, а не на две, и краят му е видим: отдолу няма повече. */
 .rowWrap {
   position: relative;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   overflow: hidden;
   /* Без това редовете се смачкват до чертички.
      Списъкът е колонен flex и когато съдържанието му прелее, децата с
@@ -877,7 +877,7 @@
   background-color: var(--bg);
   /* Без преход, докато пръстът е долу: редът трябва да върви с него, а не след
      него. Класът се сваля при пускане и връщането е плавно. */
-  transition: transform 240ms var(--ease-glide);
+  transition: transform var(--dur-enter) var(--ease-glide);
   will-change: transform;
 }
 
@@ -933,7 +933,7 @@
   min-width: 0;
   background: var(--surface-2);
   border: 1px solid rgba(var(--accent-rgb), 0.5);
-  border-radius: 9px;
+  border-radius: var(--r-md);
   color: var(--text);
   font-family: var(--font-body);
   font-size: 0.92rem;

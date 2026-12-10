@@ -9,7 +9,7 @@
 .ringWrap {
   width: 152px;
   height: 152px;
-  transition: filter 0.45s var(--ease-out);
+  transition: filter var(--dur-travel) var(--ease-out);
 }
 
 .svg {

@@ -166,7 +166,7 @@
   letter-spacing: 0.08em;
   color: var(--muted);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: background var(--dur-state), color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -537,7 +537,7 @@
   border-radius: var(--r-md);
   position: relative;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background var(--dur-state);
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
 }
@@ -554,7 +554,7 @@
   height: 18px;
   background: #fff;
   border-radius: 50%;
-  transition: transform 0.2s;
+  transition: transform var(--dur-state);
 }
 
 .toggleOn .toggleThumb {
@@ -662,7 +662,7 @@
   padding: 10px;
   border-radius: var(--r-md);
   border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(var(--text-rgb), 0.02);
 }
 .stepEditBonus { border-color: rgba(206, 147, 216, 0.35); }
 .stepEditHead {

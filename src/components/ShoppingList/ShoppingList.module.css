@@ -80,7 +80,7 @@
   letter-spacing: 0.1em;
   color: var(--muted);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: background var(--dur-state), color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -118,7 +118,7 @@
   border: 1px solid var(--panel-border);
   box-shadow: var(--panel-shadow);
   border-radius: var(--r-sm);
-  transition: opacity 0.2s;
+  transition: opacity var(--dur-state);
 }
 
 .itemDone {
@@ -136,7 +136,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background var(--dur-state), border-color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
   color: var(--bg);
 }
@@ -184,13 +184,13 @@
   align-items: center;
   justify-content: center;
   padding: 0;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
 .deleteItemBtn:active {
   opacity: 1;
-  color: #ef4444;
+  color: var(--red);
 }
 
 /* Add item row — always at bottom of list body */
@@ -211,7 +211,7 @@
   font-family: var(--font-body);
   font-size: 16px;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
   min-width: 0;
 }
 
@@ -235,7 +235,7 @@
   font-size: 16px;
   outline: none;
   text-align: center;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
 }
 
 .qtyInput:focus {
@@ -260,7 +260,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -285,7 +285,7 @@
   font-size: 13px;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background var(--dur-state);
   -webkit-tap-highlight-color: transparent;
   margin-top: 4px;
 }
@@ -431,7 +431,7 @@
   stroke: var(--accent);
   stroke-width: 3;
   stroke-linecap: round;
-  transition: stroke-dasharray 0.4s ease;
+  transition: stroke-dasharray var(--dur-enter) var(--ease-out);
 }
 
 .ringPct {
@@ -446,7 +446,7 @@
   font-size: 22px;
   color: var(--muted);
   line-height: 1;
-  transition: transform 0.2s;
+  transition: transform var(--dur-state);
   display: inline-block;
 }
 

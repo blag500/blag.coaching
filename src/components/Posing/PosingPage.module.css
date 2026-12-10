@@ -302,7 +302,7 @@
   height: 6px;
   border-radius: 50%;
   background: var(--border);
-  transition: background 200ms;
+  transition: background var(--dur-state);
 }
 
 .dotActive {

@@ -112,12 +112,12 @@
   justify-content: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s;
+  transition: background var(--dur-state);
   flex-shrink: 0;
 }
 
 .monthBtn:active {
-  background: rgba(255,255,255,0.06);
+  background: rgba(var(--text-rgb), 0.06);
 }
 
 .monthLabel {

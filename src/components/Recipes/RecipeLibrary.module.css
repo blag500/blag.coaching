@@ -75,7 +75,7 @@
   color: var(--text);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 120ms var(--ease-out);
+  transition: transform var(--dur-press) var(--ease-out);
 }
 .card:active { transform: scale(0.97); }
 .photo {
@@ -155,7 +155,7 @@
   border-radius: var(--r-pill);
   border: 1px solid rgba(var(--accent-rgb), 0.9);
   background: var(--accent-metal);
-  color: #0C0A06;
+  color: var(--bg);
   font-family: var(--font-heading);
   font-size: 13px;
   letter-spacing: 0.1em;
@@ -182,7 +182,7 @@
   justify-content: center;
   border: 1px solid rgba(var(--accent-rgb), 0.9);
   background: var(--accent-metal);
-  color: #0C0A06;
+  color: var(--bg);
   box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.4);
   cursor: pointer;
   z-index: 50;

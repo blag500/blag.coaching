@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { buildSessions } from '../utils/training'
+import { useKept, hasKept } from '../lib/kept'
 
 /**
  * The whole training record, loaded once for the page.
@@ -18,9 +19,10 @@ import { buildSessions } from '../utils/training'
 export function useTrainingHistory(userId) {
   const { user } = useAuth()
   const id = userId ?? user?.id
-  const [logs, setLogs] = useState([])
-  const [completions, setCompletions] = useState([])
-  const [loading, setLoading] = useState(true)
+  const key = id ? `training:${id}` : null
+  const [logs, setLogs] = useKept(key && `${key}:logs`, [])
+  const [completions, setCompletions] = useKept(key && `${key}:done`, [])
+  const [loading, setLoading] = useState(() => !hasKept(key && `${key}:logs`))
 
   const refresh = useCallback(async () => {
     if (!id) { setLoading(false); return }
@@ -42,7 +44,9 @@ export function useTrainingHistory(userId) {
     setLoading(false)
   }, [id])
 
-  useEffect(() => { setLoading(true); refresh() }, [refresh])
+  /* „Зарежда“ се казва само когато няма какво да се покаже: с пазени данни
+     историята стои на екрана, докато новата пътува. */
+  useEffect(() => { if (!hasKept(key && `${key}:logs`)) setLoading(true); refresh() }, [refresh])
 
   const sessions = useMemo(() => buildSessions(logs, completions), [logs, completions])
 

@@ -298,7 +298,7 @@
 .pushed {
   font-family: var(--font-body);
   font-size: 12px;
-  color: #66BB6A;
+  color: var(--ok);
   text-align: center;
   margin: 0;
 }
