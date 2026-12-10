@@ -24,7 +24,7 @@
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   overflow: hidden;
-  transition: border-color 160ms;
+  transition: border-color var(--dur-state);
 }
 
 .sessionOpen { border-color: rgba(var(--accent-rgb), 0.28); }
@@ -115,7 +115,7 @@
   color: var(--muted);
   font-size: 15px;
   line-height: 1;
-  transition: transform 200ms ease;
+  transition: transform var(--dur-state) var(--ease-out);
 }
 
 .chevOpen { transform: rotate(180deg); }
@@ -239,7 +239,7 @@
   font-size: 11.5px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 160ms, border-color 160ms;
+  transition: color var(--dur-state), border-color var(--dur-state);
 }
 
 .editDay:active {

@@ -30,7 +30,7 @@
   letter-spacing: 0.1em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s;
+  transition: background var(--dur-state);
   white-space: nowrap;
 }
 
@@ -63,7 +63,7 @@
   align-items: center;
   justify-content: center;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s;
+  transition: background var(--dur-state);
 }
 
 .chatBtn:active {
@@ -85,20 +85,20 @@
   justify-content: center;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition: background var(--dur-state), border-color var(--dur-state), color var(--dur-state);
 }
 
 .deleteBtn:active,
 .deleteBtnActive {
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.5);
-  color: #ef4444;
+  background: rgba(var(--red-rgb), 0.12);
+  border-color: rgba(var(--red-rgb), 0.5);
+  color: var(--red);
 }
 
 /* Delete confirmation strip */
 .deleteConfirm {
-  background: rgba(239, 68, 68, 0.08);
-  border-bottom: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(var(--red-rgb), 0.08);
+  border-bottom: 1px solid rgba(var(--red-rgb), 0.3);
   padding: 12px 16px;
 }
 
@@ -111,13 +111,13 @@
 }
 
 .deleteConfirmText strong {
-  color: #ef4444;
+  color: var(--red);
 }
 
 .deleteErrorText {
   font-family: var(--font-body);
   font-size: 11px;
-  color: #ef4444;
+  color: var(--red);
   margin: 0 0 10px;
   line-height: 1.4;
 }
@@ -143,7 +143,7 @@
 .deleteConfirmBtn {
   flex: 2;
   padding: 9px;
-  background: #ef4444;
+  background: var(--red);
   border: none;
   border-radius: var(--r-sm);
   color: #fff;
@@ -151,7 +151,7 @@
   font-size: 13px;
   letter-spacing: 0.06em;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -210,7 +210,7 @@
   outline: none;
   box-sizing: border-box;
   -webkit-appearance: none;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
 }
 
 .macroInput:focus {
@@ -234,7 +234,7 @@
   font-size: 12px;
   letter-spacing: 0.06em;
   cursor: pointer;
-  transition: opacity 0.15s, background 0.15s;
+  transition: opacity var(--dur-state), background var(--dur-state);
   -webkit-tap-highlight-color: transparent;
   white-space: nowrap;
 }
@@ -273,7 +273,7 @@
   letter-spacing: 0.1em;
   color: var(--muted);
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--dur-state), border-color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
   white-space: nowrap;
 }
@@ -368,7 +368,7 @@
   background: rgba(var(--accent-rgb), 0.55);
   border-radius: 4px 4px 0 0;
   min-height: 2px;
-  transition: height 0.3s ease;
+  transition: height var(--dur-enter) var(--ease-out);
 }
 
 .bar[data-empty="true"] {
@@ -438,7 +438,7 @@
   height: 100%;
   background: var(--accent);
   border-radius: var(--r-xs);
-  transition: width 0.3s ease;
+  transition: width var(--dur-enter) var(--ease-out);
 }
 
 .habitCount {
@@ -690,7 +690,7 @@
   font-family: var(--font-body);
   font-size: 16px;
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color var(--dur-state), box-shadow var(--dur-state);
   box-sizing: border-box;
 }
 
@@ -736,7 +736,7 @@
   resize: vertical;
   min-height: 200px;
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color var(--dur-state), box-shadow var(--dur-state);
   box-sizing: border-box;
 }
 
@@ -837,7 +837,7 @@
   flex-shrink: 0;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.15s, color 0.15s;
+  transition: border-color var(--dur-state), color var(--dur-state);
 }
 
 .dateNavBtn:disabled {
@@ -960,7 +960,7 @@
   font-size: 11px;
   letter-spacing: 0.04em;
   cursor: pointer;
-  transition: color 150ms, border-color 150ms, background 150ms;
+  transition: color var(--dur-state), border-color var(--dur-state), background var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -982,7 +982,7 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1012,7 +1012,7 @@
   font-size: 15px;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
 }
 
 .addFoodName:focus {
@@ -1057,7 +1057,7 @@
   box-sizing: border-box;
   width: 100%;
   -webkit-appearance: none;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
 }
 
 .addFoodInput:focus {
@@ -1103,7 +1103,7 @@
   font-size: 13px;
   letter-spacing: 0.06em;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1198,7 +1198,7 @@
   padding: 0;
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
-  transition: color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  transition: color var(--dur-state) var(--ease-out), border-color var(--dur-state) var(--ease-out);
 }
 
 .logEditBtn:active {
@@ -1222,12 +1222,12 @@
   padding: 0;
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
-  transition: color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  transition: color var(--dur-state) var(--ease-out), border-color var(--dur-state) var(--ease-out);
 }
 
 .logDeleteBtn:active {
-  color: #ef4444;
-  border-color: #ef4444;
+  color: var(--red);
+  border-color: var(--red);
 }
 
 /* Inline edit form inside log entry */
@@ -1252,7 +1252,7 @@
   font-size: 14px;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
 }
 
 .logEditName:focus {
@@ -1293,7 +1293,7 @@
   box-sizing: border-box;
   width: 100%;
   -webkit-appearance: none;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
 }
 
 .logEditInput:focus {
@@ -1383,7 +1383,7 @@
   letter-spacing: 0.1em;
   color: var(--muted);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: background var(--dur-state), color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1511,7 +1511,7 @@
   font-family: var(--font-body);
   font-size: 12px;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background var(--dur-state), color var(--dur-state), border-color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1591,7 +1591,7 @@
   font-family: var(--font-body);
   font-size: 12px;
   cursor: pointer;
-  transition: opacity 0.12s;
+  transition: opacity var(--dur-press);
   -webkit-tap-highlight-color: transparent;
   flex-shrink: 0;
 }
@@ -1609,9 +1609,9 @@
 }
 
 .progSaveBtn {
-  background: rgba(102, 187, 106, 0.12);
-  border: 1px solid rgba(102, 187, 106, 0.3);
-  color: #66BB6A;
+  background: rgba(var(--ok-rgb), 0.12);
+  border: 1px solid rgba(var(--ok-rgb), 0.3);
+  color: var(--ok);
 }
 .progSaveBtn:disabled { opacity: 0.5; }
 
@@ -1685,7 +1685,7 @@
   border-radius: var(--r-sm);
   background: var(--border);
   position: relative;
-  transition: background 180ms;
+  transition: background var(--dur-state);
 }
 
 .toggleSwitchKnob::after {
@@ -1697,7 +1697,7 @@
   height: 16px;
   border-radius: 50%;
   background: var(--muted);
-  transition: transform 180ms, background 180ms;
+  transition: transform var(--dur-state), background var(--dur-state);
 }
 
 .toggleSwitchOn .toggleSwitchKnob {
@@ -1734,7 +1734,7 @@
   font-size: 14px;
   letter-spacing: 0.1em;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition: background var(--dur-state), border-color var(--dur-state);
 }
 
 .saveBtn:not(:disabled):active {
@@ -1839,7 +1839,7 @@
 .checkinWin {
   font-family: var(--font-body);
   font-size: 11px;
-  color: #66BB6A;
+  color: var(--ok);
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1912,7 +1912,7 @@
   border-radius: var(--r-sm);
   display: block;
   border: 2px solid transparent;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
 }
 
 .photoItemLatest .photoImg {
@@ -2146,7 +2146,7 @@
 }
 
 .sStatus_pending   { background: rgba(var(--accent-rgb),0.1);   color: var(--accent); }
-.sStatus_confirmed { background: rgba(102,187,106,0.1);  color: #66BB6A; }
+.sStatus_confirmed { background: rgba(var(--ok-rgb), 0.1);  color: var(--ok); }
 .sStatus_completed { background: rgba(255,255,255,0.05); color: var(--muted); }
 .sStatus_declined  { background: rgba(var(--red-rgb), 0.1);    color: var(--red); }
 .sStatus_cancelled { background: rgba(var(--red-rgb), 0.1);    color: var(--red); }
@@ -2161,7 +2161,7 @@
 }
 
 .sPay_invoiced { background: rgba(var(--accent-rgb),0.1);   color: var(--accent); }
-.sPay_paid     { background: rgba(102,187,106,0.15); color: #66BB6A; }
+.sPay_paid     { background: rgba(var(--ok-rgb), 0.15); color: var(--ok); }
 
 .invoiceBtn {
   padding: 5px 11px;
@@ -2174,7 +2174,7 @@
   letter-spacing: 0.1em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s;
+  transition: background var(--dur-state);
   white-space: nowrap;
 }
 
@@ -2292,7 +2292,7 @@
   font-size: 13px;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
 }
 
 .invoiceCancelBtn:disabled { opacity: 0.5; }
@@ -2308,7 +2308,7 @@
   font-size: 14px;
   letter-spacing: 0.1em;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
 }
 
 .invoiceConfirmBtn:disabled {
@@ -2340,7 +2340,7 @@
   font-size: 14px;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 150ms;
+  transition: border-color var(--dur-state);
 }
 
 .coachTaskInput:focus {
@@ -2362,7 +2362,7 @@
   font-size: 13px;
   letter-spacing: 0.1em;
   cursor: pointer;
-  transition: opacity 150ms;
+  transition: opacity var(--dur-state);
 }
 
 .coachTaskSubmit:disabled {
@@ -2386,7 +2386,7 @@
   font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: background 120ms, color 120ms, border-color 120ms;
+  transition: background var(--dur-press), color var(--dur-press), border-color var(--dur-press);
   -webkit-tap-highlight-color: transparent;
 }
 

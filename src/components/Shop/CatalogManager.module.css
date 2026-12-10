@@ -94,7 +94,7 @@
   border: 1px solid var(--panel-border);
   box-shadow: var(--panel-shadow);
   border-radius: var(--r-md);
-  transition: opacity 150ms;
+  transition: opacity var(--dur-state);
 }
 
 .rowUnavailable {
@@ -147,8 +147,8 @@
 }
 
 .availBtnOn {
-  color: #66BB6A;
-  border-color: #66BB6A;
+  color: var(--ok);
+  border-color: var(--ok);
 }
 
 .editBtn {
@@ -228,7 +228,7 @@
   font-size: 13px;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 150ms;
+  transition: border-color var(--dur-state);
 }
 
 .input:focus { border-color: var(--accent); }
@@ -333,7 +333,7 @@
   color: var(--bg);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 150ms;
+  transition: opacity var(--dur-state);
 }
 
 .saveBtn:disabled { opacity: 0.45; }
@@ -373,7 +373,7 @@
   color: var(--accent);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 150ms;
+  transition: border-color var(--dur-state);
 }
 
 .imageUploadBtn:hover { border-color: var(--accent); }

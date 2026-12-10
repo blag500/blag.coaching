@@ -59,8 +59,8 @@
   border-radius: var(--r-md);
   border: 1px solid rgba(var(--accent-rgb), 0.55);
   background: linear-gradient(to bottom,
-    rgba(200, 160, 90, 0.16) 0%,
-    rgba(200, 160, 90, 0.06) 100%);
+    rgba(var(--accent-rgb), 0.16) 0%,
+    rgba(var(--accent-rgb), 0.06) 100%);
   backdrop-filter: blur(14px) saturate(150%);
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   box-shadow:
@@ -72,14 +72,14 @@
   font-size: 15px;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: background 180ms, border-color 180ms, opacity 150ms;
+  transition: background var(--dur-state), border-color var(--dur-state), opacity var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
 .setupPrimary:active:not(:disabled) {
   background: linear-gradient(to bottom,
-    rgba(200, 160, 90, 0.26) 0%,
-    rgba(200, 160, 90, 0.12) 100%);
+    rgba(var(--accent-rgb), 0.26) 0%,
+    rgba(var(--accent-rgb), 0.12) 100%);
   border-color: rgba(var(--accent-rgb), 0.8);
 }
 
@@ -103,7 +103,7 @@
   color: var(--muted);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 160ms;
+  transition: color var(--dur-state);
 }
 
 .setupSecondary:active:not(:disabled),
@@ -122,7 +122,7 @@
   letter-spacing: 0.1em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 160ms, border-color 160ms;
+  transition: background var(--dur-state), border-color var(--dur-state);
 }
 
 .editBtn:active {
@@ -159,7 +159,7 @@
   color: var(--muted);
   cursor: pointer;
   border-radius: var(--r-sm);
-  transition: background 180ms var(--ease-out), color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  transition: background var(--dur-state) var(--ease-out), color var(--dur-state) var(--ease-out), box-shadow var(--dur-state) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -211,7 +211,7 @@
   letter-spacing: 0.08em;
   white-space: nowrap;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition: border-color var(--dur-state), color var(--dur-state), background var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -338,11 +338,11 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background 260ms var(--ease-out),
-    border-color 260ms var(--ease-out),
-    color 260ms var(--ease-out),
-    box-shadow 260ms var(--ease-out),
-    transform 140ms var(--ease-out);
+    background var(--dur-enter) var(--ease-out),
+    border-color var(--dur-enter) var(--ease-out),
+    color var(--dur-enter) var(--ease-out),
+    box-shadow var(--dur-enter) var(--ease-out),
+    transform var(--dur-state) var(--ease-out);
 }
 
 .markDoneBtn:active:not(:disabled) { transform: scale(0.985); }
@@ -381,7 +381,7 @@
 
 .markRing {
   opacity: 0.42;
-  transition: opacity 260ms var(--ease-out);
+  transition: opacity var(--dur-enter) var(--ease-out);
 }
 .markDoneDone .markRing { opacity: 0.7; }
 
@@ -419,7 +419,7 @@
   text-decoration-color: rgba(var(--red-rgb), 0.35);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 150ms var(--ease-out);
+  transition: color var(--dur-state) var(--ease-out);
 }
 
 .unmarkBtn:active:not(:disabled) { color: var(--red); }
@@ -505,8 +505,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-  transition: background 200ms, box-shadow 200ms;
+  background: rgba(var(--text-rgb), 0.14);
+  transition: background var(--dur-state), box-shadow var(--dur-state);
   z-index: 1;
 }
 
@@ -529,7 +529,7 @@
   text-align: left;
   -webkit-tap-highlight-color: transparent;
   opacity: 0.45;
-  transition: opacity 200ms, transform 140ms var(--ease-out);
+  transition: opacity var(--dur-state), transform var(--dur-state) var(--ease-out);
 }
 .chapterDue .chapterHit { opacity: 1; }
 .chapterRest .chapterHit { opacity: 0.32; }
@@ -631,7 +631,7 @@
   position: relative;
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 150ms, transform 100ms;
+  transition: border-color var(--dur-state), transform var(--dur-press);
   /* Fallback accent when the JSX doesn't provide one (rest blocks etc.). */
   --block-accent: rgba(255, 255, 255, 0.18);
 }
@@ -672,8 +672,8 @@
 
 .blockRowIconRest {
   color: rgba(var(--text-rgb), 0.5);
-  border-color: rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(var(--text-rgb), 0.1);
+  background: rgba(var(--text-rgb), 0.03);
 }
 
 /* Small colour dots under the name showing every group the block hits — reads
@@ -714,7 +714,7 @@
 .blockRowState {
   flex-shrink: 0;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font-family: var(--font-heading);
   font-size: var(--fs-micro);
   letter-spacing: 0.1em;
@@ -748,7 +748,7 @@
   font-size: 12px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 150ms;
+  transition: color var(--dur-state);
 }
 .sessionBack:active { color: var(--accent); }
 
@@ -845,8 +845,8 @@
   border-radius: var(--r-md);
   border: 1px solid rgba(var(--accent-rgb), 0.55);
   background: linear-gradient(to bottom,
-    rgba(200, 160, 90, 0.2) 0%,
-    rgba(200, 160, 90, 0.07) 100%);
+    rgba(var(--accent-rgb), 0.2) 0%,
+    rgba(var(--accent-rgb), 0.07) 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 236, 200, 0.28),
     0 0 34px -8px rgba(var(--accent-rgb), 0.45);
@@ -856,13 +856,13 @@
   letter-spacing: 0.1em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 180ms, border-color 180ms;
+  transition: background var(--dur-state), border-color var(--dur-state);
 }
 
 .startBtn:active {
   background: linear-gradient(to bottom,
-    rgba(200, 160, 90, 0.3) 0%,
-    rgba(200, 160, 90, 0.14) 100%);
+    rgba(var(--accent-rgb), 0.3) 0%,
+    rgba(var(--accent-rgb), 0.14) 100%);
   border-color: rgba(var(--accent-rgb), 0.8);
 }
 
@@ -929,7 +929,7 @@
   -webkit-tap-highlight-color: transparent;
   font: inherit;
   color: inherit;
-  transition: border-color 160ms;
+  transition: border-color var(--dur-state);
 }
 
 .recentRow:active { border-color: rgba(var(--accent-rgb), 0.4); }
@@ -1034,7 +1034,7 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--face, var(--accent)) 30%, transparent);
   /* Чакащите блокове са смълчани заедно с реда си; редът, който е наред,
      носи цвета си напълно. */
-  transition: opacity 200ms var(--ease-out);
+  transition: opacity var(--dur-state) var(--ease-out);
 }
 
 /* Редът е широк колкото екрана — свиването е едва доловимо нарочно. Толкова

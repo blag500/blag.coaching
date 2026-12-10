@@ -70,7 +70,7 @@
   letter-spacing: 0.08em;
   padding: 8px 2px;
   cursor: pointer;
-  transition: color 180ms var(--ease-out), background 180ms var(--ease-out);
+  transition: color var(--dur-state) var(--ease-out), background var(--dur-state) var(--ease-out);
 }
 
 .segmentIcon { flex-shrink: 0; }
@@ -316,7 +316,7 @@
   font-size: 15px;
   letter-spacing: 0.06em;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
 }
 
 .saveWeightBtn:active {
@@ -324,13 +324,13 @@
 }
 
 .saveWeightBtnSaved {
-  background: #66BB6A;
+  background: var(--ok);
 }
 
 .savedMsg {
   font-family: var(--font-body);
   font-size: 12px;
-  color: #66BB6A;
+  color: var(--ok);
   margin: 6px 0 0;
   animation: fadeIn 0.2s ease;
 }
@@ -348,7 +348,7 @@
   font-family: var(--font-body);
   font-size: 13px;
   cursor: pointer;
-  transition: border-color 150ms;
+  transition: border-color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 .pwOpenBtn:hover { border-color: rgba(var(--accent-rgb), 0.4); }
@@ -391,11 +391,11 @@
   font-size: 14px;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: background 150ms, opacity 150ms;
+  transition: background var(--dur-state), opacity var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 .pwSaveBtn:disabled { opacity: 0.5; cursor: default; }
-.pwSaveBtnSaved { background: #66BB6A; }
+.pwSaveBtnSaved { background: var(--ok); }
 
 .pwCancelBtn {
   background: none;
@@ -440,7 +440,7 @@
   height: 100%;
   background: var(--accent);
   border-radius: var(--r-pill);
-  transition: width 0.6s ease;
+  transition: width var(--dur-travel) var(--ease-out);
 }
 
 .progressLabel {
@@ -504,13 +504,13 @@
   font-size: 15px;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition: background var(--dur-state), color var(--dur-state);
 }
 
 .saveSettingsBtn.saved {
-  background: rgba(102, 187, 106, 0.15);
-  color: #66BB6A;
-  border-color: rgba(102, 187, 106, 0.3);
+  background: rgba(var(--ok-rgb), 0.15);
+  color: var(--ok);
+  border-color: rgba(var(--ok-rgb), 0.3);
 }
 
 .saveSettingsBtn:active {
@@ -520,8 +520,8 @@
 .errorMsg {
   font-size: 12px;
   color: var(--red);
-  background: rgba(255, 68, 85, 0.08);
-  border: 1px solid rgba(255, 68, 85, 0.2);
+  background: rgba(var(--red-rgb), 0.08);
+  border: 1px solid rgba(var(--red-rgb), 0.2);
   border-radius: var(--r-sm);
   padding: 8px 12px;
   margin: 0;
@@ -564,7 +564,7 @@
   font-size: 11px;
   letter-spacing: 0.1em;
   cursor: pointer;
-  transition: border-color 150ms, color 150ms, background 150ms;
+  transition: border-color var(--dur-state), color var(--dur-state), background var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -585,7 +585,7 @@
   font-size: 14px;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: border-color 0.2s, color 0.2s;
+  transition: border-color var(--dur-state), color var(--dur-state);
 }
 
 .signOutBtn:active {
@@ -620,7 +620,7 @@
 }
 
 .weightStatVal.up   { color: var(--red); }
-.weightStatVal.down { color: #66BB6A; }
+.weightStatVal.down { color: var(--ok); }
 
 .weightStatLabel {
   font-family: var(--font-body);
@@ -657,7 +657,7 @@
 }
 
 .weightTr:nth-child(even) {
-  background: rgba(255,255,255,0.02);
+  background: rgba(var(--text-rgb), 0.02);
 }
 
 .weightTrLatest {
@@ -667,7 +667,7 @@
 .weightTd {
   padding: 9px 12px;
   color: var(--text);
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid rgba(var(--text-rgb), 0.04);
   white-space: nowrap;
 }
 
@@ -676,7 +676,7 @@
 }
 
 .deltaUp   { color: var(--red); }
-.deltaDown { color: #66BB6A; }
+.deltaDown { color: var(--ok); }
 .deltaNeutral { color: var(--muted); }
 
 .weightDeleteBtn {
@@ -688,7 +688,7 @@
   padding: 0 4px;
   line-height: 1;
   opacity: 0.5;
-  transition: opacity 0.15s, color 0.15s;
+  transition: opacity var(--dur-state), color var(--dur-state);
 }
 
 .weightDeleteBtn:hover {
@@ -708,7 +708,7 @@
   font-size: 11px;
   letter-spacing: 0.06em;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color var(--dur-state), background var(--dur-state);
 }
 
 .weightMoreBtn:hover {
@@ -804,7 +804,7 @@
   margin-top: 6px;
 }
 .usernameHintBad  { color: var(--red); opacity: 1; }
-.usernameHintGood { color: #66BB6A; opacity: 1; }
+.usernameHintGood { color: var(--ok); opacity: 1; }
 
 /* ── Сгъване ──────────────────────────────────────────────────────
    Заглавието става бутон, но не изглежда като такъв: цялата лента се
@@ -837,7 +837,7 @@
 .foldChevron {
   flex-shrink: 0;
   color: var(--muted);
-  transition: transform 220ms var(--ease-out);
+  transition: transform var(--dur-state) var(--ease-out);
 }
 .foldChevronOpen { transform: rotate(180deg); }
 

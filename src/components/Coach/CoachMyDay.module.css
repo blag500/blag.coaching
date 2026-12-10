@@ -80,7 +80,7 @@
   font-size: 16px;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: border-color 200ms, background 200ms, color 200ms;
+  transition: border-color var(--dur-state), background var(--dur-state), color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -127,7 +127,7 @@
   border-radius: var(--r-sm);
   cursor: pointer;
   text-align: left;
-  transition: border-color 150ms, background 150ms;
+  transition: border-color var(--dur-state), background var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -148,7 +148,7 @@
   font-size: 11px;
   color: var(--accent);
   flex-shrink: 0;
-  transition: border-color 150ms, background 150ms;
+  transition: border-color var(--dur-state), background var(--dur-state);
 }
 
 .habitDone .habitCheck {
@@ -191,7 +191,7 @@
   line-height: 1;
 }
 
-.summaryGreen { color: #66BB6A; }
+.summaryGreen { color: var(--ok); }
 .summaryMuted { color: var(--muted); opacity: 0.4; }
 
 .summaryLabel {

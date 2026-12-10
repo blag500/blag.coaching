@@ -24,7 +24,7 @@
   align-items: center;
   justify-content: center;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 0.15s, transform 0.15s;
+  transition: opacity var(--dur-state), transform var(--dur-state);
   z-index: 50;
 }
 
@@ -39,11 +39,11 @@
   justify-content: center;
   color: var(--accent);
   margin: -8px 0 4px;
-  transition: height 0.05s;
+  transition: height var(--dur-press);
 }
 
 .pullIndicator svg {
-  transition: transform 0.05s;
+  transition: transform var(--dur-press);
 }
 
 @keyframes pullSpin {
@@ -89,7 +89,7 @@
   justify-content: center;
   color: var(--muted);
   cursor: pointer;
-  transition: background 180ms var(--ease-out), color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  transition: background var(--dur-state) var(--ease-out), color var(--dur-state) var(--ease-out), box-shadow var(--dur-state) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -125,7 +125,7 @@
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 150ms;
+  transition: background var(--dur-state);
 }
 
 .setupPrompt:active {
@@ -181,7 +181,7 @@
   flex-shrink: 0;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.15s, color 0.15s;
+  transition: border-color var(--dur-state), color var(--dur-state);
 }
 
 .dateNavBtn:disabled {
@@ -252,7 +252,7 @@
   letter-spacing: 0.1em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
 }
 
 .newBtn:active {
@@ -404,7 +404,7 @@
   font-size: 16px;
   text-align: center;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
   -webkit-appearance: none;
 }
 
@@ -442,7 +442,7 @@
   align-items: center;
   justify-content: center;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s;
+  transition: background var(--dur-state);
 }
 
 .delBtn:active {

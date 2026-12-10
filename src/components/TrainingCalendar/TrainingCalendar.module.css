@@ -47,7 +47,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background var(--dur-state), border-color var(--dur-state);
 }
 
 .navBtn:active {
@@ -101,7 +101,7 @@
 
 .dayCellActive {
   cursor: pointer;
-  transition: background 0.12s;
+  transition: background var(--dur-press);
 }
 
 .dayCellActive:hover {
@@ -144,7 +144,7 @@
   font-family: var(--font-body);
   font-size: 12px;
   color: var(--text);
-  transition: color 0.12s;
+  transition: color var(--dur-press);
   flex-shrink: 0;
 }
 
@@ -164,7 +164,7 @@
 }
 
 .dot_pending   { background: var(--accent); }
-.dot_confirmed { background: #66BB6A; }
+.dot_confirmed { background: var(--ok); }
 .dot_completed { background: var(--muted); }
 
 /* Tab bar */
@@ -191,7 +191,7 @@
   letter-spacing: 0.1em;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition: border-color var(--dur-state), color var(--dur-state), background var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -223,7 +223,7 @@
   font-size: 12px;
   letter-spacing: 0.1em;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background var(--dur-state), color var(--dur-state), border-color var(--dur-state);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -312,7 +312,7 @@
   letter-spacing: 0.06em;
   padding: 7px 14px;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -330,7 +330,7 @@
   letter-spacing: 0.06em;
   padding: 7px 10px;
   cursor: pointer;
-  transition: opacity 0.15s, border-color 0.15s, color 0.15s;
+  transition: opacity var(--dur-state), border-color var(--dur-state), color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
   white-space: nowrap;
 }
@@ -374,10 +374,10 @@
 }
 
 .card_pending   { border-left-color: var(--accent); }
-.card_confirmed { border-left-color: #66BB6A; }
+.card_confirmed { border-left-color: var(--ok); }
 .card_completed { border-left-color: var(--muted); }
 .card_declined,
-.card_cancelled { border-left-color: rgba(255, 68, 85, 0.5); opacity: 0.6; }
+.card_cancelled { border-left-color: rgba(var(--red-rgb), 0.5); opacity: 0.6; }
 
 .sessionTime {
   font-family: var(--font-heading);
@@ -439,10 +439,10 @@
 }
 
 .badge_pending   { background: rgba(var(--accent-rgb),0.12); color: var(--accent); }
-.badge_confirmed { background: rgba(102,187,106,0.12); color: #66BB6A; }
+.badge_confirmed { background: rgba(var(--ok-rgb), 0.12); color: var(--ok); }
 .badge_completed { background: rgba(255,255,255,0.06); color: var(--muted); }
 .badge_declined,
-.badge_cancelled { background: rgba(255,68,85,0.08); color: var(--red, #FF4455); }
+.badge_cancelled { background: rgba(var(--red-rgb), 0.08); color: var(--red, #FF4455); }
 
 .actions {
   display: flex;
@@ -459,20 +459,20 @@
   padding: 5px 10px;
   border-radius: var(--r-sm);
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
   border: 1px solid;
 }
 
 .confirmBtn {
-  background: rgba(102,187,106,0.15);
-  color: #66BB6A;
-  border-color: rgba(102,187,106,0.3);
+  background: rgba(var(--ok-rgb), 0.15);
+  color: var(--ok);
+  border-color: rgba(var(--ok-rgb), 0.3);
 }
 
 .declineBtn {
-  background: rgba(255,68,85,0.08);
+  background: rgba(var(--red-rgb), 0.08);
   color: var(--red, #FF4455);
-  border-color: rgba(255,68,85,0.2);
+  border-color: rgba(var(--red-rgb), 0.2);
 }
 
 .cancelBtn {
@@ -509,7 +509,7 @@
   justify-content: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition: border-color var(--dur-state), color var(--dur-state), background var(--dur-state);
 }
 
 .deleteSessionBtn:active {
@@ -656,7 +656,7 @@ select.input {
   font-family: var(--font-body);
   font-size: 12px;
   cursor: pointer;
-  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  transition: background var(--dur-press), border-color var(--dur-press), color var(--dur-press);
   -webkit-tap-highlight-color: transparent;
   white-space: nowrap;
 }
@@ -696,7 +696,7 @@ select.input {
   font-size: 16px;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
 }
 
 .submitBtn:disabled {
@@ -729,7 +729,7 @@ select.input {
   border-radius: var(--r-sm);
   color: var(--accent);
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
   flex-shrink: 0;
 }
 
@@ -743,7 +743,7 @@ select.input {
   padding: 5px 10px;
   border-radius: var(--r-sm);
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
   border: 1px solid rgba(var(--accent-rgb), 0.25);
   background: rgba(var(--accent-rgb), 0.08);
   color: var(--accent);

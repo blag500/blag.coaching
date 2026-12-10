@@ -69,14 +69,14 @@
 .cell {
   aspect-ratio: 1;
   border-radius: var(--r-md);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(var(--text-rgb), 0.03);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
   position: relative;
-  transition: background 150ms, border-color 150ms;
+  transition: background var(--dur-state), border-color var(--dur-state);
   border: 1px solid transparent;
   padding: 0;
   cursor: pointer;

@@ -9,7 +9,7 @@
   align-items: flex-end;
   justify-content: center;
   animation: fade 160ms ease-out both;
-  transition: bottom 180ms var(--ease-glide);
+  transition: bottom var(--dur-state) var(--ease-glide);
 }
 
 @keyframes fade { from { opacity: 0 } to { opacity: 1 } }

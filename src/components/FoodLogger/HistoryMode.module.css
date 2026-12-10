@@ -21,7 +21,7 @@
 .note {
   font-family: var(--font-body);
   font-size: 11px;
-  color: #66BB6A;
+  color: var(--ok);
   margin: 0;
   text-align: center;
 }
@@ -50,7 +50,7 @@
   box-shadow: var(--panel-shadow);
   border-radius: var(--r-md);
   overflow: hidden;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
 }
 
 .itemOpen { border-color: rgba(var(--accent-rgb), 0.4); }

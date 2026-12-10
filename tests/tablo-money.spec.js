@@ -38,7 +38,9 @@ test('„Пари" показва свободните пари и местят 
   await signIn(page, { tables: { tablo_money: [{ id: 'current', data, updated_at: new Date().toISOString() }], tablo_items: [], tablo_daily: [], tablo_sessions: [], tablo_sync: [], tablo_jobs: [] } })
   await page.goto('/tablo/#money')
   await expect(page.getByRole('heading', { name: 'Пари' })).toBeVisible()
-  await expect(page.getByText('Свободни за монитор, дрехи, техника')).toBeVisible()
+  /* Надписът беше „Свободни за монитор, дрехи, техника“; смени се с 8df77a7,
+     а тестът остана със стария и падаше оттогава. */
+  await expect(page.getByText('Свободни след всичко планирано')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Къде отива една заплата' })).toBeVisible()
   await page.waitForTimeout(1600)
   await page.screenshot({ path: `shots/tablo-money-${info.project.name}.png`, fullPage: true })

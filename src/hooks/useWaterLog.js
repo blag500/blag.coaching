@@ -2,13 +2,15 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { localISO } from '../utils/date'
+import { useKept, hasKept } from '../lib/kept'
 
 const TODAY = () => localISO()
 
 export function useWaterLog(target = 8) {
   const { user } = useAuth()
-  const [glasses, setGlasses] = useState(0)
-  const [loading, setLoading] = useState(true)
+  const key = user?.id ? `water:${user.id}:${TODAY()}` : null
+  const [glasses, setGlasses] = useKept(key, 0)
+  const [loading, setLoading] = useState(() => !hasKept(key))
 
   useEffect(() => {
     if (!user?.id) return

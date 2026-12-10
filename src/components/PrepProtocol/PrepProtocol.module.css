@@ -31,7 +31,7 @@
   font-size: 15px;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 150ms;
+  transition: border-color var(--dur-state);
 }
 .input:focus { border-color: var(--accent); }
 .fieldNote {
@@ -221,7 +221,7 @@
   color: var(--text);
 }
 .metricBehind { color: var(--red); }
-.metricAhead  { color: #66BB6A; }
+.metricAhead  { color: var(--ok); }
 /* ── 7-day weigh-in grid ── */
 .weekGrid {
   display: grid;
@@ -287,7 +287,7 @@
   font-family: var(--font-body);
   font-size: 14px;
   outline: none;
-  transition: border-color 150ms;
+  transition: border-color var(--dur-state);
 }
 .logInput:focus { border-color: var(--accent); }
 .logBtn {
@@ -301,12 +301,12 @@
   letter-spacing: 0.08em;
   cursor: pointer;
   white-space: nowrap;
-  transition: opacity 150ms;
+  transition: opacity var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 .logBtnSaved {
-  background: #66BB6A;
-  color: #0C0A06;
+  background: var(--ok);
+  color: var(--bg);
 }
 /* ── Cross-tab stats ── */
 .statsRow {
@@ -388,7 +388,7 @@
   text-align: right;
 }
 .behind { color: var(--red); }
-.ahead  { color: #66BB6A; }
+.ahead  { color: var(--ok); }
 .onTrack { color: var(--text); }
 .empty  { color: var(--muted); opacity: 0.4; }
 /* ── Protocol notes ── */
@@ -426,7 +426,7 @@
   outline: none;
   resize: vertical;
   box-sizing: border-box;
-  transition: border-color 150ms;
+  transition: border-color var(--dur-state);
 }
 .textarea:focus { border-color: var(--accent); }
 .saveNotesBtn {
@@ -439,7 +439,7 @@
   font-size: 13px;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: opacity 150ms;
+  transition: opacity var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 .notesView {
@@ -514,13 +514,13 @@
   font-size: 13px;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: opacity 150ms;
+  transition: opacity var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 .applyMacroBtnDone {
-  background: #66BB6A;
-  border-color: #66BB6A;
-  color: #0C0A06;
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--bg);
 }
 /* ── End prep ── */
 .endBtn {
@@ -708,7 +708,7 @@
 }
 .rateOk {
   color: var(--muted);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(var(--text-rgb), 0.04);
   border-left: 2px solid rgba(var(--ok-rgb), 0.5);
 }
 .rateWarn {
@@ -723,7 +723,7 @@
   margin-left: 6px;
   padding: 1px 6px;
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(var(--text-rgb), 0.06);
   color: var(--muted);
   font-family: var(--font-body);
   font-size: var(--fs-micro);

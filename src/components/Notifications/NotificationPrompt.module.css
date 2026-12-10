@@ -1,7 +1,7 @@
 ﻿.overlay {
   position: fixed;
   inset: 0;
-  background: rgba(12, 10, 6, 0.75);
+  background: rgba(var(--bg-rgb), 0.75);
   backdrop-filter: blur(6px);
   z-index: 9000;
   display: flex;
@@ -69,7 +69,7 @@
   letter-spacing: 0.06em;
   cursor: pointer;
   margin-bottom: 10px;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
 }
 
 .allowBtn:hover {
@@ -84,7 +84,7 @@
   font-size: 0.82rem;
   cursor: pointer;
   padding: 6px;
-  transition: color 0.15s;
+  transition: color var(--dur-state);
 }
 
 .dismissBtn:hover {

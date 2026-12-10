@@ -35,7 +35,7 @@
   border: 1px solid var(--border);
   position: relative;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition: background var(--dur-state), border-color var(--dur-state);
 }
 
 .toggle.on {
@@ -51,7 +51,7 @@
   height: 20px;
   border-radius: 50%;
   background: var(--muted);
-  transition: transform 0.2s, background 0.2s;
+  transition: transform var(--dur-state), background var(--dur-state);
 }
 
 .toggle.on .thumb {
@@ -133,7 +133,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 4px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(var(--text-rgb), 0.04);
 }
 
 .emailRow:last-child {

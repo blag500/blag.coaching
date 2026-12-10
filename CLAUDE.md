@@ -47,6 +47,10 @@ touching anything visible.** The short version:
 
 **Data hooks** (`src/hooks/`): each wraps a Supabase query with local state. Hooks: `useFoodLog`, `useCustomFoods`, `useHabitsToday`, `useHabitHistory`, `useWeightLog`, `usePushNotifications`, `useUnread`, `usePullToRefresh`.
 
+Fetched data is kept in memory while the app is open (`src/lib/kept.js`, `useKept`): a tab
+that remounts shows what it showed last time while the new request travels. No disk; cleared
+on sign-out; keys carry the user id and, for per-day data, the date (Р28).
+
 **Charts:** SVG-only, no chart libraries. `WeightChart.jsx` uses cubic bezier `smoothPath()` and a `gradId` prop to avoid SVG gradient ID collisions when multiple chart instances exist in the DOM simultaneously.
 
 **Push notifications:** `usePushNotifications` hook registers the browser for Web Push and stores the subscription in Supabase (`push_subscriptions` table). The `send-push` Deno Edge Function (VAPID via `web-push`) sends notifications when messages are sent.

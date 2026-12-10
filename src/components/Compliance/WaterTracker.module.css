@@ -57,7 +57,7 @@
   height: 100%;
   background: #42A5F5;
   border-radius: var(--r-xs);
-  transition: width 0.3s ease;
+  transition: width var(--dur-enter) var(--ease-out);
 }
 
 /* ── Glass icons ── */
@@ -75,7 +75,7 @@
   cursor: pointer;
   color: rgba(255, 255, 255, 0.2);
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.1s, color 0.15s;
+  transition: transform var(--dur-press), color var(--dur-state);
   border-radius: var(--r-xs);
 }
 
@@ -119,7 +119,7 @@
   color: var(--text);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 0.15s, background 0.15s;
+  transition: opacity var(--dur-state), background var(--dur-state);
 }
 
 .btn:disabled {

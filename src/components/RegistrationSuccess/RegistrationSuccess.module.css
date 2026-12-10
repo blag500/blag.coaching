@@ -56,8 +56,8 @@
   color: var(--accent);
   border: 1px solid rgba(var(--accent-rgb), 0.55);
   background: linear-gradient(to bottom,
-    rgba(200, 160, 90, 0.18) 0%,
-    rgba(200, 160, 90, 0.05) 100%);
+    rgba(var(--accent-rgb), 0.18) 0%,
+    rgba(var(--accent-rgb), 0.05) 100%);
   backdrop-filter: blur(14px) saturate(150%);
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   box-shadow:
@@ -131,8 +131,8 @@
   border-radius: var(--r-md);
   border: 1px solid rgba(var(--accent-rgb), 0.55);
   background: linear-gradient(to bottom,
-    rgba(200, 160, 90, 0.18) 0%,
-    rgba(200, 160, 90, 0.06) 100%);
+    rgba(var(--accent-rgb), 0.18) 0%,
+    rgba(var(--accent-rgb), 0.06) 100%);
   backdrop-filter: blur(14px) saturate(150%);
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   box-shadow:
@@ -144,14 +144,14 @@
   font-size: 16px;
   letter-spacing: 0.1em;
   cursor: pointer;
-  transition: background 180ms, border-color 180ms, opacity 150ms;
+  transition: background var(--dur-state), border-color var(--dur-state), opacity var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
 .cta:active:not(:disabled) {
   background: linear-gradient(to bottom,
-    rgba(200, 160, 90, 0.28) 0%,
-    rgba(200, 160, 90, 0.12) 100%);
+    rgba(var(--accent-rgb), 0.28) 0%,
+    rgba(var(--accent-rgb), 0.12) 100%);
   border-color: rgba(var(--accent-rgb), 0.8);
 }
 

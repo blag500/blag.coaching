@@ -23,6 +23,7 @@ import { layout } from './cards'
 import { haptic } from '../../lib/haptics'
 import styles from './TodayDashboard.module.css'
 import { localISO } from '../../utils/date'
+import { useKept, hasKept } from '../../lib/kept'
 
 // A colour per habit, for when it is done.
 //
@@ -104,17 +105,18 @@ export default function TodayDashboard({ onNavigate, onMenuOpen, embedded = fals
   const { t } = useSettings()
   const { log, totals, loading: logLoading } = useFoodLog()
   const { habits, checked, toggle: toggleHabit, loading: habitsLoading } = useHabitsToday()
-  const { glasses, target: waterTarget, add: addWater } = useWaterLog()
+  const { glasses, target: waterTarget, add: addWater, loading: waterLoading } = useWaterLog()
   const {
     supplements, taken: suppTaken, toggle: toggleSupp,
-    takenCount: suppTakenCount, totalCount: suppTotal,
+    takenCount: suppTakenCount, totalCount: suppTotal, loading: suppLoading,
   } = useSupplements()
   /* За „Следва“: мерил ли се е днес, дължи ли се чекинът, има ли писмо. */
   const { todayEntry: weighedToday } = useWeightLog()
   const { due: checkinDue, loading: checkinLoading } = useCheckin(null, { withAuto: false })
   const { unreadByUser, totalUnread } = useUnread()
-  const [workouts, setWorkouts] = useState([])
-  const [workoutsLoaded, setWorkoutsLoaded] = useState(false)
+  const wKey = user?.id ? `todayWorkouts:${user.id}:${dateStr(0)}` : null
+  const [workouts, setWorkouts] = useKept(wKey, [])
+  const [workoutsLoaded, setWorkoutsLoaded] = useState(() => hasKept(wKey))
 
   const targets = {
     kcal:    profile?.calories ?? 0,
@@ -167,6 +169,10 @@ export default function TodayDashboard({ onNavigate, onMenuOpen, embedded = fals
   const prevAllHabits = useRef(null)
 
   useEffect(() => {
+    /* Докато отметките пътуват, „не е готово“ не е факт: без тази проверка
+       празното начало се броеше за „преди“ и празненството се пускаше при
+       всяко отваряне на вече завършен ден — обратното на правилото горе. */
+    if (habitsLoading) return
     const all = habits.length > 0 && completedHabits === habits.length
     const was = prevAllHabits.current
     prevAllHabits.current = all
@@ -177,7 +183,7 @@ export default function TodayDashboard({ onNavigate, onMenuOpen, embedded = fals
     haptic('celebrate')
     const timer = setTimeout(() => setHabitsCheer(false), 1000)
     return () => clearTimeout(timer)
-  }, [completedHabits, habits.length])
+  }, [completedHabits, habits.length, habitsLoading])
 
   // ── The whole stack taken ──
   // Same rule as the habits wave and the water: it fires on the transition into
@@ -187,6 +193,7 @@ export default function TodayDashboard({ onNavigate, onMenuOpen, embedded = fals
   const prevAllSupps = useRef(null)
 
   useEffect(() => {
+    if (suppLoading) return
     const all = suppTotal > 0 && suppTakenCount === suppTotal
     const was = prevAllSupps.current
     prevAllSupps.current = all
@@ -197,7 +204,7 @@ export default function TodayDashboard({ onNavigate, onMenuOpen, embedded = fals
     haptic('celebrate')
     const timer = setTimeout(() => setSuppCheer(false), 1000)
     return () => clearTimeout(timer)
-  }, [suppTakenCount, suppTotal])
+  }, [suppTakenCount, suppTotal, suppLoading])
 
   // ── Water hitting its target ──
   // Same rule as the habits wave: it fires on the transition, not on arriving at
@@ -207,12 +214,13 @@ export default function TodayDashboard({ onNavigate, onMenuOpen, embedded = fals
   const prevWaterFull = useRef(null)
 
   useEffect(() => {
+    if (waterLoading) return
     const was = prevWaterFull.current
     prevWaterFull.current = waterFull
     if (was === null || !waterFull || was) return
     setWaterBurst(b => b + 1)
     haptic('celebrate')
-  }, [waterFull])
+  }, [waterFull, waterLoading])
 
   // ── Water drop ripple ──
   // Which glass to ring — set to the newest full drop's index for a beat, then

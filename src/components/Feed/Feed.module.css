@@ -190,7 +190,7 @@
   font-family: var(--font-body);
   font-size: 11px;
   padding: 7px 13px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   cursor: pointer;
   transition: color var(--dur-state) var(--ease-out), border-color var(--dur-state) var(--ease-out),
               background var(--dur-state) var(--ease-out), transform var(--dur-state) var(--ease-out);
@@ -416,7 +416,7 @@
   text-align: left;
   cursor: pointer;
   border-radius: var(--r-sm);
-  transition: opacity 140ms var(--ease-out);
+  transition: opacity var(--dur-state) var(--ease-out);
 }
 .postWhoBtn:active { opacity: 0.6; }
 .postWhoBtn:disabled { cursor: default; }
@@ -728,7 +728,7 @@
   padding: 11px 34px 11px 36px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   color: var(--text);
   font-family: var(--font-body);
   font-size: 13px;

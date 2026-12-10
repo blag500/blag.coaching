@@ -230,7 +230,7 @@
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  transition: border-color var(--dur-state) var(--ease-out), color var(--dur-state) var(--ease-out);
 }
 .filterOn {
   border-color: rgba(var(--accent-rgb), 0.55);

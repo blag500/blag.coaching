@@ -180,8 +180,8 @@
 /* Празната капка е стъкло, не дупка: една точка светлина в горния ляв ъгъл
    казва, че съдът съществува и чака. */
 .waterDrop {
-  transition: background 200ms var(--ease-out), border-color 200ms var(--ease-out),
-              box-shadow 200ms var(--ease-out);
+  transition: background var(--dur-state) var(--ease-out), border-color var(--dur-state) var(--ease-out),
+              box-shadow var(--dur-state) var(--ease-out);
 }
 
 /* Newest glass: a soft ripple radiates out once, then leaves the drop lit. A
@@ -243,7 +243,7 @@
   justify-content: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s;
+  transition: background var(--dur-state);
   padding: 0;
 }
 
@@ -462,11 +462,11 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   flex-shrink: 0;
-  transition: background 150ms, opacity 150ms;
+  transition: background var(--dur-state), opacity var(--dur-state);
 }
 
 .recOrderBtnDone {
-  background: #66BB6A;
+  background: var(--ok);
 }
 
 /* ── Nutrition 2×2 metric grid ── */
@@ -489,7 +489,7 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   text-align: left;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
 }
 
 .metricCard:active {
@@ -521,7 +521,7 @@
 
 .metricBarTrack {
   height: 3px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(var(--text-rgb), 0.07);
   border-radius: var(--r-xs);
   overflow: hidden;
   margin: 6px 0 4px;
@@ -530,7 +530,7 @@
 .metricBarFill {
   height: 100%;
   border-radius: var(--r-xs);
-  transition: width 0.7s var(--ease-glide);
+  transition: width var(--dur-travel) var(--ease-glide);
 }
 
 .metricTarget {
@@ -621,15 +621,15 @@
   padding: 9px 6px 8px;
   border-radius: var(--r-md);
   border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(var(--text-rgb), 0.03);
   color: var(--muted);
   font-family: var(--font-body);
   font-size: 12px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 160ms var(--ease-out), border-color 160ms var(--ease-out),
-              color 160ms var(--ease-out), box-shadow 160ms var(--ease-out),
-              transform 120ms var(--ease-out);
+  transition: background var(--dur-state) var(--ease-out), border-color var(--dur-state) var(--ease-out),
+              color var(--dur-state) var(--ease-out), box-shadow var(--dur-state) var(--ease-out),
+              transform var(--dur-press) var(--ease-out);
 }
 
 /* Чипът се отмята десетки пъти на ден — затова свиване, а не анимация:
@@ -666,7 +666,7 @@
    label together instead of leaving a full-colour sticker on a grey chip. */
 .habitIcon {
   opacity: 0.55;
-  transition: opacity 160ms var(--ease-out);
+  transition: opacity var(--dur-state) var(--ease-out);
 }
 
 .habitChipOn .habitIcon {

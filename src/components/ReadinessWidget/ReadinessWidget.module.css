@@ -13,7 +13,7 @@
   width: 100%;
   text-align: left;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 200ms var(--ease-out);
+  transition: border-color var(--dur-state) var(--ease-out);
 }
 
 /* Specular highlight — see TodayDashboard for the reasoning. */
@@ -117,7 +117,7 @@
   flex: 1;
   min-width: 0;
   height: 4px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(var(--text-rgb), 0.06);
   border-radius: var(--r-xs);
   overflow: hidden;
 }
@@ -125,7 +125,7 @@
 .barFill {
   height: 100%;
   border-radius: var(--r-xs);
-  transition: width 0.5s ease;
+  transition: width var(--dur-travel) var(--ease-out);
 }
 
 .barVal {
@@ -188,7 +188,7 @@
   flex: 1;
   min-width: 0;
   height: 5px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(var(--text-rgb), 0.06);
   border-radius: var(--r-xs);
   overflow: hidden;
 }
@@ -196,7 +196,7 @@
 .muscleFill {
   height: 100%;
   border-radius: var(--r-xs);
-  transition: width 0.6s var(--ease-glide);
+  transition: width var(--dur-travel) var(--ease-glide);
 }
 
 .musclePct {

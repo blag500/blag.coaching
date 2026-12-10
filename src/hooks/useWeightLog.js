@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { localISO } from '../utils/date'
+import { useKept, hasKept } from '../lib/kept'
 
 function todayStr() {
   return localISO()
@@ -9,7 +10,7 @@ function todayStr() {
 
 export function useWeightLog() {
   const { user } = useAuth()
-  const [weights, setWeights] = useState([])
+  const [weights, setWeights] = useKept(user?.id ? `weights:${user.id}` : null, [])
 
   useEffect(() => {
     if (!user) return

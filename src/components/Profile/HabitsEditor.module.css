@@ -26,7 +26,7 @@
 .emoji {
   width: 44px;
   padding: 8px 4px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(var(--text-rgb), 0.03);
   border: 1px solid var(--border);
   border-radius: var(--r-xs);
   color: var(--text);
@@ -40,7 +40,7 @@
   flex: 1;
   min-width: 0;
   padding: 8px 10px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(var(--text-rgb), 0.03);
   border: 1px solid var(--border);
   border-radius: var(--r-xs);
   color: var(--text);
@@ -105,7 +105,7 @@
   font-size: 12px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 150ms, color 150ms;
+  transition: border-color var(--dur-state), color var(--dur-state);
 }
 .addBtn:hover,
 .resetBtn:hover { border-color: rgba(var(--accent-rgb), 0.4); color: var(--text); }
@@ -124,10 +124,10 @@
   letter-spacing: 0.08em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 150ms, opacity 150ms;
+  transition: background var(--dur-state), opacity var(--dur-state);
 }
 .saveBtn:disabled { opacity: 0.5; cursor: default; }
-.saveBtnDone { background: #66BB6A; color: #0C0A06; }
+.saveBtnDone { background: var(--ok); color: var(--bg); }
 
 .err {
   margin: 4px 0 0;

@@ -26,7 +26,7 @@
      това, което отстъпва мястото. */
   padding: calc(env(safe-area-inset-top) + 10px) 16px
            calc(env(safe-area-inset-bottom) + 10px + var(--kb-inset, 0px));
-  transition: padding-bottom 180ms var(--ease-out);
+  transition: padding-bottom var(--dur-state) var(--ease-out);
   animation: sheetIn 240ms var(--ease-glide) both;
 }
 

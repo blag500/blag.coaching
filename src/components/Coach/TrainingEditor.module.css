@@ -12,7 +12,7 @@
   box-shadow: var(--panel-shadow);
   border-radius: var(--r-md);
   overflow: hidden;
-  transition: border-color 0.2s;
+  transition: border-color var(--dur-state);
 }
 
 .blockRest {
@@ -81,7 +81,7 @@
   letter-spacing: 0.12em;
   color: var(--muted);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background var(--dur-state), color var(--dur-state), border-color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
   flex-shrink: 0;
 }
@@ -142,7 +142,7 @@
   font-family: var(--font-body);
   font-size: 16px;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
   width: 100%;
   box-sizing: border-box;
 }
@@ -235,7 +235,7 @@
 }
 .exMuscle {
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: rgba(var(--accent-rgb), 0.10);
   color: var(--accent);
   letter-spacing: 0.03em;
@@ -305,7 +305,7 @@
   font-size: 15px;
   letter-spacing: 0.12em;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -321,7 +321,7 @@
   border: 1px solid var(--panel-border);
   border-radius: var(--r-md);
   background: var(--surface-2);
-  transition: border-color 200ms var(--ease-out), background 200ms var(--ease-out);
+  transition: border-color var(--dur-state) var(--ease-out), background var(--dur-state) var(--ease-out);
 }
 .muscleDropEmpty {
   border-color: rgba(var(--accent-rgb), 0.45);
@@ -352,7 +352,7 @@
 .muscleChevron {
   color: var(--muted);
   font-size: 12px;
-  transition: transform 200ms var(--ease-out);
+  transition: transform var(--dur-state) var(--ease-out);
 }
 .muscleDrop[open] .muscleChevron { transform: rotate(180deg); }
 .muscleGrid {
@@ -372,7 +372,7 @@
   font-size: 11px;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: color 150ms, background 150ms, border-color 150ms;
+  transition: color var(--dur-state), background var(--dur-state), border-color var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -450,7 +450,7 @@
   justify-content: center;
   padding: 0;
   animation: modalFade 180ms ease-out both;
-  transition: bottom 180ms var(--ease-glide);
+  transition: bottom var(--dur-state) var(--ease-glide);
 }
 @keyframes modalFade { from { opacity: 0 } to { opacity: 1 } }
 
@@ -553,7 +553,7 @@
   font-family: var(--font-body);
   font-size: 16px;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-state);
 }
 .modalField input:focus,
 .modalField select:focus,
@@ -575,7 +575,7 @@
 .modalSave {
   flex: 1;
   padding: 13px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font-family: var(--font-heading);
   font-size: 14px;
   letter-spacing: 0.1em;
@@ -598,9 +598,9 @@
   gap: 7px;
   background: var(--accent-metal);
   border: 1px solid rgba(var(--accent-rgb), 0.9);
-  color: #0C0A06;
+  color: var(--bg);
   box-shadow: 0 4px 20px rgba(var(--accent-rgb), 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  transition: transform 120ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-state) var(--ease-out);
 }
 .modalSave:active:not(:disabled) { transform: scale(0.97); }
 /* Без име няма какво да се добави — празен контур вместо избледняло злато,
@@ -674,8 +674,8 @@
   color: var(--muted);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out),
-              background 150ms var(--ease-out), transform 120ms var(--ease-out);
+  transition: color var(--dur-state) var(--ease-out), border-color var(--dur-state) var(--ease-out),
+              background var(--dur-state) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
 
 .iconPick:active { transform: scale(0.94) }

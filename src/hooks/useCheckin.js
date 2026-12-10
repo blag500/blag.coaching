@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
+import { useKept, hasKept } from '../lib/kept'
 
 /**
  * Седмичният чекин.
@@ -53,8 +54,9 @@ export function useCheckin(clientId = null, { withAuto = true } = {}) {
   const uid = clientId ?? user?.id
   const readOnly = !!clientId
 
-  const [rows,    setRows]    = useState([])
-  const [loading, setLoading] = useState(true)
+  const key = uid ? `checkins:${uid}` : null
+  const [rows,    setRows]    = useKept(key, [])
+  const [loading, setLoading] = useState(() => !hasKept(key))
   const [auto,    setAuto]    = useState(null)   // за текущата седмица
 
   const checkinDay = profile?.checkin_day ?? DEFAULT_CHECKIN_DAY
@@ -74,7 +76,7 @@ export function useCheckin(clientId = null, { withAuto = true } = {}) {
 
   const load = useCallback(async () => {
     if (!uid) return
-    setLoading(true)
+    if (!hasKept(`checkins:${uid}`)) setLoading(true)
     const { data } = await supabase
       .from('form_checkins')
       .select('*')

@@ -121,7 +121,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid rgba(var(--text-rgb), 0.04);
 }
 
 .taskRowDone {
@@ -146,7 +146,7 @@
   cursor: pointer;
   padding: 0;
   margin-top: 1px;
-  transition: border-color 150ms, background 150ms;
+  transition: border-color var(--dur-state), background var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -223,7 +223,7 @@
   cursor: pointer;
   padding: 0;
   opacity: 0;
-  transition: opacity 150ms;
+  transition: opacity var(--dur-state);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -283,7 +283,7 @@
 
 .doneArrow {
   font-size: var(--fs-micro);
-  transition: transform 200ms;
+  transition: transform var(--dur-state);
   display: inline-block;
 }
 
@@ -333,7 +333,7 @@
   font-family: var(--font-body);
   font-size: 15px;
   outline: none;
-  transition: border-color 150ms;
+  transition: border-color var(--dur-state);
 }
 
 .input:focus {
@@ -359,7 +359,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 150ms;
+  transition: opacity var(--dur-state);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -386,7 +386,7 @@
   font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: background 120ms, color 120ms, border-color 120ms;
+  transition: background var(--dur-press), color var(--dur-press), border-color var(--dur-press);
   -webkit-tap-highlight-color: transparent;
 }
 

@@ -107,7 +107,7 @@
   border-radius: var(--r-md);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 160ms var(--ease-out), background 160ms var(--ease-out);
+  transition: border-color var(--dur-state) var(--ease-out), background var(--dur-state) var(--ease-out);
 }
 
 .stripDow {
@@ -292,7 +292,7 @@
   text-transform: uppercase;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 200ms var(--ease-out), color 200ms var(--ease-out);
+  transition: background var(--dur-state) var(--ease-out), color var(--dur-state) var(--ease-out);
 }
 .applyDone { background: var(--ok); border-color: var(--ok); color: var(--bg); }
 
@@ -302,7 +302,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 9px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(var(--text-rgb), 0.05);
   margin-top: 4px;
 }
 
@@ -343,14 +343,14 @@
   font-size: 13px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+  transition: color var(--dur-state) var(--ease-out), border-color var(--dur-state) var(--ease-out);
 }
 .checkOn { color: var(--ok); border-color: rgba(var(--ok-rgb), 0.5); }
 
 .checkBox {
   width: 16px;
   height: 16px;
-  border-radius: 4px;
+  border-radius: var(--r-xs);
   border: 1px solid currentColor;
   display: grid;
   place-items: center;
@@ -454,7 +454,7 @@
   margin-top: 8px;
   min-height: 46px;
   background: transparent;
-  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border: 1px dashed rgba(var(--text-rgb), 0.14);
   border-radius: var(--r-sm);
   color: var(--muted);
   font-family: var(--font-body);
@@ -476,7 +476,7 @@
   align-items: center;
   gap: 9px;
   padding: 7px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(var(--text-rgb), 0.05);
 }
 .logLook .logKg { color: var(--accent); }
 
@@ -492,7 +492,7 @@
   width: 30px;
   height: 40px;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: var(--r-xs);
   flex-shrink: 0;
 }
 
@@ -818,8 +818,8 @@
   width: 24px;
   height: 3px;
   border-radius: var(--r-xs);
-  background: rgba(255, 255, 255, 0.1);
-  transition: background 240ms var(--ease-out), width 240ms var(--ease-out);
+  background: rgba(var(--text-rgb), 0.1);
+  transition: background var(--dur-enter) var(--ease-out), width var(--dur-enter) var(--ease-out);
 }
 .progressDotActive { background: var(--accent); width: 32px; }
 .progressDotDone   { background: rgba(var(--accent-rgb), 0.4); }
@@ -884,7 +884,7 @@
   font-size: 12.5px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 160ms var(--ease-out);
+  transition: background var(--dur-state) var(--ease-out);
 }
 .suggest:active { background: rgba(var(--accent-rgb), 0.22); }
 
@@ -929,7 +929,7 @@
   text-transform: uppercase;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 200ms var(--ease-out), transform 140ms var(--ease-out);
+  transition: opacity var(--dur-state) var(--ease-out), transform var(--dur-state) var(--ease-out);
 }
 .nextBtn:disabled { opacity: 0.35; }
 .nextBtn:active:not(:disabled) { transform: scale(0.985); }
@@ -960,7 +960,7 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background 180ms var(--ease-out), color 180ms var(--ease-out);
+  transition: background var(--dur-state) var(--ease-out), color var(--dur-state) var(--ease-out);
 }
 
 .viewOn {

@@ -48,7 +48,7 @@
   /* Същото стъкло като долната лента — двете рамкират екрана и трябва да
      изглеждат като едно семейство. */
   background: rgba(var(--bg-rgb), 0.52);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(var(--text-rgb), 0.07);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.38);
   backdrop-filter: blur(28px) saturate(160%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
@@ -81,7 +81,7 @@
   cursor: pointer;
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s;
+  transition: background var(--dur-state);
 }
 
 .menuBtn:active { background: rgba(255, 255, 255, 0.10); }
@@ -134,7 +134,7 @@
   gap: 2px;
   height: 16px;
   padding: 0 5px 0 4px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--bg);
   border: 1px solid rgba(var(--accent-rgb), 0.5);
   color: var(--accent);
@@ -145,7 +145,7 @@
   box-shadow: 0 0 10px -3px rgba(var(--accent-rgb), 0.7);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 140ms var(--ease-out);
+  transition: transform var(--dur-state) var(--ease-out);
 }
 
 .streak:active {
