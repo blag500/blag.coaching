@@ -3,9 +3,10 @@ import styles from './DatePicker.module.css'
 import { useSettings } from '../../contexts/SettingsContext'
 import { loc } from '../../utils/locale'
 import DateArc from './DateArc'
+import { localISO } from '../../utils/date'
 
 function todayStr() {
-  return new Date().toISOString().slice(0, 10)
+  return localISO()
 }
 
 /**

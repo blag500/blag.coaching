@@ -60,7 +60,8 @@ export function useUnread() {
 
   useEffect(() => {
     if (!user) return
-    const id = setInterval(fetchUnread, 30_000)
+    // Скрит екран не пита: връщането в приложението тегли веднага (долу).
+    const id = setInterval(() => { if (document.visibilityState === 'visible') fetchUnread() }, 30_000)
     return () => clearInterval(id)
   }, [user?.id, fetchUnread])
 

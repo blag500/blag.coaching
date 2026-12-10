@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useSettings } from '../../contexts/SettingsContext'
 import styles from './BlockCompare.module.css'
 import { loc } from '../../utils/locale'
+import { localISO } from '../../utils/date'
 
 const WEEKS = 8
 const DAYS  = WEEKS * 7
@@ -82,7 +83,7 @@ export default function BlockCompare({ block, allLogs }) {
   const { rows, since } = useMemo(() => {
     const cutoffDate = new Date()
     cutoffDate.setDate(cutoffDate.getDate() - DAYS)
-    const cutoff = cutoffDate.toISOString().slice(0, 10)
+    const cutoff = localISO(cutoffDate)
 
     const rows = (block.exercises ?? []).map(ex => {
       const logs = (allLogs[ex.name] ?? [])

@@ -9,6 +9,7 @@
  */
 
 import { loc } from './locale'
+import { localISO } from './date'
 
 /** Epley. A set that added reps is progress, and load alone cannot say so. */
 export function e1RM(weight, reps) {
@@ -25,7 +26,7 @@ export function mondayOf(d) {
   return x
 }
 
-export const iso = d => new Date(d).toISOString().slice(0, 10)
+export const iso = d => localISO(d)
 
 /** The date a day-string means at noon, so time zones never shift it a day. */
 export const dayDate = s => new Date(s + 'T12:00:00')

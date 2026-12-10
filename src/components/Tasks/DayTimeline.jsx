@@ -2,6 +2,7 @@ import { useMemo, useRef, useEffect, useState } from 'react'
 import { useSettings } from '../../contexts/SettingsContext'
 import { haptic } from '../../lib/haptics'
 import styles from './DayTimeline.module.css'
+import { localISO } from '../../utils/date'
 
 /**
  * Денят като линия.
@@ -123,7 +124,7 @@ export default function DayTimeline({
     return withCol.map(item => ({ ...item, _cols: Math.max(1, cols.length) }))
   }, [placed])
 
-  const todayStr = new Date().toISOString().slice(0, 10)
+  const todayStr = localISO()
   const isToday = date === todayStr
   const nowH = now.getHours() + now.getMinutes() / 60
   const nowVisible = isToday && nowH >= DAY_START && nowH < DAY_END

@@ -5,6 +5,7 @@ import styles from './ActivityCalendar.module.css'
 import { useSettings } from '../../contexts/SettingsContext'
 import { loc } from '../../utils/locale'
 import Pictogram from '../Pictogram/Pictogram'
+import { localISO } from '../../utils/date'
 
 const CATEGORIES = [
   { key: 'training', color: 'var(--accent)', labelKey: 'ac.training', icon: 'training' },
@@ -35,7 +36,7 @@ function heatFlat(count) {
 export default function ActivityCalendar() {
   const { t, lang } = useSettings()
   const { user } = useAuth()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = localISO()
 
   const [year,        setYear]        = useState(() => new Date().getFullYear())
   const [month,       setMonth]       = useState(() => new Date().getMonth())

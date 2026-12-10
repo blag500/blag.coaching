@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { haptic } from '../lib/haptics'
 import { useAuth } from './AuthContext'
 import BadgeToast from '../components/TodayDashboard/BadgeToast'
+import { localISO } from '../utils/date'
 
 /**
  * Наградите на деня — на едно място.
@@ -24,13 +25,13 @@ const Ctx = createContext(null)
 
 /** Кой ден е — наградата е дневна и се дава веднъж на ден. */
 function todayKey() {
-  return new Date().toISOString().slice(0, 10)
+  return localISO()
 }
 
 function shiftIso(days) {
   const d = new Date()
   d.setDate(d.getDate() - days)
-  return d.toISOString().slice(0, 10)
+  return localISO(d)
 }
 
 const STREAK_WINDOW = 180        // докъде назад се брои

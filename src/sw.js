@@ -70,9 +70,31 @@ registerRoute(
   })
 )
 
+/* Кодът извън предварителния кеш (vite.config.js го изброява): името на всеки
+   файл носи отпечатък на съдържанието, значи веднъж изтеглен е верен завинаги.
+   Предварително кешираното не стига дотук — precacheAndRoute го поема първо. */
+registerRoute(
+  ({ request, url }) => url.origin === self.location.origin && url.pathname.startsWith('/assets/')
+    && (request.destination === 'script' || request.destination === 'style'),
+  new CacheFirst({
+    cacheName: 'blag-assets',
+    plugins: [new ExpirationPlugin({ maxEntries: 60, maxAgeSeconds: 90 * 24 * 60 * 60, purgeOnQuotaError: true })],
+  })
+)
+
 registerRoute(
   ({ url }) => url.origin === 'https://fonts.googleapis.com',
   new CacheFirst({ cacheName: 'google-fonts-cache' })
+)
+
+/* Самите файлове на шрифта идват от gstatic, не от googleapis — без това
+   офлайн се пазеше само списъкът им, а Oswald падаше на резервния шрифт. */
+registerRoute(
+  ({ url }) => url.origin === 'https://fonts.gstatic.com',
+  new CacheFirst({
+    cacheName: 'google-fonts-files',
+    plugins: [new ExpirationPlugin({ maxEntries: 12, maxAgeSeconds: 365 * 24 * 60 * 60 })],
+  })
 )
 
 registerRoute(

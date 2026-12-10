@@ -3,9 +3,10 @@ import { supabase } from '../lib/supabase'
 import { haptic } from '../lib/haptics'
 import { useAuth } from '../contexts/AuthContext'
 import { enqueue } from '../lib/outbox'
+import { localISO } from '../utils/date'
 
 export function todayStr() {
-  return new Date().toISOString().slice(0, 10)
+  return localISO()
 }
 
 // A tiny per-day, per-user cache so re-opening the tab does not flash an empty

@@ -6,8 +6,9 @@ import styles from './CoachMyDay.module.css'
 import { useSettings } from '../../contexts/SettingsContext'
 import { loc } from '../../utils/locale'
 import Pictogram from '../Pictogram/Pictogram'
+import { localISO } from '../../utils/date'
 
-const TODAY = new Date().toISOString().slice(0, 10)
+const TODAY = localISO()
 
 function todayLabel() {
   return new Date().toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' })

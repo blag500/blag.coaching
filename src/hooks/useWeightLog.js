@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
+import { localISO } from '../utils/date'
 
 function todayStr() {
-  return new Date().toISOString().slice(0, 10)
+  return localISO()
 }
 
 export function useWeightLog() {

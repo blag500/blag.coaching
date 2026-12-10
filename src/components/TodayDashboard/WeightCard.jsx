@@ -7,6 +7,7 @@ import Pictogram from '../Pictogram/Pictogram'
 import WeightSpark from './WeightSpark'
 import styles from './WeightCard.module.css'
 import { loc } from '../../utils/locale'
+import { localISOOffset } from '../../utils/date'
 
 /**
  * Today's weigh-in, entered here rather than prompted from here.
@@ -52,7 +53,7 @@ const WINDOW_DAYS = 30
 function trendSummary(weights, todayEntry, t) {
   if (!todayEntry || weights.length < 2) return null
 
-  const cutoff = new Date(Date.now() - WINDOW_DAYS * 86400000).toISOString().slice(0, 10)
+  const cutoff = localISOOffset(-WINDOW_DAYS)
   const inWindow = weights.filter(w => w.date >= cutoff && w.date !== todayEntry.date)
 
   const earliestInWindow = inWindow[0] ?? null

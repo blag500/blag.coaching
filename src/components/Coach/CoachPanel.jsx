@@ -8,6 +8,7 @@ import Chat from '../Chat/Chat'
 import { supabase } from '../../lib/supabase'
 import styles from './CoachPanel.module.css'
 import Pictogram from '../Pictogram/Pictogram'
+import { localISO, localISOOffset } from '../../utils/date'
 
 const STATUS_LABEL_KEYS = {
   pending:   'cp.status.pending',
@@ -42,8 +43,8 @@ function localNow() {
   return d.toISOString().slice(0, 16)
 }
 
-const TODAY = new Date().toISOString().slice(0, 10)
-const YESTERDAY = new Date(Date.now() - 86400000).toISOString().slice(0, 10)
+const TODAY = localISO()
+const YESTERDAY = localISOOffset(-1)
 
 function lastActiveLabel(t, date) {
   if (!date) return t('cp.inactive')

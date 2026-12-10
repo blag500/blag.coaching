@@ -3,11 +3,12 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { calcReadiness } from './useSleepLogs'
 import { GROUP_LABEL_KEYS, GROUP_COLORS, muscleRecovery } from '../utils/recovery'
+import { localISO } from '../utils/date'
 
 function dateStr(offset = 0) {
   const d = new Date()
   d.setDate(d.getDate() - offset)
-  return d.toISOString().slice(0, 10)
+  return localISO(d)
 }
 
 // How far back the personal baseline looks, and how many check-ins it needs

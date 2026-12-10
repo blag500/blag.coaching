@@ -1,4 +1,5 @@
 import { classifyMuscle } from './recovery'
+import { localISO } from './date'
 
 function groupsForLabel(label, groupsByLabel) {
   if (groupsByLabel && groupsByLabel[label]?.length) return groupsByLabel[label]
@@ -32,9 +33,9 @@ export function muscleStats(sessions = [], completions = [], now = Date.now(), g
     }
   }
 
-  const cut7  = new Date(now - 7  * DAY).toISOString().slice(0, 10)
-  const cut14 = new Date(now - 14 * DAY).toISOString().slice(0, 10)
-  const cut28 = new Date(now - 28 * DAY).toISOString().slice(0, 10)
+  const cut7  = localISO(new Date(now - 7  * DAY))
+  const cut14 = localISO(new Date(now - 14 * DAY))
+  const cut28 = localISO(new Date(now - 28 * DAY))
 
   for (const s of sessions) {
     const groups = [...new Set((s.labels || []).flatMap(l => groupsForLabel(l, groupsByLabel)))]

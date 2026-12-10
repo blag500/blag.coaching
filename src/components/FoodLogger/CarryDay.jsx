@@ -6,6 +6,7 @@ import { haptic } from '../../lib/haptics'
 import Pictogram from '../Pictogram/Pictogram'
 import styles from './CarryDay.module.css'
 import { loc } from '../../utils/locale'
+import { localISO } from '../../utils/date'
 
 /**
  * Пренасяне на цял ден храна.
@@ -30,7 +31,7 @@ const DAYS_BACK = 30
 function isoDay(offset) {
   const d = new Date()
   d.setDate(d.getDate() - offset)
-  return d.toISOString().slice(0, 10)
+  return localISO(d)
 }
 
 export default function CarryDay({ onAddRaw, date }) {

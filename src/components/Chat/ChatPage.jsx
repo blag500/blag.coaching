@@ -257,6 +257,8 @@ export default function ChatPage({ clientId, clientName, clientAvatarUrl, peerId
       /* Само каквото е дошло след последното: празен отговор е нормалният
          отговор, а цял разговор на всеки петнайсет секунди е мрежа, харчена
          за да се разбере, че нищо не се е случило. */
+      // Скрит екран не пита — връщането в приложението догонва само.
+      if (document.visibilityState !== 'visible') return
       const since = lastAtRef.current
       if (!since) return
       const { data } = await fetchNewMessages(otherUserId, since)

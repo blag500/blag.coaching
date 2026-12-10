@@ -1,6 +1,7 @@
 import { useHabitHistory } from '../../hooks/useHabitHistory'
 import styles from './StreakBar.module.css'
 import { useSettings } from '../../contexts/SettingsContext'
+import { localISO } from '../../utils/date'
 
 
 function getLast7Days(t) {
@@ -8,7 +9,7 @@ function getLast7Days(t) {
   for (let i = 6; i >= 0; i--) {
     const d = new Date()
     d.setDate(d.getDate() - i)
-    const iso = d.toISOString().slice(0, 10)
+    const iso = localISO(d)
     days.push({ iso, label: t(`days.${d.getDay()}`), isToday: i === 0 })
   }
   return days
@@ -20,7 +21,7 @@ function calcStreak(history) {
   for (let i = 0; i < 365; i++) {
     const d = new Date(today)
     d.setDate(d.getDate() - i)
-    const iso = d.toISOString().slice(0, 10)
+    const iso = localISO(d)
     const entry = history.get(iso)
     if (entry && entry.completed === entry.total) {
       streak++

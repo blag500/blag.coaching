@@ -6,6 +6,7 @@ import { defaultHabits } from '../../data/appData'
 import styles from './ShowcasePage.module.css'
 import { loc } from '../../utils/locale'
 import Pictogram from '../Pictogram/Pictogram'
+import { localISO, localISOOffset } from '../../utils/date'
 
 const CATEGORIES = [
   { id: null,        labelKey: 'sc.cat.all' },
@@ -19,7 +20,7 @@ function last7Days() {
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date()
     d.setDate(d.getDate() - 6 + i)
-    return d.toISOString().slice(0, 10)
+    return localISO(d)
   })
 }
 
@@ -66,7 +67,7 @@ export default function ShowcasePage({ onBack }) {
         supabase.from('exercise_logs').select('completed_date, block_label').eq('user_id', coachId).gte('completed_date', since),
         supabase.from('habit_completions').select('date, habit_id, completed').eq('user_id', coachId).gte('date', since),
         supabase.from('food_logs').select('date, kcal, protein, carbs, fat').eq('user_id', coachId).gte('date', since),
-        supabase.from('form_checkins').select('date, photo_url, weight_kg, gym_performance, sleep_hours').eq('user_id', coachId).gte('date', new Date(Date.now() - 59 * 86400000).toISOString().slice(0, 10)).not('photo_url', 'is', null).order('date', { ascending: false }).limit(20),
+        supabase.from('form_checkins').select('date, photo_url, weight_kg, gym_performance, sleep_hours').eq('user_id', coachId).gte('date', localISOOffset(-59)).not('photo_url', 'is', null).order('date', { ascending: false }).limit(20),
         supabase.from('sleep_logs').select('date, duration_hours, quality').eq('user_id', coachId).gte('date', since).order('date', { ascending: false }).limit(1),
       ])
 

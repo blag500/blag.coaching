@@ -22,6 +22,7 @@ import { useDayMarks } from '../../hooks/useDayMarks'
 import styles from './ClientDetail.module.css'
 import { loc } from '../../utils/locale'
 import Pictogram from '../Pictogram/Pictogram'
+import { localISO, localISOOffset } from '../../utils/date'
 
 /* Рисунката и цветът на всеки макрос — същите, които клиентът вижда на своя
    екран. Треньорът гледа същите числа; ако при него те са сиви редове, а при
@@ -297,7 +298,7 @@ function ProgressTab({ stats, client }) {
   const days = []
   for (let i = 6; i >= 0; i--) {
     const d       = new Date(Date.now() - i * 86400000)
-    const dateStr = d.toISOString().slice(0, 10)
+    const dateStr = localISO(d)
     days.push({
       date:    dateStr,
       dayName: d.toLocaleDateString(loc(), { weekday: 'short' }),
@@ -561,7 +562,7 @@ function HabitsEditor({ habits, onChange }) {
 
 function NutritionTab({ client }) {
   const { t } = useSettings()
-  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [selectedDate, setSelectedDate] = useState(() => localISO())
   const [logs, setLogs]         = useState([])
   const [loading, setLoading]   = useState(false)
   const [editingId, setEditingId] = useState(null)
@@ -575,7 +576,7 @@ function NutritionTab({ client }) {
 
   // Fetch recent meal photos (last 30 days) once on mount
   useEffect(() => {
-    const since = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10)
+    const since = localISOOffset(-29)
     supabase.from('food_logs')
       .select('id, name, date, photo_url')
       .eq('user_id', client.id)
@@ -908,7 +909,7 @@ function LiftsTab({ clientId }) {
   // in their head.
   const { sessions: clientSessions } = useTrainingHistory(clientId)
   const [statsEx,      setStatsEx]      = useState(null)
-  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [selectedDate, setSelectedDate] = useState(() => localISO())
   /* Тук дневникът е тренировъчен, значи и точките са за тренировки. */
   const liftMarks = useDayMarks('training', selectedDate, { userId: clientId })
   const [logs,         setLogs]         = useState([])
@@ -1694,7 +1695,7 @@ function CheckinTrends({ checkins }) {
   const [period, setPeriod] = useState(30)
 
   const filtered = period === null ? checkins : checkins.filter(c => {
-    const cutoff = new Date(Date.now() - period * 86400000).toISOString().slice(0, 10)
+    const cutoff = localISOOffset(-period)
     return c.date >= cutoff
   })
 
@@ -1910,8 +1911,8 @@ function NotesTab({ notes, setNotes, onSave, saving, saved }) {
 
 // ─── Client Tasks Tab (coach view) ───────────────────────────────────────────
 
-const TODAY_STR = () => new Date().toISOString().slice(0, 10)
-const IN7_STR   = () => new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10)
+const TODAY_STR = () => localISO()
+const IN7_STR   = () => localISOOffset(6)
 
 function ClientTasksTab({ clientId }) {
   const { t } = useSettings()

@@ -18,6 +18,7 @@ import AppHeader from '../AppHeader/AppHeader'
 import { layout } from './cards'
 import { haptic } from '../../lib/haptics'
 import styles from './TodayDashboard.module.css'
+import { localISO } from '../../utils/date'
 
 // A colour per habit, for when it is done.
 //
@@ -84,7 +85,7 @@ function suppColors(list) {
 function dateStr(offset = 0) {
   const d = new Date()
   d.setDate(d.getDate() - offset)
-  return d.toISOString().slice(0, 10)
+  return localISO(d)
 }
 
 /**

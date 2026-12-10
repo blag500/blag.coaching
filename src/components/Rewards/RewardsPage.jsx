@@ -8,6 +8,7 @@ import AwardsGrid from './AwardsGrid'
 import Pictogram from '../Pictogram/Pictogram'
 import styles from './RewardsPage.module.css'
 import AppHeader from '../AppHeader/AppHeader'
+import { localISO } from '../../utils/date'
 
 function pad(n) { return String(n).padStart(2, '0') }
 function ds(y, m, d) { return `${y}-${pad(m+1)}-${pad(d)}` }
@@ -87,7 +88,7 @@ export default function RewardsPage({ onBack }) {
   const cells = Array(firstDow).fill(null)
   for (let d = 1; d <= daysCount; d++) cells.push(d)
 
-  const todayStr = now.toISOString().slice(0, 10)
+  const todayStr = localISO(now)
   const atNow    = year === now.getFullYear() && month === now.getMonth()
 
   let perfectN = 0, calN = 0, habN = 0, trN = 0

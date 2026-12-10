@@ -2,11 +2,13 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { readSource } from '../utils/source'
 import { supabase } from '../lib/supabase'
 import { tr } from '../utils/locale'
+import { localISO, localISOOffset } from '../utils/date'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [session, setSession]   = useState(undefined) // undefined = still loading
+  const [user, setUser]         = useState(null)
   const [profile, setProfile]   = useState(null)
   const [authError, setAuthError] = useState(null)
 
@@ -40,6 +42,15 @@ export function AuthProvider({ children }) {
     } catch {}
   }
 
+  /* Профилът се тегли при всяко връщане в приложението (supabase-js праща
+     SIGNED_IN при фокус) — така клиентът вижда новите цели от треньора. Ако
+     нищо не се е сменило обаче, старият обект остава: нов обект със същото
+     съдържание прерисуваше всичките деветдесет и пет места, които четат
+     useAuth(), и пускаше наново всяко теглене, което зависи от profile. */
+  function keepProfile(next) {
+    setProfile((prev) => (prev && JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
+  }
+
   async function fetchProfile(userId) {
     // maybeSingle, not single: a genuinely missing profile comes back as
     // data=null with NO error, while a flaky network or a token caught
@@ -55,15 +66,27 @@ export function AuthProvider({ children }) {
     if (data) {
       if (data.role === 'client') {
         const { data: coachId } = await supabase.rpc('get_coach_id')
-        setProfile(coachId ? { ...data, coach_id: coachId } : data)
+        keepProfile(coachId ? { ...data, coach_id: coachId } : data)
       } else {
-        setProfile(data)
+        keepProfile(data)
       }
     } else if (!error) {
       // No row and no error — the account really has no profile (deleted). Only
       // then is signing out correct. A transient error leaves the session alone.
       await supabase.auth.signOut()
     }
+  }
+
+  /* Сесията се сменя с всеки нов жетон, но човекът е същият. `user` остава
+     същият обект, докато не се смени самият човек или данните му
+     (USER_UPDATED) — иначе всеки useEffect с [user] теглеше наново на всяко
+     опресняване на жетона и на всяко връщане в приложението. */
+  function keepSession(s, event) {
+    setSession(s)
+    setUser((prev) => {
+      const next = s?.user ?? null
+      return prev && next && prev.id === next.id && event !== 'USER_UPDATED' ? prev : next
+    })
   }
 
   async function refreshProfile() {
@@ -73,7 +96,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     // Restore existing session
     supabase.auth.getSession().then(({ data: { session: s } }) => {
-      setSession(s)
+      keepSession(s)
       if (s?.user) {
         fetchProfile(s.user.id)
         maybeNotifyFirstOAuthSignup(s.user)
@@ -81,9 +104,13 @@ export function AuthProvider({ children }) {
     })
 
     // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, s) => {
-      setSession(s)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, s) => {
+      keepSession(s, event)
       if (s?.user) {
+        /* INITIAL_SESSION е същата сесия, която getSession() горе вече пое —
+           профилът се теглеше два пъти при всяко отваряне. TOKEN_REFRESHED е
+           нов жетон за същия човек: профилът му не се е сменил от това. */
+        if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') return
         fetchProfile(s.user.id)
         maybeNotifyFirstOAuthSignup(s.user)
       } else setProfile(null)
@@ -279,7 +306,7 @@ export function AuthProvider({ children }) {
       .from('profiles').update(updates).eq('id', session.user.id).select().single()
     if (!error && data) setProfile(prev => ({ ...prev, ...data }))
     if (!error && weight_kg) {
-      const today = new Date().toISOString().slice(0, 10)
+      const today = localISO()
       // Columns are `date` and `kg` (002_client_data.sql). This wrote `weight`
       // and `logged_at`, which do not exist, and threw away the error it got
       // back — so every client's starting weight was silently discarded and
@@ -313,7 +340,7 @@ export function AuthProvider({ children }) {
 
   // Coach: fetch last 7 days of food, habits, weight for a client
   async function fetchClientFullStats(clientId) {
-    const sevenDaysAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10)
+    const sevenDaysAgo = localISOOffset(-6)
     const [foodRes, habitRes, weightRes] = await Promise.all([
       supabase.from('food_logs').select('date, kcal').eq('user_id', clientId).gte('date', sevenDaysAgo).order('date'),
       supabase.from('habit_completions').select('date, completed').eq('user_id', clientId).gte('date', sevenDaysAgo),
@@ -331,7 +358,7 @@ export function AuthProvider({ children }) {
 
   // Coach: fetch today's stats for a specific client
   async function fetchClientStats(clientId) {
-    const today = new Date().toISOString().slice(0, 10)
+    const today = localISO()
     const [foodRes, habitRes, weightRes] = await Promise.all([
       supabase.from('food_logs').select('kcal').eq('user_id', clientId).eq('date', today),
       supabase.from('habit_completions').select('completed').eq('user_id', clientId).eq('date', today),
@@ -389,7 +416,7 @@ export function AuthProvider({ children }) {
   }
 
   async function addExerciseLog(exerciseName, weight, reps, sets, notes, date) {
-    const logDate = date || new Date().toISOString().slice(0, 10)
+    const logDate = date || localISO()
     const { data, error } = await supabase
       .from('exercise_logs')
       .insert({
@@ -603,8 +630,8 @@ export function AuthProvider({ children }) {
   // Coach: batch-fetch today's kcal + last-active date for all clients in one go
   async function fetchAllClientsStats(clientIds) {
     if (!clientIds.length) return {}
-    const today         = new Date().toISOString().slice(0, 10)
-    const thirtyDaysAgo = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10)
+    const today         = localISO()
+    const thirtyDaysAgo = localISOOffset(-29)
     const [todayRes, recentRes] = await Promise.all([
       supabase.from('food_logs').select('user_id, kcal').in('user_id', clientIds).eq('date', today),
       supabase.from('food_logs').select('user_id, date').in('user_id', clientIds).gte('date', thirtyDaysAgo).order('date', { ascending: false }),
@@ -674,7 +701,7 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={{
       session,
-      user:    session?.user ?? null,
+      user,
       profile,
       loading,
       authError,

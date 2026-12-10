@@ -67,6 +67,41 @@ function summarise(t, sets) {
  * actual gesture, so that is what saves. Emptying a row deletes it, which is
  * what empty already means.
  */
+/* Часовникът на почивката е отделна част, за да тиктака само той. Докато
+   живееше в DayLog, всяка секунда прерисуваше целия дневник — всички
+   упражнения и всички полета — заради едно число. Бръмва веднъж, щом стигне
+   целта: единственият знак, който стига до теб, когато екранът е тъмен на
+   пейката до теб. */
+function RestClock({ since, onStop }) {
+  const { t } = useSettings()
+  const [now, setNow] = useState(Date.now())
+  const buzzed = useRef(false)
+  useEffect(() => {
+    buzzed.current = false
+    setNow(Date.now())
+    const id = setInterval(() => {
+      setNow(Date.now())
+      if (!buzzed.current && (Date.now() - since) / 1000 >= REST_TARGET) {
+        buzzed.current = true
+        haptic('alarm')
+      }
+    }, 1000)
+    return () => clearInterval(id)
+  }, [since])
+  const sec  = Math.max(0, Math.floor((now - since) / 1000))
+  const over = sec >= REST_TARGET
+  return (
+    <button
+      type="button"
+      className={`${styles.rest} ${over ? styles.restDone : ''}`}
+      onClick={onStop}
+      title={t('dl.stopRest')}
+    >
+      {over ? t('dl.restOver', { time: formatPace(sec) }) : t('dl.resting', { time: formatPace(sec) })}
+    </button>
+  )
+}
+
 export default function DayLog({ date, blockLabels, blocks, onLogged, onComplete, completeOnLoad = false }) {
   const { t } = useSettings()
   const { user } = useAuth()
@@ -74,8 +109,6 @@ export default function DayLog({ date, blockLabels, blocks, onLogged, onComplete
   const [rows, setRows] = useState({})   // planned name → [{ id, weight, reps }]
   const [lastSess, setLastSess] = useState({}) // planned name → last session's sets
   const [rest, setRest] = useState(null) // { name, since } — the running rest clock
-  const [now, setNow]   = useState(Date.now())
-  const buzzedRef       = useRef(false)
   const [saved, setSaved] = useState(null)
   /* Заместителят преживява излизането от страницата.
      Дотук той съществуваше само през логнатите сетове: редът в базата носи
@@ -264,27 +297,11 @@ export default function DayLog({ date, blockLabels, blocks, onLogged, onComplete
   const echo = (sets, i, name) =>
     prevSet(sets, i) ?? lastSess[name]?.[i] ?? lastSess[name]?.at(-1) ?? null
 
-  // The rest clock ticks once a second while it runs, and buzzes the phone the
-  // moment it reaches the target — the one signal that reaches you when the
-  // screen is dark on the bench beside you.
-  useEffect(() => {
-    if (!rest) return
-    const id = setInterval(() => {
-      setNow(Date.now())
-      if (!buzzedRef.current && (Date.now() - rest.since) / 1000 >= REST_TARGET) {
-        buzzedRef.current = true
-        haptic('alarm')
-      }
-    }, 1000)
-    return () => clearInterval(id)
-  }, [rest?.since])
 
   /** A finished set starts the clock over — unless the user turned the rest
    *  timer off in Profile, in which case saved sets stay quiet. */
   function startRest(name) {
     if (!restTimer) return
-    buzzedRef.current = false
-    setNow(Date.now())
     setRest({ name, since: Date.now() })
   }
 
@@ -855,20 +872,9 @@ export default function DayLog({ date, blockLabels, blocks, onLogged, onComplete
               {/* While the clock is running it is the loud thing on the row;
                   tapping it stops it. Otherwise the quiet retrospective pace,
                   read off the save times, takes the slot back. */}
-              {rest?.name === ex.name ? (() => {
-                const sec  = Math.max(0, Math.floor((now - rest.since) / 1000))
-                const over = sec >= REST_TARGET
-                return (
-                  <button
-                    type="button"
-                    className={`${styles.rest} ${over ? styles.restDone : ''}`}
-                    onClick={() => setRest(null)}
-                    title={t('dl.stopRest')}
-                  >
-                    {over ? t('dl.restOver', { time: formatPace(sec) }) : t('dl.resting', { time: formatPace(sec) })}
-                  </button>
-                )
-              })() : pace != null ? (
+              {rest?.name === ex.name ? (
+                <RestClock since={rest.since} onStop={() => setRest(null)} />
+              ) : pace != null ? (
                 <span className={styles.pace} title={t('dl.paceTitle')}>
                   {t('dl.pace', { time: formatPace(pace) })}
                 </span>
