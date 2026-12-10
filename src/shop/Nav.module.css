@@ -1,6 +1,7 @@
 /* Страничната навигация на магазина. Токените са в shop.css. */
 
-.wrap { position: fixed; inset: 0; z-index: 70; }
+/* Над долната лента (100), както листовете — иначе тя стои върху менюто. */
+.wrap { position: fixed; inset: 0; z-index: 110; }
 
 .scrim {
   position: absolute;
@@ -24,7 +25,7 @@
   box-shadow: 12px 0 40px rgba(10, 12, 8, 0.2);
   overflow-y: auto;
   overscroll-behavior: contain;
-  animation: slide 320ms var(--ease-out);
+  animation: slide 420ms var(--ease-drawer);
 }
 
 @keyframes slide { from { transform: translateX(-100%); } }
@@ -141,6 +142,7 @@
   --ease-spring-soft: cubic-bezier(0.22, 1.12, 0.36, 1);
   --ease-glide: cubic-bezier(0.2, 0.8, 0.2, 1);
   height: calc(env(safe-area-inset-bottom) + 76px);
+  background: var(--brand); /* продължава зеления футър под плаващата лента */
 }
 @media (prefers-color-scheme: dark) {
   .tabBar {

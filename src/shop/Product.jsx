@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { euro } from './cart'
 import { arrivalText, cutoffNote } from './delivery'
 import { Icon, Stepper, factsFor, storeOnly, unitPrice, unitValue } from './ui'
+import { flyToCart, useTilt } from './motion'
 import styles from './Shop.module.css'
 
 /* Продуктът. Фактите са едри числа (сравнява се с цифри), размерите са редове
@@ -15,6 +16,8 @@ export default function Product({ product, products, delivery, onAdd }) {
   const [docked, setDocked] = useState(false)
   const [added, setAdded] = useState(false)
   const buyRef = useRef(null)
+  const imgRef = useRef(null)
+  const tilt = useTilt(6)
 
   useEffect(() => {
     setFlavor(product?.flavors?.length === 1 ? product.flavors[0] : null)
@@ -35,6 +38,7 @@ export default function Product({ product, products, delivery, onAdd }) {
   const need = product.flavors.length > 1 && !flavor
   const add = () => {
     onAdd(product.id, flavor, qty)
+    flyToCart(imgRef.current)
     setAdded(true)
     window.setTimeout(() => setAdded(false), 1400)
   }
@@ -47,7 +51,10 @@ export default function Product({ product, products, delivery, onAdd }) {
   return (
     <article className={styles.product}>
       <a href={`#/c/${product.category}`} onClick={(e) => { if (history.length > 1) { e.preventDefault(); history.back() } }} className={styles.back}>← Назад</a>
-      <div className={styles.productImg}><img src={product.image} alt={product.name} width="300" height="300" /></div>
+      <div className={styles.productImg} ref={tilt}>
+        <img ref={imgRef} src={product.image} alt={product.name} width="300" height="300" />
+        {product.was_cents && <span className={styles.off}>−{Math.round((1 - product.price_cents / product.was_cents) * 100)} %</span>}
+      </div>
       <div className={styles.productBody}>
         <h1 className={styles.h1}>{product.name}</h1>
         <p className={styles.bigPrice}>{euro(product.price_cents)}{product.was_cents && <s className={styles.was}>{euro(product.was_cents)}</s>}<span className={styles.unit}>{[product.size_label, product.category === 'pantry' && unitPrice(product)].filter(Boolean).join(' · ')}</span></p>

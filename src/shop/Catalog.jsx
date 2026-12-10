@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { euro } from './cart'
 import { CATEGORIES, GOALS, Icon, PRICES, Sheet, TAGS, flavorColor, storeOnly, unitPrice, unitValue } from './ui'
+import { flyFrom, reveal } from './motion'
 import styles from './Shop.module.css'
 
 /* Списъкът — един вид (#/c/protein) или всичко (#/c/all). Всичко, което човек
@@ -106,8 +107,9 @@ export default function Catalog({ products, cat = 'all', query, onAdd }) {
   ].filter((a) => a.label)
   const clearAll = () => setF((s) => ({ ...s, q: '', cat: [], goal: [], tag: [], price: [] }))
 
-  const addNow = (p) => {
+  const addNow = (p, from) => {
     onAdd(p.id, p.flavors[0] ?? null)
+    flyFrom(from)
     setJustAdded(p.id)
     window.setTimeout(() => setJustAdded((x) => (x === p.id ? null : x)), 900)
   }
@@ -171,7 +173,7 @@ export default function Catalog({ products, cat = 'all', query, onAdd }) {
       {shown.length ? (
         <ul className={styles.grid}>
           {shown.map((p) => (
-            <li key={p.id} className={styles.card}>
+            <li key={p.id} className={styles.card} data-fly ref={reveal}>
               <a href={`#/p/${p.id}`} className={styles.cardLink}>
                 <span className={styles.stage}>
                   <img className={styles.stageImg} src={p.image} alt="" loading="lazy" width="300" height="300" />
@@ -193,7 +195,7 @@ export default function Catalog({ products, cat = 'all', query, onAdd }) {
                 <span className={styles.price}>{p.sizes > 1 ? 'от ' : ''}{euro(p.price_cents)}{p.was_cents && <s className={styles.was}>{euro(p.was_cents)}</s>}</span>
                 {storeOnly(p) ? <span className={styles.storeOnly}>Само в обекта</span> : (
                   <button type="button" className={`${styles.addSmall} ${justAdded === p.id ? styles.addDone : ''}`}
-                    onClick={() => (p.flavors.length > 1 || p.sizes > 1 ? setQuick(p) : addNow(p))}
+                    onClick={(e) => (p.flavors.length > 1 || p.sizes > 1 ? setQuick(p) : addNow(p, e.currentTarget))}
                     aria-label={`Добави ${p.name} в количката`}>
                     <Icon name={justAdded === p.id ? 'check' : 'plus'} size={20} stroke={2.4} />
                   </button>

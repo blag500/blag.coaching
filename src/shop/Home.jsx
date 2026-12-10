@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { euro } from './cart'
 import { CATEGORIES, GOALS, Icon, unitPrice } from './ui'
+import { flyFrom, reveal } from './motion'
 import styles from './Shop.module.css'
 
 /* Началото. Най-горе — промоциите на седмицата с таймер (shop_deals, 140):
@@ -24,11 +25,21 @@ function Countdown({ ends }) {
   if (!l) return <span className={styles.clock}>свърши</span>
   const pad = (n) => String(n).padStart(2, '0')
   const end = new Date(ends).toLocaleString('bg-BG', { weekday: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Sofia' })
+  const units = [
+    l.d > 0 && { v: String(l.d), u: l.d === 1 ? 'ден' : 'дни' },
+    { v: pad(l.h), u: 'ч' }, { v: pad(l.m), u: 'мин' }, { v: pad(l.s), u: 'сек', live: true },
+  ].filter(Boolean)
   return (
     <span className={styles.clock} role="timer" aria-label={`Свършва ${end}`}>
       <AlarmClock tick={Math.floor(now / 1000)} />
-      <span className={styles.clockText}>
-        {l.d > 0 && <>{l.d} {l.d === 1 ? 'ден' : 'дни'} · </>}{pad(l.h)}:{pad(l.m)}:{pad(l.s)}
+      <span className={styles.tiles}>
+        {units.map((x) => (
+          <span key={x.u} className={`${styles.tile} ${x.live ? styles.tileLive : ''}`}>
+            {/* Ключът е цифрата: сменената се монтира наново и се превърта отдолу. */}
+            <span className={styles.digits}>{[...x.v].map((ch, i) => <b key={`${i}${ch}`}>{ch}</b>)}</span>
+            <small>{x.u}</small>
+          </span>
+        ))}
       </span>
     </span>
   )
@@ -73,20 +84,22 @@ export default function Home({ products, deals, onAdd }) {
     window.location.hash = `#/c/all${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`
   }
 
+  const all = new Set(products.map((p) => p.size_group || p.id)).size
+
   return (
     <>
       {dealProducts.length > 0 && (
         <section className={styles.deals} aria-labelledby="deals-h">
           <header className={styles.dealsHead}>
             <h1 id="deals-h" className={styles.dealsTitle}>Промоции на седмицата</h1>
-            <p className={styles.dealsMeta}>до края <Countdown ends={ends} /></p>
+            <p className={styles.dealsMeta}><span>до края</span> <Countdown ends={ends} /></p>
           </header>
           <ul className={styles.dealRow}>
             {dealProducts.map((p) => {
               const off = Math.round((1 - p.price_cents / p.was_cents) * 100)
               const need = p.flavors.length > 1
               return (
-                <li key={p.id} className={styles.deal}>
+                <li key={p.id} className={styles.deal} data-fly ref={reveal}>
                   <a href={`#/p/${p.id}`} className={styles.dealLink}>
                     <span className={styles.dealStage}>
                       <img src={p.image} alt="" width="300" height="300" />
@@ -100,7 +113,11 @@ export default function Home({ products, deals, onAdd }) {
                     {unitPrice(p) && <span className={styles.unit}>{unitPrice(p)}</span>}
                   </a>
                   <button type="button" className={styles.dealAdd}
-                    onClick={() => (need ? (window.location.hash = `#/p/${p.id}`) : onAdd(p.id, p.flavors[0] ?? null))}
+                    onClick={(e) => {
+                      if (need) { window.location.hash = `#/p/${p.id}`; return }
+                      onAdd(p.id, p.flavors[0] ?? null)
+                      flyFrom(e.currentTarget)
+                    }}
                     aria-label={`Добави ${p.name} в количката`}>
                     <Icon name="plus" size={18} stroke={2.4} />{need ? 'Избери вкус' : 'Добави'}
                   </button>
@@ -112,7 +129,8 @@ export default function Home({ products, deals, onAdd }) {
         </section>
       )}
 
-      <section className={styles.store} aria-labelledby="store-h">
+      <section className={styles.store} aria-labelledby="store-h" ref={reveal}>
+        <span className={styles.storeBig} aria-hidden="true">24/7</span>
         <p className={styles.storeKicker}>Обектът · скоро</p>
         <h2 id="store-h" className={styles.storeTitle}>Денонощно, на самообслужване.</h2>
         <ul className={styles.storeFacts}>
@@ -124,23 +142,15 @@ export default function Home({ products, deals, onAdd }) {
       </section>
 
       <section className={styles.home}>
-        <h2 className={styles.display}>Добавки и храна.</h2>
+        <div className={styles.homeHead} ref={reveal}>
+          <h2 className={styles.display}>Добавки и храна.</h2>
+          <p className={styles.lede}>Цената на доза и макросите на 100 г са до всеки продукт.</p>
+        </div>
 
-        <form className={styles.search} onSubmit={search} role="search">
+        <form className={styles.search} onSubmit={search} role="search" ref={reveal}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Креатин, грис, ванилия…" aria-label="Търси в магазина" enterKeyHint="search" />
         </form>
-
-        <ul className={styles.cats}>
-          {cats.map((c) => (
-            <li key={c.id}>
-              <a href={`#/c/${c.id}`} className={styles.cat}>
-                <span className={styles.catImg}>{c.img && <img src={c.img} alt="" loading="lazy" width="300" height="300" />}</span>
-                <b>{c.label}</b><small>{c.n}</small>
-              </a>
-            </li>
-          ))}
-        </ul>
 
         <div className={styles.goals} role="group" aria-label="По цел">
           {GOALS.map((g) => (
@@ -148,7 +158,27 @@ export default function Home({ products, deals, onAdd }) {
           ))}
         </div>
 
-        <a href="#/c/all" className={styles.allLink}>Всички {new Set(products.map((p) => p.size_group || p.id)).size} продукта →</a>
+        <ul className={styles.cats}>
+          {cats.map((c) => (
+            <li key={c.id} ref={reveal}>
+              <a href={`#/c/${c.id}`} className={styles.cat}>
+                <b>{c.label}</b><small>{c.n}</small>
+                <span className={styles.catImg}>{c.img && <img src={c.img} alt="" loading="lazy" width="300" height="300" />}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <a href="#/c/all" className={styles.allLink} ref={reveal}>
+          <span>Всички {all} продукта</span>
+          <span className={styles.allArrow} aria-hidden="true">→</span>
+        </a>
+
+        <ul className={styles.perks} ref={reveal}>
+          <li><Icon name="clock" size={22} stroke={2} /><span><b>До 15:00 в делник</b> тръгва същия ден.</span></li>
+          <li><Icon name="truck" size={22} stroke={2} /><span><b>Еконт, Спиди</b> или до вратата в София.</span></li>
+          <li><Icon name="card" size={22} stroke={2} /><span><b>Плащане с карта</b> през Stripe.</span></li>
+        </ul>
       </section>
     </>
   )

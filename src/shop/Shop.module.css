@@ -84,23 +84,6 @@
   padding: 0 16px 56px;
 }
 
-.foot {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 32px 16px 120px;
-  font-size: 13px;
-  color: var(--ink-2);
-}
-
-.footMark {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.foot p { margin: 2px 0; }
-
 .empty {
   padding: 56px 0;
   text-align: center;
@@ -1563,61 +1546,7 @@
 
 .home { padding-top: 26px; }
 
-.cats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 18px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (min-width: 760px) { .cats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
-
-.cat {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 8px 6px;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.catImg {
-  grid-column: 1 / -1;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
-  border-radius: 18px;
-  background: var(--stage);
-  overflow: hidden;
-  transition: background-color 200ms var(--ease-out);
-}
-
-.catImg img { width: 70%; height: 80%; object-fit: contain; mix-blend-mode: multiply; transition: transform 400ms var(--ease-out); }
-.cat b { padding-left: 2px; font-family: var(--display); font-size: 15px; font-weight: 600; letter-spacing: -0.02em; font-feature-settings: 'locl' 0; }
-.cat small { padding: 2px 8px; border-radius: var(--r-pill); background: var(--sunken); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
-
-@media (hover: hover) {
-  .cat:hover .catImg { background: var(--lime); }
-  .cat:hover .catImg img { transform: scale(1.06) rotate(-2deg); }
-}
-
 a.goal { text-decoration: none; }
-
-.allLink {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 52px;
-  margin-top: 22px;
-  border-radius: var(--r-pill);
-  background: var(--cta);
-  color: var(--on-cta);
-  font-size: 15px;
-  font-weight: 700;
-  text-decoration: none;
-}
 
 .listHead { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-top: 12px; }
 .listHead .h1 { margin: 0; }
@@ -1750,3 +1679,507 @@ a.goal { text-decoration: none; }
 }
 .storeOnlyBox p { margin: 0; font-size: 15px; line-height: 1.5; }
 .storeOnlyBox .storeCta { justify-self: start; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * Редизайнът от 10.12.2026
+ *
+ * Какво се смени и защо:
+ *   · заглавията говорят с гласа на челото (--loud, Р23) — магазинът и
+ *     табелата вече са едно; текстът, цените и числата остават системни;
+ *   · движението има работа: екранът влиза, редовете се нареждат при скрол,
+ *     цифрите на таймера се превъртат, снимката лети към количката;
+ *   · видовете са плочки с името вътре, не снимка с надпис отдолу.
+ * Гамата и правилата за знака не са пипани (shop/brand/RULES.md).
+ * Движението се изключва само: prefers-reduced-motion (plain.css) и motion.js.
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Заглавията ─────────────────────────────────────────────────────────── */
+
+.h1,
+.display,
+.dealsTitle,
+.sheetHead h2 {
+  font-family: var(--loud);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.004em;
+}
+
+.h1 { font-size: clamp(40px, 10.5vw, 60px); line-height: 0.96; margin-bottom: 10px; }
+.display { max-width: none; font-size: clamp(56px, 15vw, 112px); line-height: 0.9; }
+.dealsTitle { font-size: clamp(42px, 11.5vw, 76px); line-height: 0.92; }
+.sheetHead h2 { font-size: 28px; line-height: 1; }
+.product .h1 { font-size: clamp(38px, 9vw, 58px); }
+
+@media (min-width: 960px) { .display { font-size: 112px; } }
+
+/* ── Екранът влиза ──────────────────────────────────────────────────────── */
+
+.view { animation: viewIn 380ms var(--ease-out); }
+
+@keyframes viewIn { from { opacity: 0; transform: translateY(10px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* ── Хедърът ────────────────────────────────────────────────────────────── */
+
+.top { transition: box-shadow 240ms var(--ease-out); }
+.cartBtn, .doorBtn { transition: transform 160ms var(--ease-out), background-color 240ms var(--ease-out), color 240ms var(--ease-out), border-color 240ms var(--ease-out); }
+
+@media (hover: hover) and (pointer: fine) {
+  .top .cartBtn:not(.cartFull):hover { background: color-mix(in srgb, var(--on-brand) 12%, transparent); }
+  .doorBtn:hover { transform: translateY(-1px); }
+  .doorBtn:active { transform: scale(0.96); }
+}
+
+/* ── Промоциите ─────────────────────────────────────────────────────────── */
+
+.deals { position: relative; overflow: hidden; padding-top: 28px; }
+
+/* Един едър знак за процент зад всичко — казва „намаление“ преди текста. */
+.deals::before {
+  content: '%';
+  position: absolute;
+  top: -0.2em;
+  right: -0.06em;
+  font: italic 800 clamp(260px, 60vw, 520px) / 1 var(--loud);
+  color: color-mix(in srgb, var(--lime) 7%, transparent);
+  transform: rotate(8deg);
+  pointer-events: none;
+}
+
+.dealsHead, .dealRow, .dealsNote { position: relative; }
+.dealsHead { align-items: flex-end; gap: 14px 24px; margin-bottom: 20px; }
+.dealsMeta { flex-wrap: wrap; gap: 8px 12px; }
+.dealsMeta > span:first-child { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.tiles { display: inline-flex; gap: 5px; }
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 46px;
+  padding: 8px 7px 6px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--on-band) 10%, transparent);
+}
+
+.digits {
+  display: flex;
+  overflow: hidden;
+  font: 700 22px / 1 var(--display);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'locl' 0, 'tnum' 1;
+}
+
+.digits b { display: block; font-weight: 700; animation: roll 420ms var(--ease-out); }
+.tileLive .digits { color: var(--lime); }
+
+.tile small {
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--on-band) 60%, transparent);
+}
+
+@keyframes roll { from { transform: translateY(85%); opacity: 0; } }
+
+.deal { padding: 8px 8px 8px; border-radius: 24px; }
+.dealStage { border-radius: 18px; overflow: hidden; }
+.dealStage img { transition: transform 520ms var(--ease-out); }
+.dealName { font-size: 15px; }
+.dealPrice b { font-size: 22px; font-weight: 700; }
+.dealAdd { min-height: 46px; }
+.dealAdd svg { transition: transform 360ms var(--ease-out); }
+
+/* Отстъпката е стикер: едра, леко накриво, и се „лепва“, щом картата влезе. */
+.off {
+  top: 10px;
+  left: 10px;
+  padding: 5px 10px 6px;
+  border-radius: 10px;
+  font: italic 800 22px / 1 var(--loud);
+  letter-spacing: 0.01em;
+  transform: rotate(-5deg);
+  box-shadow: 0 6px 14px -6px rgba(18, 20, 15, 0.45);
+}
+
+.deal:global([data-reveal='in']) .off { animation: stamp 520ms var(--spring) 260ms backwards; }
+
+@keyframes stamp { from { opacity: 0; transform: rotate(-16deg) scale(1.7); } }
+
+@media (hover: hover) and (pointer: fine) {
+  .deal:hover .dealStage img { transform: scale(1.07) rotate(-2deg); }
+  .dealAdd:hover svg { transform: rotate(90deg); }
+}
+
+/* ── Обектът ────────────────────────────────────────────────────────────── */
+
+.store { position: relative; overflow: hidden; isolation: isolate; }
+.store > * { position: relative; }
+
+.storeBig {
+  position: absolute !important;
+  z-index: -1;
+  right: -0.03em;
+  bottom: -0.2em;
+  font: italic 800 clamp(170px, 46vw, 400px) / 1 var(--loud);
+  letter-spacing: -0.01em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--on-brand) 20%, transparent);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Цифрата се плъзга със скрола — само където браузърът го може без код. */
+@supports (animation-timeline: view()) {
+  .storeBig { animation: drift linear both; animation-timeline: view(); }
+}
+
+@keyframes drift { from { transform: translateX(12%); } to { transform: translateX(-10%); } }
+
+.store:global([data-reveal='in']) .storeFacts li { animation: rise 620ms var(--ease-out) backwards; }
+.store:global([data-reveal='in']) .storeFacts li:nth-child(1) { animation-delay: 160ms; }
+.store:global([data-reveal='in']) .storeFacts li:nth-child(2) { animation-delay: 240ms; }
+.store:global([data-reveal='in']) .storeFacts li:nth-child(3) { animation-delay: 320ms; }
+
+.storeCta { transition: transform 160ms var(--ease-out); }
+.storeCta svg { transition: transform 420ms var(--ease-out); }
+
+@media (hover: hover) and (pointer: fine) {
+  .storeCta:hover { transform: translateY(-2px); }
+  .storeCta:hover svg { transform: rotate(90deg); }
+  .storeCta:active { transform: scale(0.97); }
+}
+
+/* ── Началото: заглавието, видовете, „всички“ ───────────────────────────── */
+
+.home { padding-top: 44px; }
+.homeHead { display: grid; gap: 14px; }
+.lede { margin: 0; max-width: 36ch; font-size: 17px; line-height: 1.45; color: var(--ink-2); }
+
+@media (min-width: 760px) {
+  .homeHead { grid-template-columns: 1fr auto; align-items: end; gap: 32px; }
+  .lede { padding-bottom: 14px; text-align: right; }
+}
+
+.goal { transition: transform 140ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+
+@media (hover: hover) and (pointer: fine) {
+  .goal:hover:not([aria-pressed='true']) { border-color: var(--ink); }
+}
+
+/* Видовете: плочка със сцената, името вътре с гласа на челото, продуктът
+   излиза от долния десен ъгъл. Първата е двойна — ритъм, не решетка. */
+.cats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cats li:first-child { grid-column: 1 / -1; }
+
+.cat {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1.06;
+  padding: 14px 14px 0;
+  border-radius: 24px;
+  background: var(--stage);
+  color: var(--on-lime); /* сцената е светла и в тъмната тема */
+  text-decoration: none;
+  overflow: hidden;
+  transition: background-color 320ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.cats li:first-child .cat { aspect-ratio: 2 / 0.98; }
+.cat:active { transform: scale(0.98); }
+
+.cat b {
+  position: relative;
+  z-index: 1;
+  display: block;
+  font: italic 800 clamp(21px, 5.9vw, 28px) / 0.96 var(--loud);
+  letter-spacing: 0.004em;
+  text-wrap: balance;
+}
+
+.cat small {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--on-lime) 9%, transparent);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 320ms var(--ease-out), color 320ms var(--ease-out);
+}
+
+.catImg {
+  position: absolute;
+  right: -7%;
+  bottom: -9%;
+  width: 74%;
+  aspect-ratio: 1;
+}
+
+.cats li:first-child .catImg { width: 47%; right: 2%; bottom: -16%; }
+
+.catImg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  transform: rotate(-7deg);
+  transition: transform 620ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cat:hover { background: var(--lime); }
+  .cat:hover small { background: var(--on-lime); color: var(--lime); }
+  .cat:hover .catImg img { transform: rotate(-12deg) scale(1.1) translateY(-3%); }
+}
+
+@media (min-width: 760px) {
+  .cats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+  .cats li { grid-column: span 2; }
+  .cats li:first-child, .cats li:nth-child(2) { grid-column: span 3; }
+  .cat, .cats li:first-child .cat { aspect-ratio: auto; height: 250px; padding: 20px 20px 0; }
+  .cats li:first-child .cat, .cats li:nth-child(2) .cat { height: 300px; }
+  .cat b { font-size: 34px; }
+  .cats li:first-child .cat b, .cats li:nth-child(2) .cat b { font-size: 52px; }
+  .catImg, .cats li:first-child .catImg { width: auto; height: 92%; right: 2%; bottom: -12%; }
+}
+
+.allLink {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 68px;
+  margin-top: 14px;
+  padding: 0 12px 0 26px;
+  border-radius: var(--r-pill);
+  background: var(--cta);
+  color: var(--on-cta);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 160ms var(--ease-out);
+}
+
+.allLink:active { transform: scale(0.985); }
+
+.allArrow {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--on-lime);
+  font-size: 20px;
+  transition: transform 420ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .allLink:hover .allArrow { transform: translateX(6px); }
+}
+
+.perks {
+  display: grid;
+  gap: 14px;
+  margin: 36px 0 0;
+  padding: 22px 0 0;
+  border-top: 1px solid var(--line-2);
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.perks li { display: flex; gap: 12px; align-items: flex-start; }
+.perks svg { flex: none; margin-top: 1px; color: var(--ink); }
+.perks b { color: var(--ink); font-weight: 700; }
+
+@media (min-width: 760px) { .perks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; } }
+
+/* ── Картите в списъка ──────────────────────────────────────────────────── */
+
+.stage { border-radius: 24px; transition: background-color 320ms var(--ease-out); }
+.price { font-size: 18px; font-weight: 700; }
+.bigPrice { font-size: 40px; font-weight: 700; }
+.factGrid b, .macroGrid b { font-size: 24px; font-weight: 700; }
+
+.flag { top: 10px; left: 10px; }
+.flagDeal {
+  padding: 4px 9px 5px;
+  border-radius: 9px;
+  font: italic 800 17px / 1 var(--loud);
+  transform: rotate(-5deg);
+  box-shadow: 0 6px 14px -6px rgba(18, 20, 15, 0.4);
+}
+
+.addSmall { transition: transform 160ms var(--ease-out), background-color 240ms var(--ease-out), color 240ms var(--ease-out); }
+.addDone { background: var(--lime); color: var(--on-lime); }
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .stage { background: color-mix(in srgb, var(--stage) 86%, var(--lime)); }
+  .card:hover .stageImg { transform: scale(1.06) rotate(-2deg); }
+  .addSmall:hover { transform: scale(1.1); }
+  .addSmall:active { transform: scale(0.9); }
+}
+
+.appliedChip { animation: chipIn 240ms var(--ease-out); }
+@keyframes chipIn { from { opacity: 0; transform: scale(0.9); } }
+
+/* ── Продуктът ──────────────────────────────────────────────────────────── */
+
+/* relative само на телефона — на широк екран снимката е sticky и вече е котва. */
+.productImg { perspective: 900px; }
+@media (max-width: 819px) { .productImg { position: relative; } }
+
+/* Сянка под опаковката — стои на сцената, не виси във въздуха. */
+.productImg::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 9%;
+  height: 5%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(18, 20, 15, 0.16), transparent);
+  pointer-events: none;
+}
+
+.productImg img {
+  position: relative;
+  z-index: 1;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  animation: imgIn 640ms var(--ease-out);
+  will-change: transform;
+}
+
+@keyframes imgIn { from { opacity: 0; transform: scale(0.9) translateY(12px); } }
+
+.productImg .off { z-index: 2; top: 16px; left: 16px; font-size: 28px; padding: 7px 13px 8px; animation: stamp 520ms var(--spring) 320ms backwards; }
+
+.sizeRow { transition: border-color 160ms var(--ease-out), background-color 200ms var(--ease-out), transform 160ms var(--ease-out); }
+.sizeRow[aria-current='true'] { background: color-mix(in srgb, var(--lime) 16%, var(--card)); }
+.pill { transition: transform 140ms var(--ease-out), background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out); }
+
+.macroBar i { transform-origin: left center; animation: grow 800ms var(--ease-out) 200ms backwards; }
+.macroBar i:nth-child(2) { animation-delay: 300ms; }
+.macroBar i:nth-child(3) { animation-delay: 400ms; }
+@keyframes grow { from { transform: scaleX(0); } }
+
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover:not([aria-pressed='true']), .sizeRow:hover:not([aria-current='true']) { border-color: var(--ink); }
+}
+
+/* ── Бутоните ───────────────────────────────────────────────────────────── */
+
+.primary { transition: transform 160ms var(--ease-out), box-shadow 240ms var(--ease-out), background-color 240ms var(--ease-out), color 240ms var(--ease-out); }
+.primaryDone svg { animation: pop 420ms var(--spring); }
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 24px -12px rgba(18, 20, 15, 0.6); }
+  .primary:active:not(:disabled) { transform: scale(0.97); box-shadow: none; }
+}
+
+.stepper button { transition: background-color 140ms var(--ease-out), transform 120ms var(--ease-out); border-radius: var(--r-pill); }
+.stepper button:active { transform: scale(0.88); background: var(--sunken); }
+
+/* ── Листовете ──────────────────────────────────────────────────────────── */
+
+.sheet { animation-duration: 440ms; animation-timing-function: var(--ease-drawer); }
+
+/* ── Количката ──────────────────────────────────────────────────────────── */
+
+.line { animation: rise 460ms var(--ease-out) backwards; }
+.line:nth-child(2) { animation-delay: 50ms; }
+.line:nth-child(3) { animation-delay: 100ms; }
+.line:nth-child(4) { animation-delay: 150ms; }
+.line:nth-child(n + 5) { animation-delay: 200ms; }
+
+.sum { padding: 10px 4px 14px; }
+.sum b { font-size: 30px; font-weight: 700; }
+.linePrice { font-size: 16px; }
+
+/* Празно, „няма го“ — знакът на мястото на илюстрация не е нужен; едро заглавие стига. */
+.emptyBox > p:first-child { font: italic 800 34px / 1 var(--loud); color: var(--ink); margin: 0; }
+.thanks > p:first-child, .thanks p { font: inherit; color: inherit; }
+
+/* Платено: около знака се разтваря един лаймов пръстен. */
+.thanks > span { position: relative; display: inline-grid; place-items: center; }
+.thanks > span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--lime);
+  animation: ring 900ms var(--ease-out) 120ms both;
+  pointer-events: none;
+}
+
+@keyframes ring { from { opacity: 1; transform: scale(0.7); } to { opacity: 0; transform: scale(2.1); } }
+
+/* ── Футърът ────────────────────────────────────────────────────────────── */
+
+.foot {
+  /* Зелено като челото: магазинът започва и свършва с табелата. */
+  --ink: var(--on-brand);
+  --mark: var(--on-brand);
+  margin-top: 72px;
+  padding: 44px 16px 0;
+  background: var(--brand);
+  color: color-mix(in srgb, var(--on-brand) 72%, transparent);
+  font-size: 13px;
+  overflow: hidden;
+}
+
+.footIn { display: grid; gap: 22px; max-width: 1120px; margin: 0 auto; }
+.footMark { display: flex; align-items: center; }
+.footNav { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+
+.footNav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--on-brand);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) { .footNav a:hover { text-decoration: underline; text-underline-offset: 4px; } }
+
+.footLegal p { margin: 2px 0; }
+
+.footBig {
+  margin: 30px -16px 0;
+  font: italic 800 clamp(58px, 16.6vw, 240px) / 0.74 var(--loud);
+  letter-spacing: 0.01em;
+  text-align: center;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--on-brand) 13%, transparent);
+  user-select: none;
+  transform: translateY(0.07em);
+}
+
+.footBig i { font-weight: 300; }
+
+@media (min-width: 760px) {
+  .footIn { grid-template-columns: 1fr auto; align-items: start; }
+  .footLegal { grid-column: 1 / -1; }
+}
