@@ -2448,3 +2448,34 @@
   border-color: rgba(var(--accent-rgb), 0.5);
   background: var(--accent-dim);
 }
+
+/* Четирите групи над разделите — равни дялове, за да се виждат всички. */
+.groupBar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--surface-1);
+}
+
+.group {
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  font-family: var(--font-heading);
+  font-size: var(--fs-small);
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--dur-state) var(--ease-out), color var(--dur-state) var(--ease-out), border-color var(--dur-state) var(--ease-out);
+}
+
+.groupActive {
+  background: rgba(var(--accent-rgb), 0.12);
+  border-color: rgba(var(--accent-rgb), 0.55);
+  color: var(--accent);
+}

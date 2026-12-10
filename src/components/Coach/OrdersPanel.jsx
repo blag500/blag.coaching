@@ -4,6 +4,7 @@ import styles from './OrdersPanel.module.css'
 import { loc } from '../../utils/locale'
 import Pictogram from '../Pictogram/Pictogram'
 import CheatcodeOrders from './CheatcodeOrders'
+import AppHeader from '../AppHeader/AppHeader'
 
 const STATUS_LABEL_KEYS = {
   pending_payment: 'op.status.pending_payment',
@@ -40,7 +41,7 @@ const STATUS_COLOR = {
   cancelled:       '#ef5350',
 }
 
-export default function OrdersPanel() {
+export default function OrdersPanel({ onMenuOpen }) {
   // Без това целият таб падаше с „t is not defined" — картите имаха t, рамката не.
   const { t } = useSettings()
   const { orders, loading, updateStatus } = useAllOrders()
@@ -52,12 +53,14 @@ export default function OrdersPanel() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>{t('op.title')}</h1>
-        {active.length > 0 && (
-          <div className={styles.activeBadge}>{t('op.activeBadge', { n: active.length })}</div>
-        )}
-      </header>
+      <AppHeader
+        flush
+        onMenuOpen={onMenuOpen}
+        title={t('op.title')}
+        action={active.length > 0
+          ? <div className={styles.activeBadge}>{t('op.activeBadge', { n: active.length })}</div>
+          : null}
+      />
 
       {/* Чийт Код е отгоре: там поръчката има час за взимане и чака кухнята.
           Вижда се само от собственика — за всеки друг компонентът е празен. */}

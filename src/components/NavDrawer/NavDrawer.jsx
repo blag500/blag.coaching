@@ -209,6 +209,8 @@ const COACH_SECTIONS = [
   {
     labelKey: 'drawer.section.myTracking',
     tabs: [
+      // Долната лента на треньора започва с клиентите; неговият ден е тук.
+      { id: 'today',      key: 'nav.today',         Icon: MyDayIcon     },
       { id: 'nutrition',  key: 'nav.nutrition',     Icon: NutritionIcon },
       { id: 'compliance', key: 'nav.habits',        Icon: HabitsIcon    },
       { id: 'training',   key: 'nav.training_long', Icon: TrainingIcon  },

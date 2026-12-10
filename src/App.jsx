@@ -92,6 +92,10 @@ const Tasks = lazy(() => import('./components/Tasks/Tasks'))
    се отваря, за да се впише нещо, и първото, което човек вижда, е какво
    следва. Потокът остава втори — място, където се ходи, не откъдето се тръгва. */
 const NAV_ORDER = ['today', 'feed', 'nutrition', 'training', 'profile']
+/* Треньорът отваря приложението заради клиентите си, не заради своя ден
+   (10.12.2026, Р27): първият му раздел е списъкът с тях. Неговото „Днес“ е в
+   менюто, при „Моето проследяване“. */
+const COACH_NAV = ['clients', 'feed', 'nutrition', 'training', 'profile']
 
 /* Кои раздели може да отвори кратък път от иконата. Отделен списък, а не
    ключовете на `pages`: там стоят и страници, които нямат смисъл като вход —
@@ -210,6 +214,22 @@ function AppShell() {
      къде е било в мига на натискането. */
   const [botFrom, setBotFrom] = useState(null)
 
+  const navOrder = profile?.role === 'coach' ? COACH_NAV : NAV_ORDER
+
+  /* Треньорът каца при клиентите. Ролята идва с профила, тоест след първото
+     рисуване — затова е стъпка след него, веднъж, и само ако адресът не е
+     поискал друго (?tab=, споделена снимка). */
+  const landed = useRef(false)
+  useEffect(() => {
+    if (landed.current || !profile) return
+    landed.current = true
+    const q = new URLSearchParams(window.location.search)
+    if (profile.role === 'coach' && !q.get('tab') && q.get('share') !== '1') {
+      setSlideDir('none')
+      setActiveTab(t => (t === 'today' ? 'clients' : t))
+    }
+  }, [profile?.id, profile?.role])
+
   function navigate(newTab, { instant = false, peer = null, from = null } = {}) {
     if (newTab === 'chat') setChatPeer(peer)
     /* Чекмеджето и балончето искат едно и също нещо — само че ботът не е
@@ -219,8 +239,8 @@ function AppShell() {
     // animation would show the same move twice.
     if (instant) { setSlideDir('none'); setActiveTab(newTab); return }
 
-    const prevIdx = NAV_ORDER.indexOf(activeTab)
-    const newIdx  = NAV_ORDER.indexOf(newTab)
+    const prevIdx = navOrder.indexOf(activeTab)
+    const newIdx  = navOrder.indexOf(newTab)
     if (prevIdx !== -1 && newIdx !== -1 && prevIdx !== newIdx) {
       /* И двете са в лентата — значи страницата може да пропътува разстоянието
          вместо да изплува на място. Същият ход като при суайп, само че бутнат
@@ -433,8 +453,8 @@ function AppShell() {
       training:   <Training onMenuOpen={openMenu} onNavigate={navigate} />,
       recovery:   <Recovery onMenuOpen={openMenu} />,
       profile:    <Profile onMenuOpen={openMenu} onNavigate={navigate} />,
-      clients:    <CoachPanel />,
-      coachday:   <CoachMyDay />,
+      clients:    <CoachPanel onMenuOpen={openMenu} />,
+      coachday:   <CoachMyDay onMenuOpen={openMenu} />,
       explore:    <Explore onMenuOpen={openMenu} />,
       calendar:   <TrainingCalendar onMenuOpen={openMenu} />,
       /* Заготовките за заместване на упражнение в дневника. */
@@ -450,8 +470,8 @@ function AppShell() {
       checkin:    <CheckinPage onBack={() => setActiveTab(cameFrom.current)} />,
       posing:       <PosingPage onMenuOpen={openMenu} />,
       supplements:  <SupplementsPage onMenuOpen={openMenu} />,
-      shop:         isCoach ? <ShopPage initialOrderSuccess={!!orderSuccessId} /> : null,
-      orders:       <OrdersPanel />,
+      shop:         isCoach ? <ShopPage initialOrderSuccess={!!orderSuccessId} onMenuOpen={openMenu} /> : null,
+      orders:       <OrdersPanel onMenuOpen={openMenu} />,
     }
 
     return (
@@ -482,10 +502,13 @@ function AppShell() {
         <main className={styles.content}>
           <SwipePager
             ref={pagerRef}
-            order={NAV_ORDER}
+            order={navOrder}
             active={activeTab}
             onChange={navigate}
-            enabled={!drawerOpen && NAV_ORDER.includes(activeTab)}
+            /* При клиентите плъзгането настрани е изключено: картонът на
+               клиент има свои ленти и графики, които се плъзгат, и замах по
+               тях не бива да сменя раздела. */
+            enabled={!drawerOpen && navOrder.includes(activeTab) && activeTab !== 'clients'}
             onEdgePull={setDrawerDrag}
             onEdgeEnd={shouldOpen => { setDrawerDrag(null); setDrawerOpen(shouldOpen) }}
             /* Предпазителят е около една страница, не около приложението:
@@ -513,6 +536,7 @@ function AppShell() {
           <BottomNav
             activeTab={activeTab}
             onTabChange={navigate}
+            isCoach={isCoach}
           />
         )}
       </div>

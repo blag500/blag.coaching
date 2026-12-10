@@ -702,3 +702,17 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+
+/* Иска внимание: мълчи от дни или е писал. Цветът на акцента, не червено —
+   това е подсказка към кого да се обърнеш, не грешка на клиента. */
+.activeAttn {
+  color: var(--accent);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+/* Редът под заглавието: колко са одобрени и колко чакат. */
+.summary {
+  padding: 0 20px 14px;
+  border-bottom: 1px solid var(--border);
+}

@@ -7,6 +7,7 @@ import { useSettings } from '../../contexts/SettingsContext'
 import { loc } from '../../utils/locale'
 import Pictogram from '../Pictogram/Pictogram'
 import { localISO } from '../../utils/date'
+import AppHeader from '../AppHeader/AppHeader'
 
 const TODAY = localISO()
 
@@ -14,7 +15,7 @@ function todayLabel() {
   return new Date().toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' })
 }
 
-export default function CoachMyDay() {
+export default function CoachMyDay({ onMenuOpen }) {
   const { t } = useSettings()
   const { user } = useAuth()
   const { habits, checked, toggle } = useHabitsToday()
@@ -57,10 +58,7 @@ export default function CoachMyDay() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>{t('cmd.title')}</h1>
-        <p className={styles.subtitle}>{todayLabel()}</p>
-      </header>
+      <AppHeader flush onMenuOpen={onMenuOpen} eyebrow={todayLabel()} title={t('cmd.title')} />
 
       {/* Training toggle */}
       <section className={styles.card}>
