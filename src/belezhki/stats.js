@@ -62,7 +62,11 @@ export function stats(notes, areas, now = new Date()) {
   const added7 = all.filter((n) => inDay(n.created_at, addDays(t0, -6), t1)).length
 
   const weekAgo = addDays(t0, -6)
-  const areaRows = [...areas, { id: null, label: 'Без област', color: 'var(--ink-3)' }].map((a) => ({
+  // стойност в area, която не е сред областите (писал я е Claude) — със своето име
+  const known = new Set(areas.map((a) => a.id))
+  const extra = [...new Set(all.map((n) => n.area).filter((id) => id && !known.has(id)))]
+    .map((id) => ({ id, label: id, color: '#8A90A0' }))
+  const areaRows = [...areas, ...extra, { id: null, label: 'Без област', color: 'var(--ink-3)' }].map((a) => ({
     ...a,
     open: live.filter((n) => (n.area || null) === a.id).length,
     late: late.filter((n) => (n.area || null) === a.id).length,

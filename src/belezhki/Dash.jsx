@@ -1,8 +1,9 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Ring } from '../tablo/Charts/Charts.jsx'
 import { quick, whenLabel } from './when'
 import { countdown, stats } from './stats'
-import { AREAS, areaOf, Card, Clock, Linked, PushHint } from './Notes.jsx'
+import { AreasSheet, Card, Clock, Linked, PushHint } from './Notes.jsx'
+import { findArea, useAreas } from './areas'
 import styles from './Dash.module.css'
 
 /* Таблото на бележките (11.12): какво е сега, какво идва, как вървиш.
@@ -14,8 +15,10 @@ import styles from './Dash.module.css'
 
 const WD = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']
 
-export default function Dash({ notes, now, act, go, push }) {
-  const s = useMemo(() => stats(notes, AREAS, now), [notes, now])
+export default function Dash({ notes, now, act, go, push, onReload }) {
+  const { areas } = useAreas()
+  const [manage, setManage] = useState(false)
+  const s = useMemo(() => stats(notes, areas, now), [notes, areas, now])
   if (notes === null) return <p className={styles.empty}>Зарежда…</p>
 
   const todayShare = s.today.total ? s.today.done / s.today.total : 0
@@ -75,10 +78,14 @@ export default function Dash({ notes, now, act, go, push }) {
         </div>
       </section>
 
-      {s.areas.length > 0 && (
-        <section className={styles.panel} aria-label="Области">
-          <h2 className={styles.h}>Области</h2>
-          <ul className={styles.areas}>
+      {manage && <AreasSheet onClose={() => setManage(false)} onChanged={onReload} />}
+      <section className={styles.panel} aria-label="Области">
+          <div className={styles.hRow}>
+            <h2 className={styles.h}>Области</h2>
+            <button type="button" className={styles.hBtn} onClick={() => setManage(true)}>Нагласи</button>
+          </div>
+          {s.areas.length === 0 && <p className={styles.hNote}>Още няма бележки по области.</p>}
+          {s.areas.length > 0 && <ul className={styles.areas}>
             {s.areas.map((a) => {
               const max = Math.max(...s.areas.map((x) => x.open), 1)
               return (
@@ -95,9 +102,8 @@ export default function Dash({ notes, now, act, go, push }) {
                 </li>
               )
             })}
-          </ul>
-        </section>
-      )}
+          </ul>}
+      </section>
 
       <section className={styles.panel} aria-label="Темпо">
         <div className={styles.hRow}>
@@ -136,6 +142,7 @@ export default function Dash({ notes, now, act, go, push }) {
 
 /* Голямата плочка: закъснялото първо, иначе следващото. */
 function Now({ s, now, act, go }) {
+  const { areas } = useAreas()
   const n = s.next
   if (!n) {
     return (
@@ -147,7 +154,7 @@ function Now({ s, now, act, go }) {
     )
   }
   const late = new Date(n.remind_at) <= now
-  const a = areaOf(n.area)
+  const a = findArea(areas, n.area)
   return (
     <section className={styles.now} data-tone={late ? 'bad' : 'next'} aria-label="Сега">
       <div className={styles.nowTop}>

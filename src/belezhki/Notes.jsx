@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
 import { parseWhen, quick, whenLabel } from './when'
 import { applyFilter, FILTERS, isLate } from './stats'
+import { findArea, PALETTE, useAreas } from './areas'
 import styles from './Notes.module.css'
 
 /* Бележки (150, /belezhki/): личният план — отделно от таблото, което е за
@@ -13,17 +15,8 @@ import styles from './Notes.module.css'
  * в Agenda.jsx, рамката с долната лента — в App.jsx. Пише и Claude
  * (by_claude), когато в чата кажеш „запиши ми“. */
 
-// Личните области — работата си е в таблото.
-export const AREAS = [
-  { id: 'si', label: 'Си', color: '#FF7A70' },
-  { id: 'body', label: 'Тяло', color: '#5AB8FF' },
-  { id: 'home', label: 'Дом', color: '#4CC38A' },
-  { id: 'moto', label: 'Мотор', color: '#F29A4A' },
-  { id: 'money', label: 'Пари', color: '#F2B45A' },
-  { id: 'study', label: 'Учене', color: '#A594FF' },
-  { id: 'life', label: 'Друго', color: '#8A90A0' },
-]
-export const areaOf = (id) => AREAS.find((a) => a.id === id)
+// Областите са в areas.js: седем вградени + добавените от теб.
+export { BUILTIN as AREAS } from './areas'
 export const QUICK = [
   { id: 'hour', label: 'След час' },
   { id: 'tonight', label: 'Довечера' },
@@ -236,14 +229,7 @@ export function Capture({ onAdd, inputRef, onDone, autoArea = null, compact = fa
             <button key={q.id} type="button" className={styles.chip} onClick={() => setPick(quick(q.id))}>{q.label}</button>
           ))}
         </div>
-        <div className={styles.chipRow}>
-          {AREAS.map((a) => (
-            <button key={a.id} type="button" className={styles.chip} aria-pressed={area === a.id}
-              onClick={() => setArea(area === a.id ? null : a.id)}>
-              <i style={{ background: a.color }} />{a.label}
-            </button>
-          ))}
-        </div>
+        <AreaPicker value={area} onChange={setArea} />
         <button type="submit" className={styles.save} disabled={!text.trim()}>Запиши</button>
       </div>
     </form>
@@ -254,7 +240,8 @@ export function Capture({ onAdd, inputRef, onDone, autoArea = null, compact = fa
 const SWIPE = 84
 
 export function Card({ n, now, onOpen, onDone, onSnooze, hang }) {
-  const a = areaOf(n.area)
+  const { areas } = useAreas()
+  const a = findArea(areas, n.area)
   const list = Array.isArray(n.checklist) ? n.checklist : []
   const doneN = list.filter((c) => c.done).length
   const late = isLate(n, now)
@@ -351,11 +338,13 @@ export function Group({ title, rows, now, act, empty, tone }) {
 }
 
 /* ── Изгледът „Всички“: търсене, области, филтри ─────────────────────────── */
-export function AllView({ notes, now, act, filter, setFilter }) {
+export function AllView({ notes, now, act, filter, setFilter, onReload }) {
   const [q, setQ] = useState('')
   const kind = filter.kind || 'all'
   const rows = useMemo(() => applyFilter(notes, filter, now, q), [notes, filter, now, q])
-  const used = AREAS.filter((a) => (notes || []).some((n) => n.area === a.id))
+  const { areas } = useAreas()
+  const [manage, setManage] = useState(false)
+  const used = areas.filter((a) => (notes || []).some((n) => n.area === a.id))
   const title = filter.kind === 'day'
     ? new Date(`${filter.day}T12:00`).toLocaleDateString('bg-BG', { weekday: 'long', day: 'numeric', month: 'long' })
     : null
@@ -385,7 +374,7 @@ export function AllView({ notes, now, act, filter, setFilter }) {
             onClick={() => setFilter({ kind: f.id })}>{f.label}</button>
         ))}
       </div>
-      {used.length > 0 && (
+      {(
         <div className={styles.filters} role="tablist" aria-label="Област">
           {used.map((a) => (
             <button key={a.id} type="button" role="tab" aria-selected={filter.area === a.id}
@@ -393,8 +382,10 @@ export function AllView({ notes, now, act, filter, setFilter }) {
               <i style={{ background: a.color }} />{a.label}
             </button>
           ))}
+          <button type="button" onClick={() => setManage(true)}>Области…</button>
         </div>
       )}
+      {manage && <AreasSheet onClose={() => setManage(false)} onChanged={onReload} />}
 
       {title && (
         <div className={styles.dayHead}>
@@ -533,14 +524,7 @@ export function Editor({ n, onSave, onDelete, onClose }) {
 
         <section className={styles.block} aria-label="Област">
           <h3>Област</h3>
-          <div className={styles.chipRow}>
-            {AREAS.map((a) => (
-              <button key={a.id} type="button" className={styles.chip} aria-pressed={n.area === a.id}
-                onClick={() => onSave(n.id, { area: n.area === a.id ? null : a.id })}>
-                <i style={{ background: a.color }} />{a.label}
-              </button>
-            ))}
-          </div>
+          <AreaPicker wrap value={n.area} onChange={(id) => onSave(n.id, { area: id })} />
         </section>
 
         <div className={styles.sheetFoot}>
@@ -554,6 +538,111 @@ export function Editor({ n, onSave, onDelete, onClose }) {
         </div>
       </div>
     </div>
+  )
+}
+
+/* ── Областите: избор, „+ Нова“ и листът за нагласяне ─────────────────── */
+export function AreaPicker({ value, onChange, wrap }) {
+  const { areas, add } = useAreas()
+  const [making, setMaking] = useState(false)
+  const unknown = value && !areas.some((a) => a.id === value) ? [findArea(areas, value)] : []
+  if (making) {
+    return <NewArea onCancel={() => setMaking(false)} onMake={(label, color) => { const r = add(label, color); onChange(r.id); setMaking(false) }} />
+  }
+  return (
+    <div className={styles.chipRow} data-wrap={wrap || undefined}>
+      {[...areas, ...unknown].map((a) => (
+        <button key={a.id} type="button" className={styles.chip} aria-pressed={value === a.id}
+          onClick={() => onChange(value === a.id ? null : a.id)}>
+          <i style={{ background: a.color }} />{a.label}
+        </button>
+      ))}
+      <button type="button" className={styles.chipAdd} onClick={() => setMaking(true)}>+ Нова</button>
+    </div>
+  )
+}
+
+function NewArea({ onMake, onCancel, initial }) {
+  const { areas } = useAreas()
+  const [label, setLabel] = useState(initial?.label || '')
+  const free = PALETTE.find((c) => !areas.some((a) => a.color.toLowerCase() === c.toLowerCase())) || PALETTE[0]
+  const [color, setColor] = useState(initial?.color || free)
+  const ref = useRef(null)
+  useEffect(() => { ref.current?.focus() }, [])
+  const clash = !initial && areas.some((a) => a.label.toLowerCase() === label.trim().toLowerCase())
+  function submit(e) {
+    e.preventDefault(); e.stopPropagation()
+    if (!label.trim() || clash) return
+    onMake(label, color)
+  }
+  return (
+    <div className={styles.newArea} role="group" aria-label="Нова област">
+      <div className={styles.newRow}>
+        <i className={styles.newDot} style={{ background: color }} />
+        <input ref={ref} value={label} maxLength={24} onChange={(e) => setLabel(e.target.value)} placeholder="Име на областта"
+          aria-label="Име на областта" enterKeyHint="done"
+          onKeyDown={(e) => { if (e.key === 'Enter') submit(e); if (e.key === 'Escape') { e.stopPropagation(); onCancel() } }} />
+      </div>
+      <div className={styles.swatches} role="radiogroup" aria-label="Цвят">
+        {PALETTE.map((c) => (
+          <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} style={{ background: c }} onClick={() => setColor(c)} />
+        ))}
+      </div>
+      {clash && <p className={styles.small}>Вече има такава.</p>}
+      <div className={styles.newRow}>
+        <button type="button" className={styles.ghost} onClick={onCancel}>Отказ</button>
+        <button type="button" className={styles.save} disabled={!label.trim() || clash} onClick={submit}>{initial ? 'Запази' : 'Добави'}</button>
+      </div>
+    </div>
+  )
+}
+
+export function AreasSheet({ onClose, onChanged }) {
+  const { areas, custom, add, update, remove, remote } = useAreas()
+  const [edit, setEdit] = useState(null)   // id | 'new'
+  const [sure, setSure] = useState(null)
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
+  return createPortal(
+    <div className={styles.scrim} onClick={onClose}>
+      <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="Области" onClick={(e) => e.stopPropagation()}>
+        <div className={styles.grab} aria-hidden="true" />
+        <div className={styles.sheetTop}>
+          <h2 className={styles.sheetH}>Области</h2>
+          <button type="button" className={styles.save} onClick={onClose}>Готово</button>
+        </div>
+        <ul className={styles.areaList}>
+          {areas.filter((a) => !custom.some((c) => c.id === a.id)).map((a) => (
+            <li key={a.id}><i style={{ background: a.color }} /><span>{a.label}</span><em>вградена</em></li>
+          ))}
+          {custom.map((a) => (edit === a.id ? (
+            <li key={a.id} className={styles.areaEdit}>
+              <NewArea initial={a} onCancel={() => setEdit(null)} onMake={(label, color) => { update(a.id, { label: label.trim().slice(0, 24), color }); setEdit(null) }} />
+            </li>
+          ) : (
+            <li key={a.id}>
+              <i style={{ background: a.color }} /><span>{a.label}</span>
+              <button type="button" className={styles.ghost} onClick={() => setEdit(a.id)}>Промени</button>
+              <button type="button" className={styles.danger} onClick={async () => {
+                if (sure !== a.id) { setSure(a.id); return }
+                await remove(a.id); setSure(null); onChanged?.()
+              }}>{sure === a.id ? 'Сигурно?' : 'Изтрий'}</button>
+            </li>
+          )))}
+        </ul>
+        {edit === 'new'
+          ? <NewArea onCancel={() => setEdit(null)} onMake={(label, color) => { add(label, color); setEdit(null) }} />
+          : <button type="button" className={styles.chipAdd} onClick={() => setEdit('new')}>+ Нова област</button>}
+        <p className={styles.small}>
+          Изтрита област оставя бележките си без област.
+          {remote === false && ' Засега се пазят само на този телефон.'}
+        </p>
+      </div>
+    </div>,
+    document.body,
   )
 }
 

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
 import { AllView, Capture, Editor, useNotes, usePush } from './Notes.jsx'
 import { isLate } from './stats'
+import { AreasContext, useAreaStore } from './areas'
 import Dash from './Dash.jsx'
 import Agenda from './Agenda.jsx'
 import Floaters from './Floaters.jsx'
@@ -62,6 +63,7 @@ function Board() {
   const data = useNotes()
   const { notes, msg, load, save, remove, setDone, snooze, toast, setToast } = data
   const push = usePush()
+  const areaStore = useAreaStore()
   const [tab, setTab] = useState(() => localStorage.getItem('belezhki_tab') || 'dash')
   const [filter, setFilter] = useState({ kind: 'all' })
   const [openId, setOpenId] = useState(noteFromHash)
@@ -122,7 +124,7 @@ function Board() {
   }
 
   return (
-    <>
+    <AreasContext.Provider value={areaStore}>
       <Floaters />
       <main className={styles.page}>
         <header className={styles.header}>
@@ -137,9 +139,9 @@ function Board() {
 
         {msg && <p className={styles.msg} role="status">{msg}</p>}
 
-        {tab === 'dash' && <Dash notes={notes} now={now} act={act} go={go} push={push} />}
+        {tab === 'dash' && <Dash notes={notes} now={now} act={act} go={go} push={push} onReload={load} />}
         {tab === 'agenda' && <Agenda notes={notes} now={now} act={act} go={go} />}
-        {tab === 'all' && <AllView notes={notes} now={now} act={act} filter={filter} setFilter={setFilter} />}
+        {tab === 'all' && <AllView notes={notes} now={now} act={act} filter={filter} setFilter={setFilter} onReload={load} />}
       </main>
 
       <nav className={d.nav} aria-label="Изгледи">
@@ -180,6 +182,6 @@ function Board() {
         <Editor key={current.id} n={current} onSave={save} onDelete={(id) => { open(null); remove(id) }} onClose={() => open(null)} />,
         document.body,
       )}
-    </>
+    </AreasContext.Provider>
   )
 }

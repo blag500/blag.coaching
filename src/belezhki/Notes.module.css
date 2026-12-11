@@ -366,3 +366,63 @@
 }
 .capture[data-compact] .chipRow::-webkit-scrollbar { display: none; }
 .capture[data-compact] .chip, .capture[data-compact] .whenOn { flex: none; }
+
+/* ── Областите ── */
+.chipAdd {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-pill);
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.sheet > .chipAdd { align-self: flex-start; }
+.capture[data-compact] .chipRow[data-wrap] { flex-wrap: wrap; }
+.newArea {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--sunken);
+}
+.newRow { display: flex; align-items: center; gap: 10px; }
+.newRow:last-child { justify-content: flex-end; }
+.newRow input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  color: var(--ink);
+  font: 500 16px var(--font);
+  outline: 0;
+}
+.newRow input:focus { border-color: var(--select); }
+.newDot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatches button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.swatches button[aria-checked='true'] { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--sunken); }
+.sheetH { margin: 0 auto 0 0; font-size: 18px; font-weight: 700; align-self: center; }
+.areaList { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.areaList li { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
+.areaList li > i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.areaList li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.areaList li > em { font-style: normal; font-size: 12px; color: var(--ink-3); }
+.areaList li.areaEdit { display: block; }
