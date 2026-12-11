@@ -215,7 +215,7 @@
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
 }
-.navIn { display: grid; grid-template-columns: 1fr 1fr 72px 1fr 1fr; align-items: center; width: 100%; max-width: 520px; }
+.navIn { display: grid; grid-template-columns: 1fr 1fr 1fr 64px 1fr 1fr; align-items: center; width: 100%; max-width: 560px; }
 .tab {
   display: flex;
   flex-direction: column;

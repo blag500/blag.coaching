@@ -19,7 +19,23 @@
 }
 .greet { margin: 0; font-size: 13px; color: var(--ink-2); }
 .title { margin: 2px 0 0; font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
-.date { font-size: 13px; color: var(--ink-2); padding-bottom: 4px; }
+.date { font-size: 13px; color: var(--ink-2); }
+.headR { display: flex; align-items: center; gap: 8px; padding-bottom: 2px; }
+.reload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.reload:active { background: var(--card-hi); }
+/* „Пари“ е разделът от таблото — той си носи ширината; тук само го центрираме */
+.money { max-width: 760px; margin: 0 auto; }
 .date::first-letter { text-transform: uppercase; }
 .center {
   display: flex;

@@ -7,15 +7,19 @@ import { AreasContext, useAreaStore } from './areas'
 import Dash from './Dash.jsx'
 import Agenda from './Agenda.jsx'
 import Floaters from './Floaters.jsx'
+import Recipes, { useRecipes } from './Recipes.jsx'
+import Money from '../tablo/TabloApp/Money.jsx'
 import styles from './App.module.css'
 import d from './Dash.module.css'
 
 /* Бележките като табло за телефона (11.12.2026).
  *
- * Три изгледа под долната лента — Табло (какво е сега и как вървиш), Агенда
- * (всичко с час, по дни), Всички (търсене и филтри) — и „+“ по средата, което
- * отваря полето за записване над клавиатурата. Изгледът се помни; отворената
- * бележка е в адреса (#notes/<id>), за да я отваря известието. */
+ * Пет изгледа под долната лента — Табло (какво е сега и как вървиш), Агенда
+ * (всичко с час, по дни), Всички (търсене и филтри), Рецепти (идеи какво да
+ * ядем, Recipes.jsx) и Пари (разделът от таблото, Money.jsx) — и „+“ по
+ * средата: в рецептите отваря нова рецепта, другаде полето за записване над
+ * клавиатурата. Изгледът се помни; отворената бележка е в адреса
+ * (#notes/<id>), за да я отваря известието. */
 
 function greeting(t) {
   const h = t.getHours()
@@ -24,10 +28,12 @@ function greeting(t) {
 const TABS = [
   { id: 'dash', label: 'Табло', icon: 'M4 13h6V4H4zm10 7h6v-9h-6zM4 20h6v-4H4zm10-11h6V4h-6z' },
   { id: 'agenda', label: 'Агенда', icon: 'M7 3v3m10-3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm3 7h3m-3 4h6' },
-  null, // „+“
   { id: 'all', label: 'Всички', icon: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01' },
-  { id: 'reload', label: 'Опресни', icon: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7' },
+  null, // „+“
+  { id: 'recipes', label: 'Рецепти', icon: 'M5 11h14a7 7 0 0 1-14 0zm3-4c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5M9 21h6' },
+  { id: 'money', label: 'Пари', icon: 'M3 7h18v10H3zm9 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM6 10v4m12-4v4' },
 ]
+const TITLES = { dash: 'Днес', agenda: 'Агенда', all: 'Бележки', recipes: 'Рецепти', money: 'Пари' }
 const noteFromHash = () => (location.hash.match(/^#notes\/(.+)$/) || [])[1] || null
 
 export default function App() {
@@ -70,6 +76,9 @@ function Board() {
   const [adding, setAdding] = useState(false)
   const [now, setNow] = useState(() => new Date())
   const capRef = useRef(null)
+  const recipes = useRecipes(data.say)
+  const [recipeId, setRecipeId] = useState(null)
+  const [editingRecipe, setEditingRecipe] = useState(null)
 
   useEffect(() => { localStorage.setItem('belezhki_tab', tab) }, [tab])
   // при връщане в приложението — свежо (Claude може да е писал) и часовете се преброяват
@@ -117,7 +126,7 @@ function Board() {
   const late = (notes || []).filter((n) => isLate(n, now)).length
 
   function pressTab(id) {
-    if (id === 'reload') { location.reload(); return }
+    if (id === 'recipes' && tab === 'recipes') recipes.load()
     if (id === 'all' && tab !== 'all') setFilter({ kind: 'all' })
     if (id === tab) window.scrollTo({ top: 0, behavior: 'smooth' })
     setTab(id)
@@ -130,11 +139,16 @@ function Board() {
         <header className={styles.header}>
           <div>
             <p className={styles.greet}>{greeting(now)}</p>
-            <h1 className={styles.title}>{tab === 'agenda' ? 'Агенда' : tab === 'all' ? 'Бележки' : 'Днес'}</h1>
+            <h1 className={styles.title}>{TITLES[tab] || 'Днес'}</h1>
           </div>
-          <span className={styles.date}>
-            {now.toLocaleDateString('bg-BG', { weekday: 'long', day: 'numeric', month: 'long' })}
-          </span>
+          <div className={styles.headR}>
+            <span className={styles.date}>
+              {now.toLocaleDateString('bg-BG', { weekday: 'long', day: 'numeric', month: 'long' })}
+            </span>
+            <button type="button" className={styles.reload} aria-label="Опресни" title="Опресни" onClick={() => location.reload()}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg>
+            </button>
+          </div>
         </header>
 
         {msg && <p className={styles.msg} role="status">{msg}</p>}
@@ -142,6 +156,11 @@ function Board() {
         {tab === 'dash' && <Dash notes={notes} now={now} act={act} go={go} push={push} onReload={load} />}
         {tab === 'agenda' && <Agenda notes={notes} now={now} act={act} go={go} />}
         {tab === 'all' && <AllView notes={notes} now={now} act={act} filter={filter} setFilter={setFilter} onReload={load} />}
+        {tab === 'recipes' && (
+          <Recipes store={recipes} now={now} addNote={data.add} say={data.say}
+            openId={recipeId} setOpenId={setRecipeId} editing={editingRecipe} setEditing={setEditingRecipe} />
+        )}
+        {tab === 'money' && <div className={styles.money}><Money /></div>}
       </main>
 
       <nav className={d.nav} aria-label="Изгледи">
@@ -153,7 +172,8 @@ function Board() {
               {t.id === 'agenda' && late > 0 && <span className={d.badge}>{late}</span>}
             </button>
           ) : (
-            <button key="add" type="button" className={d.fab} aria-label="Нова бележка" onClick={() => setAdding(true)}>
+            <button key="add" type="button" className={d.fab} aria-label={tab === 'recipes' ? 'Нова рецепта' : 'Нова бележка'}
+              onClick={() => (tab === 'recipes' ? setEditingRecipe('new') : setAdding(true))}>
               <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             </button>
           )))}
@@ -172,7 +192,7 @@ function Board() {
           <div className={d.capSheet} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Нова бележка">
             <Capture compact inputRef={capRef} onAdd={data.add}
               onDone={() => { setAdding(false); data.say('Записано') }}
-              autoArea={tab === 'all' && filter.area ? filter.area : null} />
+              autoArea={tab === 'all' && filter.area ? filter.area : tab === 'money' ? 'money' : null} />
           </div>
         </div>,
         document.body,

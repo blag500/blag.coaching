@@ -9,14 +9,16 @@ import { signIn } from './harness.js'
 
 const H = 3600e3
 const iso = (ms) => new Date(Date.now() + ms).toISOString()
+// „по-късно днес“, но никога след полунощ — иначе вечер пускът мести бележката в „Утре“
+const soon = (h) => { const end = new Date(); end.setHours(23, 50, 0, 0); return new Date(Math.min(Date.now() + h * H, Math.max(Date.now() + 5 * 60e3, end.getTime()))).toISOString() }
 const at = (dayOff, h, m = 0) => { const x = new Date(); x.setDate(x.getDate() + dayOff); x.setHours(h, m, 0, 0); return x.toISOString() }
 const row = (o) => ({ body: '', checklist: [], area: null, pinned: false, done: false, done_at: null, remind_at: null, reminded_at: null, by_claude: false, created_at: iso(-3 * 24 * H), updated_at: iso(-H), ...o })
 
 function seed() {
   return [
     row({ id: 'n1', title: 'Обади се на Yellow Door', area: 'si', remind_at: iso(-2 * H) }),
-    row({ id: 'n2', title: 'Тренировка — гръб', area: 'body', remind_at: iso(3 * H) }),
-    row({ id: 'n3', title: 'Плати тока', area: 'money', remind_at: iso(5 * H), checklist: [{ t: 'ЧЕЗ', done: true }, { t: 'Вода', done: false }] }),
+    row({ id: 'n2', title: 'Тренировка — гръб', area: 'body', remind_at: soon(3) }),
+    row({ id: 'n3', title: 'Плати тока', area: 'money', remind_at: soon(5), checklist: [{ t: 'ЧЕЗ', done: true }, { t: 'Вода', done: false }] }),
     row({ id: 'n4', title: 'Смяна на маслото', area: 'moto', remind_at: at(1, 9) }),
     row({ id: 'n5', title: 'Курсовата — карта на Самоков', area: 'study', remind_at: at(3, 18) }),
     row({ id: 'n6', title: 'Подарък за рождения ден', area: 'si', remind_at: at(10, 10) }),
@@ -30,9 +32,23 @@ function seed() {
   ]
 }
 
+const P = (kcal, protein, carbs, fat) => ({ kcal, protein, carbs, fat })
+const rec = (o) => ({ author: null, url: null, photo: null, prep_min: null, servings: 1, ingredients: [], steps: [], macros: null, tags: [], notes: null, fav: false, cooked: 0, cooked_at: null, by_claude: false, created_at: iso(-9 * 24 * H), updated_at: iso(-H), ...o })
+function recipes() {
+  return [
+    rec({ id: 'r1', title: 'Телешки боул', kind: 'main', source: 'cheatcode', photo: '/cheatcode/kayma.jpg', prep_min: 25, fav: true,
+      ingredients: [{ name: 'Телешка кайма', qty: 250, unit: 'г', note: 'сурова', per100: P(156, 22.51, 0.5, 6.96) }, { name: 'Ориз', qty: 100, unit: 'г', per100: P(339, 8.5, 75, 0) }, { name: 'Подправки', qty: 0, unit: 'на вкус' }],
+      steps: ['Сваряваш ориза.', 'Запържваш каймата без олио.'] }),
+    rec({ id: 'r2', title: 'Анаболно кремче', kind: 'breakfast', source: 'cheatcode', photo: '/cheatcode/yagodi.jpg', prep_min: 7,
+      ingredients: [{ name: 'Овесени трици', qty: 100, unit: 'г', per100: P(246, 17.3, 66.2, 7) }, { name: 'Какао', qty: 20, unit: 'г', per100: P(228, 19.6, 57.9, 13.7) }] }),
+    rec({ id: 'r3', title: 'Палачинки с банан', kind: 'breakfast', source: 'own', cooked: 2, cooked_at: iso(-20 * 24 * H) }),
+    rec({ id: 'r4', title: 'Мусака на мама', kind: 'main', source: 'other', author: 'мама', macros: P(520, 28, 40, 26) }),
+  ]
+}
+
 test.describe('бележките', () => {
   test.beforeEach(async ({ page }) => {
-    await signIn(page, { tables: { tablo_notes: seed(), tablo_push: [] } })
+    await signIn(page, { tables: { tablo_notes: seed(), tablo_push: [], tablo_recipes: recipes(), tablo_money: [] } })
   })
 
   test('таблото, агендата и списъкът', async ({ page }) => {
@@ -89,6 +105,8 @@ test.describe('бележките', () => {
     await page.goto('/belezhki/')
     await page.getByRole('navigation').getByRole('button', { name: /Агенда/ }).click()
     const card = page.getByRole('region', { name: 'Утре' }).locator('li').filter({ hasText: 'Смяна на маслото' })
+    // в средата — иначе картата остава под долната лента и жестът пада върху нея
+    await card.evaluate((el) => el.scrollIntoView({ block: 'center' }))
     const box = await card.boundingBox()
     const y = box.y + box.height / 2
     await page.mouse.move(box.x + 40, y)
@@ -96,7 +114,8 @@ test.describe('бележките', () => {
     for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + 40 + i * 18, y)
     await page.mouse.up()
     await expect(page.getByRole('status').filter({ hasText: 'Готово' })).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Утре' })).toHaveCount(0)
+    // само картата — вечер „Плати тока“ (сега + 5 ч) също се пада утре
+    await expect(page.getByRole('region', { name: 'Утре' }).locator('li').filter({ hasText: 'Смяна на маслото' })).toHaveCount(0)
   })
 
   test('нова област от „+“ и после в „Нагласи“', async ({ page }) => {
@@ -121,5 +140,64 @@ test.describe('бележките', () => {
     await page.screenshot({ path: 'shots/belezhki-areas.png' })
     await sheet.getByRole('button', { name: 'Готово' }).click()
     await expect(panel).toContainText('Колата')
+  })
+
+  test('рецептите: предложение, порции, пазар и нова рецепта', async ({ page }) => {
+    await page.goto('/belezhki/')
+    await page.getByRole('button', { name: 'Рецепти' }).click()
+    await expect(page.getByRole('heading', { name: 'Рецепти' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Какво да ядем' })).toBeVisible()
+    await page.screenshot({ path: 'shots/belezhki-recipes.png' })
+
+    // филтър по източник и търсене по съставка
+    await page.getByRole('group', { name: 'Откъде' }).getByRole('button', { name: 'Чужди' }).click()
+    await expect(page.getByRole('button', { name: /Мусака на мама/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Палачинки/ })).toHaveCount(0)
+    await page.getByRole('group', { name: 'Откъде' }).getByRole('button', { name: 'Всички' }).click()
+    await page.getByRole('searchbox', { name: 'Търси рецепта' }).fill('кайма')
+    await expect(page.getByRole('list').getByRole('button', { name: /Телешки боул/ })).toBeVisible()
+    await expect(page.getByRole('list').getByRole('button', { name: /Анаболно/ })).toHaveCount(0)
+
+    // листът: порциите мерят съставките и макросите
+    await page.getByRole('list').getByRole('button', { name: /Телешки боул/ }).click()
+    const sheet = page.getByRole('dialog', { name: 'Телешки боул' })
+    await expect(sheet.getByRole('region', { name: 'Макроси' })).toContainText('729')
+    await sheet.getByRole('button', { name: 'Повече порции' }).click()
+    await expect(sheet).toContainText('500 г')
+    await expect(sheet.getByRole('region', { name: 'Макроси' })).toContainText('1458')
+    await page.screenshot({ path: 'shots/belezhki-recipe.png' })
+
+    // „За пазара“ без ориза (имаш го) → бележка със списък
+    await sheet.getByRole('button', { name: /Ориз/ }).click()
+    await sheet.getByRole('button', { name: 'За пазара' }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'за пазара' })).toBeVisible()
+    await sheet.getByRole('button', { name: 'Сготвих го' }).click()
+    await expect(sheet).toContainText('Сготвено 1 път')
+    await sheet.getByRole('button', { name: 'Затвори' }).click()
+
+    // нова рецепта от „+“
+    await page.getByRole('button', { name: 'Нова рецепта' }).click()
+    const ed = page.getByRole('dialog', { name: 'Нова рецепта' })
+    await ed.getByRole('textbox', { name: 'Име' }).fill('Овесена каша с ябълка')
+    await ed.getByRole('button', { name: 'Закуска' }).click()
+    await ed.getByRole('textbox', { name: /Съставки/ }).fill('60 г овесени ядки\n1 бр ябълка, настъргана\n200 мл мляко\nканела')
+    await expect(ed).toContainText('Разчетох 4')
+    await page.screenshot({ path: 'shots/belezhki-recipe-new.png' })
+    await ed.getByRole('button', { name: 'Запиши' }).click()
+    const made = page.getByRole('dialog', { name: 'Овесена каша с ябълка' })
+    await expect(made).toContainText('60 г')
+    await expect(made).toContainText('канела')
+    await made.getByRole('button', { name: 'Затвори' }).click()
+
+    // бележката от пазара е в „Всички“
+    await page.getByRole('navigation', { name: 'Изгледи' }).getByRole('button', { name: 'Всички' }).click()
+    await expect(page.getByText('Пазар: Телешки боул')).toBeVisible()
+  })
+
+  test('парите се отварят от лентата', async ({ page }) => {
+    await page.goto('/belezhki/')
+    await page.getByRole('button', { name: 'Пари' }).click()
+    await expect(page.getByRole('heading', { name: 'Пари' })).toBeVisible()
+    await expect(page.getByText(/Още няма данни|Зарежда/)).toBeVisible()
   })
 })
