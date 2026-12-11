@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../plain.css'
 import '../tablo/tablo.css'
+import './belezhki.css'
 import App from './App.jsx'
 import { setupUpdates } from './update'
 

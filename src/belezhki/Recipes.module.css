@@ -51,7 +51,7 @@
   border: 0;
   background: none;
   color: var(--ink);
-  font: 15px var(--font);
+  font: 16px var(--font);
   outline: 0;
 }
 .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
@@ -343,6 +343,7 @@
 .varFoot { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--ink-3); }
 .varFoot span { margin-right: auto; }
 .varAdd { display: flex; gap: 8px; }
-.varAdd input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--card); color: var(--ink); font: 15px var(--font); outline: 0; }
+.varAdd input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--card); color: var(--ink); font: 16px var(--font); outline: 0; }
 .varAdd input:focus { border-color: var(--select); }
+.varAdd button { flex: none; }
 .varAdd button:disabled { opacity: 0.45; }
