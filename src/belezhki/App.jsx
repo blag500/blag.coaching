@@ -1,23 +1,37 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
-import Notes from './Notes.jsx'
+import { AllView, Capture, Editor, useNotes, usePush } from './Notes.jsx'
+import { isLate } from './stats'
+import Dash from './Dash.jsx'
+import Agenda from './Agenda.jsx'
 import Floaters from './Floaters.jsx'
 import styles from './App.module.css'
+import d from './Dash.module.css'
 
-function greeting(d) {
-  const h = d.getHours()
+/* Бележките като табло за телефона (11.12.2026).
+ *
+ * Три изгледа под долната лента — Табло (какво е сега и как вървиш), Агенда
+ * (всичко с час, по дни), Всички (търсене и филтри) — и „+“ по средата, което
+ * отваря полето за записване над клавиатурата. Изгледът се помни; отворената
+ * бележка е в адреса (#notes/<id>), за да я отваря известието. */
+
+function greeting(t) {
+  const h = t.getHours()
   return h >= 4 && h < 11 ? 'Добро утро' : h >= 11 && h < 18 ? 'Добър ден' : 'Добър вечер'
 }
+const TABS = [
+  { id: 'dash', label: 'Табло', icon: 'M4 13h6V4H4zm10 7h6v-9h-6zM4 20h6v-4H4zm10-11h6V4h-6z' },
+  { id: 'agenda', label: 'Агенда', icon: 'M7 3v3m10-3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm3 7h3m-3 4h6' },
+  null, // „+“
+  { id: 'all', label: 'Всички', icon: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01' },
+  { id: 'reload', label: 'Опресни', icon: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7' },
+]
+const noteFromHash = () => (location.hash.match(/^#notes\/(.+)$/) || [])[1] || null
 
 export default function App() {
   const [state, setState] = useState('loading') // loading | signedOut | denied | ready | error
   const [note, setNote] = useState('')
-  const [clock, setClock] = useState(() => new Date())
-
-  useEffect(() => {
-    const t = setInterval(() => setClock(new Date()), 20000)
-    return () => clearInterval(t)
-  }, [])
 
   useEffect(() => {
     (async () => {
@@ -41,30 +55,116 @@ export default function App() {
       </main>
     )
   }
+  return <Board />
+}
+
+function Board() {
+  const data = useNotes()
+  const { notes, msg, load, save, remove, setDone, snooze, toast, setToast } = data
+  const push = usePush()
+  const [tab, setTab] = useState(() => localStorage.getItem('belezhki_tab') || 'dash')
+  const [filter, setFilter] = useState({ kind: 'all' })
+  const [openId, setOpenId] = useState(noteFromHash)
+  const [adding, setAdding] = useState(false)
+  const [now, setNow] = useState(() => new Date())
+  const capRef = useRef(null)
+
+  useEffect(() => { localStorage.setItem('belezhki_tab', tab) }, [tab])
+  // при връщане в приложението — свежо (Claude може да е писал) и часовете се преброяват
+  useEffect(() => {
+    const onVis = () => { if (document.visibilityState === 'visible') { load(); setNow(new Date()) } }
+    const onHash = () => setOpenId(noteFromHash())
+    const t = setInterval(() => setNow(new Date()), 30000)
+    const r = setInterval(() => { if (document.visibilityState === 'visible' && !/^#notes\/./.test(location.hash)) load() }, 60000)
+    document.addEventListener('visibilitychange', onVis)
+    window.addEventListener('hashchange', onHash)
+    return () => { clearInterval(t); clearInterval(r); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('hashchange', onHash) }
+  }, [load])
+  useEffect(() => {
+    if (!adding) return undefined
+    // фокус в същия жест — иначе iOS не вдига клавиатурата
+    capRef.current?.focus()
+    const onKey = (e) => { if (e.key === 'Escape') setAdding(false) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [adding])
+
+  const open = useCallback((id) => { setOpenId(id); history.replaceState(null, '', id ? `#notes/${id}` : location.pathname) }, [])
+  const go = useCallback((t, f) => {
+    if (f) setFilter(f)
+    setTab(t)
+    window.scrollTo({ top: 0 })
+  }, [])
+  const act = { onOpen: open, onDone: setDone, onSnooze: snooze }
+  const current = (notes || []).find((n) => n.id === openId)
+  const late = (notes || []).filter((n) => isLate(n, now)).length
+
+  function pressTab(id) {
+    if (id === 'reload') { location.reload(); return }
+    if (id === 'all' && tab !== 'all') setFilter({ kind: 'all' })
+    if (id === tab) window.scrollTo({ top: 0, behavior: 'smooth' })
+    setTab(id)
+  }
 
   return (
     <>
-    <Floaters />
-    <main className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.greet}>{greeting(clock)}</p>
-          <h1 className={styles.title}>Бележки</h1>
-        </div>
-        <div className={styles.side}>
+      <Floaters />
+      <main className={styles.page}>
+        <header className={styles.header}>
+          <div>
+            <p className={styles.greet}>{greeting(now)}</p>
+            <h1 className={styles.title}>{tab === 'agenda' ? 'Агенда' : tab === 'all' ? 'Бележки' : 'Днес'}</h1>
+          </div>
           <span className={styles.date}>
-            {clock.toLocaleDateString('bg-BG', { weekday: 'long', day: 'numeric', month: 'long' })}
+            {now.toLocaleDateString('bg-BG', { weekday: 'long', day: 'numeric', month: 'long' })}
           </span>
-          {/* Иконката на началния екран няма „презареди“ — ето го. */}
-          <button type="button" className={styles.refresh} aria-label="Опресни" onClick={() => location.reload()}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />
-            </svg>
-          </button>
+        </header>
+
+        {msg && <p className={styles.msg} role="status">{msg}</p>}
+
+        {tab === 'dash' && <Dash notes={notes} now={now} act={act} go={go} push={push} />}
+        {tab === 'agenda' && <Agenda notes={notes} now={now} act={act} go={go} />}
+        {tab === 'all' && <AllView notes={notes} now={now} act={act} filter={filter} setFilter={setFilter} />}
+      </main>
+
+      <nav className={d.nav} aria-label="Изгледи">
+        <div className={d.navIn}>
+          {TABS.map((t) => (t ? (
+            <button key={t.id} type="button" className={d.tab} aria-current={tab === t.id ? 'page' : undefined} onClick={() => pressTab(t.id)}>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={t.icon} /></svg>
+              {t.label}
+              {t.id === 'agenda' && late > 0 && <span className={d.badge}>{late}</span>}
+            </button>
+          ) : (
+            <button key="add" type="button" className={d.fab} aria-label="Нова бележка" onClick={() => setAdding(true)}>
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+          )))}
         </div>
-      </header>
-      <Notes />
-    </main>
+      </nav>
+
+      {toast && (
+        <div key={toast.key} className={d.toast} role="status">
+          <span>{toast.text}</span>
+          {toast.undo && <button type="button" onClick={() => { toast.undo(); setToast(null) }}>Върни</button>}
+        </div>
+      )}
+
+      {adding && createPortal(
+        <div className={d.capScrim} onClick={() => setAdding(false)}>
+          <div className={d.capSheet} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Нова бележка">
+            <Capture inputRef={capRef} onAdd={data.add}
+              onDone={() => { setAdding(false); data.say('Записано') }}
+              autoArea={tab === 'all' && filter.area ? filter.area : null} />
+          </div>
+        </div>,
+        document.body,
+      )}
+
+      {current && createPortal(
+        <Editor key={current.id} n={current} onSave={save} onDelete={(id) => { open(null); remove(id) }} onClose={() => open(null)} />,
+        document.body,
+      )}
     </>
   )
 }

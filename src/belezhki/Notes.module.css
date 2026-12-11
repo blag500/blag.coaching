@@ -60,6 +60,8 @@
   font-weight: 700;
   cursor: pointer;
 }
+.save:disabled { opacity: 0.4; cursor: default; }
+.capture .save { align-self: flex-end; }
 .save:active { opacity: 0.85; transform: scale(0.97); }
 .ghost {
   min-height: 34px;
@@ -116,17 +118,54 @@
   text-transform: uppercase;
   color: var(--ink-2);
 }
+.groupH[data-tone='bad'] { color: var(--bad); }
 .groupH span { color: var(--ink-3); margin-left: 4px; font-variant-numeric: tabular-nums; }
 .list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 
+.cardWrap { position: relative; border-radius: var(--r-md); }
+/* под картата: какво ще стане при плъзгане — вляво „готово“, вдясно „утре“ */
+.under {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  border-radius: var(--r-md);
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+}
+.cardWrap[data-reveal] .under { opacity: 1; }
+.cardWrap[data-reveal='done'] .under { background: var(--ok-bg); color: var(--ok); }
+.cardWrap[data-reveal='later'] .under { background: var(--select-bg); color: var(--select); }
+.cardWrap[data-reveal='done'] .under span:last-child,
+.cardWrap[data-reveal='later'] .under span:first-child { visibility: hidden; }
+.cardWrap[data-armed][data-reveal='done'] .under { background: var(--ok); color: var(--on-ink); }
+.cardWrap[data-armed][data-reveal='later'] .under { background: var(--select); color: var(--on-ink); }
+
 .card {
+  position: relative;
   display: flex;
   gap: 12px;
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  background: rgba(21, 23, 29, 0.7);
+  background: var(--card);
+  touch-action: pan-y;
+  transition: transform 220ms var(--ease);
 }
+.card[data-dragging] { transition: none; }
+.hang {
+  flex: none;
+  width: 44px;
+  padding-top: 3px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.hang[data-late] { color: var(--warn); }
 .card[data-late] { border-color: rgba(242, 180, 90, 0.45); }
 .card[data-done] .cardTitle { color: var(--ink-3); text-decoration: line-through; }
 
@@ -283,3 +322,33 @@
 .whenRow input { color-scheme: dark; }
 .small { margin: 0; font-size: 12px; color: var(--ink-3); }
 .sheetFoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 6px; border-top: 1px solid var(--line); }
+
+/* ── Изгледът „Всички“ ── */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  color: var(--ink-3);
+}
+.search:focus-within { border-color: var(--select); }
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 16px var(--font);
+}
+.search input::-webkit-search-cancel-button { filter: invert(0.6); }
+.dayHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dayHead h2 { margin: 0; font-size: 18px; font-weight: 700; }
+.dayHead h2::first-letter { text-transform: uppercase; }
+.tip { margin: 8px 2px 0; font-size: 12px; color: var(--ink-3); text-align: center; }
+.grab { width: 36px; height: 4px; margin: -6px auto 0; border-radius: var(--r-pill); background: var(--line-2); flex: none; }
+.block h3 span { color: var(--ink-3); letter-spacing: 0; }

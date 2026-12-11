@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
 import { parseWhen, quick, whenLabel } from './when'
+import { applyFilter, FILTERS, isLate } from './stats'
 import styles from './Notes.module.css'
 
 /* Бележки (150, /belezhki/): личният план — отделно от таблото, което е за
  * работата. Записваш бързо, отмяташ, телефонът напомня.
  *
- * Полето горе приема изречение — ако в него има време („утре в 9 …“), то става
- * напомняне само. Първият ред е заглавието, останалите — текстът. Картата се
- * отваря в лист отдолу: текст, отметки, час, област, закачане. Връзките в
- * текста са живи. Известията идват от tablo-remind през /belezhki/sw.js и
- * отварят #notes/<id>. Пише и Claude (by_claude), когато кажеш „запиши ми“. */
+ * Тук са данните (useNotes) и частите, общи за трите изгледа: картата (с
+ * плъзгане — надясно „готово“, наляво „утре“), листът с цялата бележка,
+ * полето за записване и списъкът „Всички“. Таблото е в Dash.jsx, агендата —
+ * в Agenda.jsx, рамката с долната лента — в App.jsx. Пише и Claude
+ * (by_claude), когато в чата кажеш „запиши ми“. */
 
 // Личните области — работата си е в таблото.
 export const AREAS = [
@@ -23,18 +23,98 @@ export const AREAS = [
   { id: 'study', label: 'Учене', color: '#A594FF' },
   { id: 'life', label: 'Друго', color: '#8A90A0' },
 ]
-const areaOf = (id) => AREAS.find((a) => a.id === id)
-const QUICK = [
+export const areaOf = (id) => AREAS.find((a) => a.id === id)
+export const QUICK = [
   { id: 'hour', label: 'След час' },
   { id: 'tonight', label: 'Довечера' },
   { id: 'tomorrow', label: 'Утре 9:00' },
   { id: 'week', label: 'След седмица' },
 ]
 const VAPID = 'BCPm_aC-y7XxsFPGmfD3HitOSaQu8o7q7iWhKsB3iKMcNpBPFeX72JLD3v-P2EYeiWZFeLmmslC1fBS4PvDWbSc'
+const buzz = () => { try { navigator.vibrate?.(12) } catch { /* няма */ } }
 
 function b64(s) {
   const p = '='.repeat((4 - (s.length % 4)) % 4)
   return Uint8Array.from(atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
+}
+
+/* ── Данните ────────────────────────────────────────────────────────────── */
+export function useNotes() {
+  const [notes, setNotes] = useState(null)
+  const [msg, setMsg] = useState('')
+  const [toast, setToast] = useState(null)   // { text, undo? }
+  const timer = useRef(null)
+
+  const say = useCallback((text, undo) => {
+    clearTimeout(timer.current)
+    setToast({ text, undo, key: Date.now() })
+    timer.current = setTimeout(() => setToast(null), 5000)
+  }, [])
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.from('tablo_notes').select('*')
+      .order('updated_at', { ascending: false }).limit(500)
+    if (error) { setMsg(error.message); return }
+    setMsg('')
+    setNotes(data)
+  }, [])
+
+  const save = useCallback(async (id, patch) => {
+    const stamp = new Date().toISOString()
+    setNotes((all) => (all || []).map((n) => {
+      if (n.id !== id) return n
+      const next = { ...n, ...patch, updated_at: stamp }
+      // Като тригера в базата: отметнато → done_at сега; върнато → празно.
+      if ('done' in patch) next.done_at = patch.done ? (n.done ? n.done_at : stamp) : null
+      if ('remind_at' in patch && patch.remind_at !== n.remind_at) next.reminded_at = null
+      return next
+    }))
+    const { error } = await supabase.from('tablo_notes').update({ ...patch, updated_at: stamp }).eq('id', id)
+    if (error) { setMsg(`Не се записа: ${error.message}`); load() }
+  }, [load])
+
+  const add = useCallback(async (row) => {
+    const stamp = new Date().toISOString()
+    const tmp = { id: crypto.randomUUID(), body: '', checklist: [], pinned: false, done: false, by_claude: false, created_at: stamp, updated_at: stamp, ...row }
+    setNotes((all) => [tmp, ...(all || [])])
+    const { error } = await supabase.from('tablo_notes').insert({ id: tmp.id, ...row })
+    if (error) { setMsg(`Не се записа: ${error.message}`); load(); return null }
+    return tmp
+  }, [load])
+
+  const remove = useCallback(async (id) => {
+    let gone = null
+    setNotes((all) => (all || []).filter((n) => { if (n.id === id) gone = n; return n.id !== id }))
+    const { error } = await supabase.from('tablo_notes').delete().eq('id', id)
+    if (error) { setMsg(`Не се изтри: ${error.message}`); load(); return }
+    if (gone) {
+      const row = gone
+      say('Изтрито', async () => {
+        setNotes((all) => [row, ...(all || [])])
+        const { id: rid, title, body, checklist, area, pinned, done, remind_at: remindAt, by_claude: byClaude, created_at: createdAt } = row
+        const { error: e2 } = await supabase.from('tablo_notes').insert({ id: rid, title, body, checklist, area, pinned, done, remind_at: remindAt, by_claude: byClaude, created_at: createdAt })
+        if (e2) { setMsg(`Не се върна: ${e2.message}`); load() }
+      })
+    }
+  }, [load, say])
+
+  // Отметка и отлагане — с „Върни“ в лентата долу.
+  const setDone = useCallback((n, val) => {
+    buzz()
+    save(n.id, { done: val })
+    say(val ? 'Готово' : 'Върнато', () => save(n.id, { done: !val }))
+  }, [save, say])
+
+  const snooze = useCallback((n, at, label) => {
+    const prev = n.remind_at
+    save(n.id, { remind_at: at.toISOString() })
+    say(`Отложено: ${label || whenLabel(at)}`, () => save(n.id, { remind_at: prev }))
+  }, [save, say])
+
+  useEffect(() => { load() }, [load])
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  return { notes, msg, setMsg, load, save, add, remove, setDone, snooze, toast, setToast, say }
 }
 
 /* ── Известията ─────────────────────────────────────────────────────────── */
@@ -50,7 +130,7 @@ async function subscribe() {
   if (error) throw error
 }
 
-function usePush() {
+export function usePush() {
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
   const [perm, setPerm] = useState(() => (supported ? Notification.permission : 'unsupported'))
   const [err, setErr] = useState('')
@@ -68,200 +148,7 @@ function usePush() {
   return { supported, perm, enable, err }
 }
 
-/* ── Връзките в текста ──────────────────────────────────────────────────── */
-const URL_RE = /(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]'])/g
-function short(u) {
-  try {
-    const x = new URL(u)
-    const p = x.pathname.split('/').filter(Boolean)
-    return x.hostname.replace(/^www\./, '') + (p[0] ? `/${p[0]}` : '')
-  } catch { return u }
-}
-function Linked({ text }) {
-  const parts = String(text).split(URL_RE)
-  return parts.map((p, i) => (i % 2
-    ? <a key={i} href={p} target="_blank" rel="noreferrer" className={styles.link} onClick={(e) => e.stopPropagation()}>{short(p)}</a>
-    : <span key={i}>{p}</span>))
-}
-
-/* ── Таб „Бележки“ ──────────────────────────────────────────────────────── */
-export default function Notes() {
-  const [notes, setNotes] = useState(null)
-  const [msg, setMsg] = useState('')
-  const [filter, setFilter] = useState('all')
-  const [openId, setOpenId] = useState(() => (location.hash.match(/^#notes\/(.+)$/) || [])[1] || null)
-  const [, tick] = useState(0)
-  const push = usePush()
-
-  const load = useCallback(async () => {
-    const { data, error } = await supabase.from('tablo_notes').select('*')
-      .order('updated_at', { ascending: false }).limit(500)
-    if (error) { setMsg(error.message); return }
-    setNotes(data)
-  }, [])
-
-  useEffect(() => { load() }, [load])
-  // при връщане в приложението — свежо (Claude може да е писал), и часовете да се преброят
-  useEffect(() => {
-    const onVis = () => { if (document.visibilityState === 'visible') { load(); tick((x) => x + 1) } }
-    const onHash = () => setOpenId((location.hash.match(/^#notes\/(.+)$/) || [])[1] || null)
-    const t = setInterval(() => tick((x) => x + 1), 30000)
-    const r = setInterval(() => { if (document.visibilityState === 'visible' && !/^#notes\/./.test(location.hash)) load() }, 60000)
-    document.addEventListener('visibilitychange', onVis)
-    window.addEventListener('hashchange', onHash)
-    return () => { clearInterval(t); clearInterval(r); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('hashchange', onHash) }
-  }, [load])
-
-  const open = (id) => { setOpenId(id); history.replaceState(null, '', id ? `#notes/${id}` : location.pathname) }
-
-  const save = useCallback(async (id, patch) => {
-    const stamp = new Date().toISOString()
-    setNotes((all) => all.map((n) => (n.id === id ? { ...n, ...patch, updated_at: stamp } : n)))
-    const { error } = await supabase.from('tablo_notes').update({ ...patch, updated_at: stamp }).eq('id', id)
-    if (error) { setMsg(`Не се записа: ${error.message}`); load() }
-  }, [load])
-
-  const add = useCallback(async (row) => {
-    const tmp = { id: crypto.randomUUID(), body: '', checklist: [], pinned: false, done: false, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...row }
-    setNotes((all) => [tmp, ...(all || [])])
-    const { error } = await supabase.from('tablo_notes').insert({ id: tmp.id, ...row })
-    if (error) { setMsg(`Не се записа: ${error.message}`); load() }
-  }, [load])
-
-  const remove = useCallback(async (id) => {
-    setNotes((all) => all.filter((n) => n.id !== id))
-    open(null)
-    const { error } = await supabase.from('tablo_notes').delete().eq('id', id)
-    if (error) { setMsg(`Не се изтри: ${error.message}`); load() }
-  }, [load])
-
-  const now = new Date()
-  const view = useMemo(() => {
-    const all = (notes || []).filter((n) => filter === 'all' || n.area === filter)
-    const live = all.filter((n) => !n.done)
-    return {
-      remind: live.filter((n) => n.remind_at).sort((a, b) => a.remind_at.localeCompare(b.remind_at)),
-      pinned: live.filter((n) => !n.remind_at && n.pinned),
-      rest: live.filter((n) => !n.remind_at && !n.pinned),
-      done: all.filter((n) => n.done).sort((a, b) => String(b.done_at).localeCompare(String(a.done_at))).slice(0, 40),
-    }
-  }, [notes, filter])
-  const used = AREAS.filter((a) => (notes || []).some((n) => n.area === a.id && !n.done))
-  const current = (notes || []).find((n) => n.id === openId)
-
-  return (
-    <div className={styles.wrap}>
-      <Capture onAdd={add} />
-
-      {msg && <p className={styles.msg} role="status">{msg}</p>}
-      <PushHint push={push} />
-
-      {used.length > 0 && (
-        <div className={styles.filters} role="tablist" aria-label="Област">
-          <button type="button" role="tab" aria-selected={filter === 'all'} onClick={() => setFilter('all')}>Всички</button>
-          {used.map((a) => (
-            <button key={a.id} type="button" role="tab" aria-selected={filter === a.id} onClick={() => setFilter(a.id)}>
-              <i style={{ background: a.color }} />{a.label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {notes === null ? <p className={styles.empty}>Зарежда…</p> : (
-        <>
-          <Group title="Напомняния" rows={view.remind} now={now} onOpen={open} onSave={save} />
-          <Group title="Закачени" rows={view.pinned} now={now} onOpen={open} onSave={save} />
-          <Group title="Бележки" rows={view.rest} now={now} onOpen={open} onSave={save}
-            empty={!view.remind.length && !view.pinned.length ? 'Още нищо. Напиши първата горе — „утре в 9 …“ става напомняне.' : null} />
-          {view.done.length > 0 && (
-            <details className={styles.doneFold}>
-              <summary>Готово <span>{view.done.length}</span></summary>
-              <ul className={styles.list}>
-                {view.done.map((n) => <Card key={n.id} n={n} now={now} onOpen={open} onSave={save} />)}
-              </ul>
-            </details>
-          )}
-        </>
-      )}
-
-      {current && createPortal(
-        <Editor key={current.id} n={current} onSave={save} onDelete={remove} onClose={() => open(null)} />,
-        document.body,
-      )}
-    </div>
-  )
-}
-
-/* ── Полето за записване ────────────────────────────────────────────────── */
-function Capture({ onAdd }) {
-  const [text, setText] = useState('')
-  const [area, setArea] = useState(null)
-  const [pick, setPick] = useState(null)     // ръчно избран час (Date) или 'off'
-  const ref = useRef(null)
-
-  const first = text.split('\n')[0]
-  const parsed = useMemo(() => parseWhen(first), [first])
-  const at = pick === 'off' ? null : pick || parsed.at
-
-  useEffect(() => {
-    const el = ref.current
-    if (el) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px` }
-  }, [text])
-
-  function submit(e) {
-    e?.preventDefault()
-    const lines = text.split('\n')
-    const head = (pick === null && parsed.at ? parsed.text : lines[0]).trim()
-    if (!head) return
-    onAdd({
-      title: head.slice(0, 300),
-      body: lines.slice(1).join('\n').trim(),
-      area,
-      remind_at: at ? at.toISOString() : null,
-    })
-    setText(''); setPick(null); setArea(null)
-  }
-
-  return (
-    <form className={styles.capture} onSubmit={submit}>
-      <textarea
-        ref={ref}
-        rows={1}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) submit(e) }}
-        placeholder="Запиши… (утре в 9 обади се на …)"
-        aria-label="Нова бележка"
-        enterKeyHint="done"
-      />
-      {text.trim() && (
-        <div className={styles.captureOpts}>
-          <div className={styles.chipRow}>
-            {at && (
-              <button type="button" className={styles.whenOn} onClick={() => setPick('off')} aria-label="Махни напомнянето">
-                <Clock />{whenLabel(at)}<span aria-hidden="true">×</span>
-              </button>
-            )}
-            {!at && QUICK.map((q) => (
-              <button key={q.id} type="button" className={styles.chip} onClick={() => setPick(quick(q.id))}>{q.label}</button>
-            ))}
-          </div>
-          <div className={styles.chipRow}>
-            {AREAS.map((a) => (
-              <button key={a.id} type="button" className={styles.chip} aria-pressed={area === a.id}
-                onClick={() => setArea(area === a.id ? null : a.id)}>
-                <i style={{ background: a.color }} />{a.label}
-              </button>
-            ))}
-          </div>
-          <button type="submit" className={styles.save}>Запиши</button>
-        </div>
-      )}
-    </form>
-  )
-}
-
-function PushHint({ push }) {
+export function PushHint({ push }) {
   if (push.perm === 'granted' && !push.err) return null
   if (push.perm === 'denied') return <p className={styles.hint}>Известията са спрени — пусни ги от Настройки → Бележки.</p>
   if (isIOS() && !standalone()) {
@@ -280,47 +167,265 @@ function PushHint({ push }) {
   )
 }
 
-/* ── Списъците ──────────────────────────────────────────────────────────── */
-function Group({ title, rows, now, onOpen, onSave, empty }) {
+/* ── Връзките в текста ──────────────────────────────────────────────────── */
+export const URL_RE = /(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]'])/g
+function short(u) {
+  try {
+    const x = new URL(u)
+    const p = x.pathname.split('/').filter(Boolean)
+    return x.hostname.replace(/^www\./, '') + (p[0] ? `/${p[0]}` : '')
+  } catch { return u }
+}
+export function Linked({ text }) {
+  const parts = String(text).split(URL_RE)
+  return parts.map((p, i) => (i % 2
+    ? <a key={i} href={p} target="_blank" rel="noreferrer" className={styles.link} onClick={(e) => e.stopPropagation()}>{short(p)}</a>
+    : <span key={i}>{p}</span>))
+}
+
+/* ── Полето за записване ────────────────────────────────────────────────── */
+export function Capture({ onAdd, inputRef, onDone, autoArea = null }) {
+  const [text, setText] = useState('')
+  const [area, setArea] = useState(autoArea)
+  const [pick, setPick] = useState(null)     // ръчно избран час (Date) или 'off'
+  const own = useRef(null)
+  const ref = inputRef || own
+
+  const first = text.split('\n')[0]
+  const parsed = useMemo(() => parseWhen(first), [first])
+  const at = pick === 'off' ? null : pick || parsed.at
+
+  useEffect(() => {
+    const el = ref.current
+    if (el) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px` }
+  }, [text, ref])
+  useEffect(() => { setArea(autoArea) }, [autoArea])
+
+  async function submit(e) {
+    e?.preventDefault()
+    const lines = text.split('\n')
+    const head = (pick === null && parsed.at ? parsed.text : lines[0]).trim()
+    if (!head) return
+    const row = { title: head.slice(0, 300), body: lines.slice(1).join('\n').trim(), area, remind_at: at ? at.toISOString() : null }
+    setText(''); setPick(null); setArea(autoArea)
+    ref.current?.blur()
+    onDone?.()
+    await onAdd(row)
+  }
+
+  return (
+    <form className={styles.capture} onSubmit={submit}>
+      <textarea
+        ref={ref}
+        rows={1}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) submit(e) }}
+        placeholder="Запиши… (утре в 9 обади се на …)"
+        aria-label="Нова бележка"
+        enterKeyHint="done"
+      />
+      <div className={styles.captureOpts}>
+        <div className={styles.chipRow}>
+          {at && (
+            <button type="button" className={styles.whenOn} onClick={() => setPick('off')} aria-label="Махни напомнянето">
+              <Clock />{whenLabel(at)}<span aria-hidden="true">×</span>
+            </button>
+          )}
+          {!at && QUICK.map((q) => (
+            <button key={q.id} type="button" className={styles.chip} onClick={() => setPick(quick(q.id))}>{q.label}</button>
+          ))}
+        </div>
+        <div className={styles.chipRow}>
+          {AREAS.map((a) => (
+            <button key={a.id} type="button" className={styles.chip} aria-pressed={area === a.id}
+              onClick={() => setArea(area === a.id ? null : a.id)}>
+              <i style={{ background: a.color }} />{a.label}
+            </button>
+          ))}
+        </div>
+        <button type="submit" className={styles.save} disabled={!text.trim()}>Запиши</button>
+      </div>
+    </form>
+  )
+}
+
+/* ── Картата: докосване отваря, плъзгане отмята или отлага ──────────────── */
+const SWIPE = 84
+
+export function Card({ n, now, onOpen, onDone, onSnooze, hang }) {
+  const a = areaOf(n.area)
+  const list = Array.isArray(n.checklist) ? n.checklist : []
+  const doneN = list.filter((c) => c.done).length
+  const late = isLate(n, now)
+  const [dx, setDx] = useState(0)
+  const g = useRef(null)      // { x, y, id, axis, moved }
+
+  function down(e) {
+    if (e.button && e.button !== 0) return
+    g.current = { x: e.clientX, y: e.clientY, id: e.pointerId, axis: null, moved: false }
+  }
+  function move(e) {
+    const s = g.current
+    if (!s || s.id !== e.pointerId) return
+    const ddx = e.clientX - s.x
+    const ddy = e.clientY - s.y
+    if (!s.axis) {
+      if (Math.abs(ddx) > 10 && Math.abs(ddx) > Math.abs(ddy) * 1.3) {
+        s.axis = 'x'
+        e.currentTarget.setPointerCapture?.(e.pointerId)
+      } else if (Math.abs(ddy) > 10) { s.axis = 'y' }
+    }
+    if (s.axis === 'x') {
+      s.moved = true
+      setDx(Math.max(-140, Math.min(140, ddx)))
+    }
+  }
+  function up() {
+    const s = g.current
+    g.current = null
+    if (!s || s.axis !== 'x') return
+    if (dx > SWIPE) onDone(n, !n.done)
+    else if (dx < -SWIPE && !n.done) onSnooze(n, quick('tomorrow'), 'утре 9:00')
+    setDx(0)
+    // кликът след плъзгане не отваря картата
+    if (s.moved) { const stop = (ev) => { ev.stopPropagation(); ev.preventDefault() }; window.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', stop, { capture: true }), 50) }
+  }
+
+  const reveal = dx > 0 ? 'done' : dx < 0 ? 'later' : null
+  const armed = Math.abs(dx) > SWIPE
+
+  return (
+    <li className={styles.cardWrap} data-reveal={reveal || undefined} data-armed={armed || undefined}>
+      <span className={styles.under} aria-hidden="true">
+        <span>{n.done ? 'Върни' : 'Готово'}</span>
+        <span>Утре 9:00</span>
+      </span>
+      <div
+        className={styles.card}
+        data-done={n.done || undefined}
+        data-late={late || undefined}
+        data-dragging={dx !== 0 || undefined}
+        style={dx ? { transform: `translateX(${dx}px)` } : undefined}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={() => { g.current = null; setDx(0) }}
+      >
+        {hang !== undefined && <span className={styles.hang} data-late={late || undefined}>{hang}</span>}
+        <input type="checkbox" className={styles.check} checked={n.done} aria-label={`Готово: ${n.title}`}
+          onChange={(e) => onDone(n, e.target.checked)} />
+        <div className={styles.cardMain} role="button" tabIndex={0} onClick={() => onOpen(n.id)}
+          onKeyDown={(e) => { if (e.key === 'Enter') onOpen(n.id) }}>
+          <span className={styles.cardTitle}><Linked text={n.title} /></span>
+          {n.body && <span className={styles.cardBody}><Linked text={n.body} /></span>}
+          <span className={styles.meta}>
+            {n.remind_at && hang === undefined && <span className={styles.when} data-late={late || undefined}><Clock />{whenLabel(n.remind_at, now)}</span>}
+            {list.length > 0 && <span className={styles.tag}>{doneN}/{list.length}</span>}
+            {a && <span className={styles.tag}><i style={{ background: a.color }} />{a.label}</span>}
+            {n.pinned && <span className={styles.tag}>закачена</span>}
+            {n.by_claude && <span className={styles.tag}>от Claude</span>}
+          </span>
+          {late && (
+            <span className={styles.snooze}>
+              <button type="button" onClick={(e) => { e.stopPropagation(); onSnooze(n, quick('hour'), 'след час') }}>+1 час</button>
+              <button type="button" onClick={(e) => { e.stopPropagation(); onSnooze(n, quick('tomorrow'), 'утре 9:00') }}>Утре 9:00</button>
+            </span>
+          )}
+        </div>
+      </div>
+    </li>
+  )
+}
+
+export function Group({ title, rows, now, act, empty, tone }) {
   if (!rows.length) return empty ? <p className={styles.empty}>{empty}</p> : null
   return (
     <section className={styles.group} aria-label={title}>
-      <h2 className={styles.groupH}>{title} <span>{rows.length}</span></h2>
+      <h2 className={styles.groupH} data-tone={tone}>{title} <span>{rows.length}</span></h2>
       <ul className={styles.list}>
-        {rows.map((n) => <Card key={n.id} n={n} now={now} onOpen={onOpen} onSave={onSave} />)}
+        {rows.map((n) => <Card key={n.id} n={n} now={now} {...act} />)}
       </ul>
     </section>
   )
 }
 
-function Card({ n, now, onOpen, onSave }) {
-  const a = areaOf(n.area)
-  const list = Array.isArray(n.checklist) ? n.checklist : []
-  const doneN = list.filter((c) => c.done).length
-  const late = n.remind_at && !n.done && new Date(n.remind_at) <= now
+/* ── Изгледът „Всички“: търсене, области, филтри ─────────────────────────── */
+export function AllView({ notes, now, act, filter, setFilter }) {
+  const [q, setQ] = useState('')
+  const kind = filter.kind || 'all'
+  const rows = useMemo(() => applyFilter(notes, filter, now, q), [notes, filter, now, q])
+  const used = AREAS.filter((a) => (notes || []).some((n) => n.area === a.id))
+  const title = filter.kind === 'day'
+    ? new Date(`${filter.day}T12:00`).toLocaleDateString('bg-BG', { weekday: 'long', day: 'numeric', month: 'long' })
+    : null
+
+  const grouped = useMemo(() => {
+    if (kind !== 'all') return null
+    const live = rows.filter((n) => !n.done)
+    return {
+      late: live.filter((n) => isLate(n, now)).sort((a, b) => a.remind_at.localeCompare(b.remind_at)),
+      remind: live.filter((n) => n.remind_at && !isLate(n, now)).sort((a, b) => a.remind_at.localeCompare(b.remind_at)),
+      pinned: live.filter((n) => !n.remind_at && n.pinned),
+      rest: live.filter((n) => !n.remind_at && !n.pinned),
+      done: rows.filter((n) => n.done).sort((a, b) => String(b.done_at).localeCompare(String(a.done_at))).slice(0, 40),
+    }
+  }, [rows, kind, now])
+
   return (
-    <li className={styles.card} data-done={n.done || undefined} data-late={late || undefined}>
-      <input type="checkbox" className={styles.check} checked={n.done} aria-label={`Готово: ${n.title}`}
-        onChange={(e) => onSave(n.id, { done: e.target.checked })} />
-      <div className={styles.cardMain} role="button" tabIndex={0} onClick={() => onOpen(n.id)}
-        onKeyDown={(e) => { if (e.key === 'Enter') onOpen(n.id) }}>
-        <span className={styles.cardTitle}><Linked text={n.title} /></span>
-        {n.body && <span className={styles.cardBody}><Linked text={n.body} /></span>}
-        <span className={styles.meta}>
-          {n.remind_at && <span className={styles.when} data-late={late || undefined}><Clock />{whenLabel(n.remind_at, now)}</span>}
-          {list.length > 0 && <span className={styles.tag}>{doneN}/{list.length}</span>}
-          {a && <span className={styles.tag}><i style={{ background: a.color }} />{a.label}</span>}
-          {n.pinned && <span className={styles.tag}>закачена</span>}
-          {n.by_claude && <span className={styles.tag}>от Claude</span>}
-        </span>
-        {late && (
-          <span className={styles.snooze}>
-            <button type="button" onClick={(e) => { e.stopPropagation(); onSave(n.id, { remind_at: quick('hour').toISOString() }) }}>+1 час</button>
-            <button type="button" onClick={(e) => { e.stopPropagation(); onSave(n.id, { remind_at: quick('tomorrow').toISOString() }) }}>Утре 9:00</button>
-          </span>
-        )}
+    <div className={styles.wrap}>
+      <label className={styles.search}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Търси в бележките" aria-label="Търси" enterKeyHint="search" />
+      </label>
+
+      <div className={styles.filters} role="tablist" aria-label="Филтър">
+        {FILTERS.map((f) => (
+          <button key={f.id} type="button" role="tab" aria-selected={kind === f.id && filter.area === undefined}
+            onClick={() => setFilter({ kind: f.id })}>{f.label}</button>
+        ))}
       </div>
-    </li>
+      {used.length > 0 && (
+        <div className={styles.filters} role="tablist" aria-label="Област">
+          {used.map((a) => (
+            <button key={a.id} type="button" role="tab" aria-selected={filter.area === a.id}
+              onClick={() => setFilter(filter.area === a.id ? { kind } : { kind, area: a.id })}>
+              <i style={{ background: a.color }} />{a.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {title && (
+        <div className={styles.dayHead}>
+          <h2>{title}</h2>
+          <button type="button" className={styles.ghost} onClick={() => setFilter({ kind: 'all' })}>Всички дни</button>
+        </div>
+      )}
+
+      {notes === null ? <p className={styles.empty}>Зарежда…</p> : grouped ? (
+        <>
+          <Group title="Закъснели" tone="bad" rows={grouped.late} now={now} act={act} />
+          <Group title="Напомняния" rows={grouped.remind} now={now} act={act} />
+          <Group title="Закачени" rows={grouped.pinned} now={now} act={act} />
+          <Group title="Бележки" rows={grouped.rest} now={now} act={act}
+            empty={!grouped.late.length && !grouped.remind.length && !grouped.pinned.length
+              ? (q ? 'Нищо не отговаря на търсенето.' : 'Още нищо. Натисни + долу — „утре в 9 …“ става напомняне.') : null} />
+          {grouped.done.length > 0 && (
+            <details className={styles.doneFold}>
+              <summary>Готово <span>{grouped.done.length}</span></summary>
+              <ul className={styles.list}>
+                {grouped.done.map((n) => <Card key={n.id} n={n} now={now} {...act} />)}
+              </ul>
+            </details>
+          )}
+        </>
+      ) : (
+        <Group title={FILTERS.find((f) => f.id === kind)?.label || 'Бележки'} rows={rows} now={now} act={act}
+          empty={q ? 'Нищо не отговаря на търсенето.' : 'Тук няма нищо.'} />
+      )}
+      <p className={styles.tip}>Плъзни карта надясно — готово, наляво — утре 9:00.</p>
+    </div>
   )
 }
 
@@ -332,7 +437,7 @@ function localInput(iso) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
 }
 
-function Editor({ n, onSave, onDelete, onClose }) {
+export function Editor({ n, onSave, onDelete, onClose }) {
   const [title, setTitle] = useState(n.title)
   const [body, setBody] = useState(n.body || '')
   const [item, setItem] = useState('')
@@ -370,6 +475,7 @@ function Editor({ n, onSave, onDelete, onClose }) {
   return (
     <div className={styles.scrim} onClick={close}>
       <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="Бележка" onClick={(e) => e.stopPropagation()}>
+        <div className={styles.grab} aria-hidden="true" />
         <div className={styles.sheetTop}>
           <button type="button" className={styles.ghost} aria-pressed={n.pinned} onClick={() => onSave(n.id, { pinned: !n.pinned })}>
             {n.pinned ? 'Откачи' : 'Закачи'}
@@ -391,7 +497,7 @@ function Editor({ n, onSave, onDelete, onClose }) {
         )}
 
         <section className={styles.block} aria-label="Отметки">
-          <h3>Отметки</h3>
+          <h3>Отметки{list.length > 0 && <span> {list.filter((c) => c.done).length}/{list.length}</span>}</h3>
           {list.length > 0 && (
             <ul className={styles.checks}>
               {list.map((c, i) => (
@@ -451,7 +557,7 @@ function Editor({ n, onSave, onDelete, onClose }) {
   )
 }
 
-function Clock() {
+export function Clock() {
   return (
     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
       <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
