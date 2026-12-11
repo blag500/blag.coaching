@@ -326,6 +326,9 @@ function RecipeSheet({ r, now, onClose, onSave, onEdit, onDelete, addNote, say }
   const [have, setHave] = useState({})
   const [doneSteps, setDoneSteps] = useState({})
   const [planOpen, setPlanOpen] = useState(false)
+  const [view, setView] = useState('recipe')
+  const [draft, setDraft] = useState('')
+  const variants = Array.isArray(r.variants) ? r.variants : []
   const base = Number(r.servings) || 1
   const f = portions / base
   const m = perServing(r)
@@ -358,6 +361,23 @@ function RecipeSheet({ r, now, onClose, onSave, onEdit, onDelete, addNote, say }
     say?.(`Напомняне: ${p.label.toLowerCase()}, ${when.toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' })}`)
   }
 
+  function addVariant(e) {
+    e.preventDefault()
+    const text = draft.trim()
+    if (!text) return
+    onSave({ variants: [...variants, { text, at: new Date().toISOString() }] })
+    setDraft('')
+  }
+  function dropVariant(ix) {
+    const prev = variants
+    onSave({ variants: variants.filter((_, j) => j !== ix) })
+    say?.('Махнато', () => onSave({ variants: prev }))
+  }
+  function triedVariant(ix) {
+    onSave({ variants: variants.map((v, j) => (j === ix ? { ...v, tried: (v.tried || 0) + 1, tried_at: new Date().toISOString() } : v)) })
+    say?.('Отбелязано: пробвано')
+  }
+
   const steps = (r.steps || []).map((s) => (typeof s === 'string' ? s : s.text)).filter(Boolean)
   const total = m ? { kcal: m.kcal * portions, protein: m.protein * portions, carbs: m.carbs * portions, fat: m.fat * portions } : null
   const kc = total ? total.protein * 4 + total.carbs * 4 + total.fat * 9 || 1 : 1
@@ -383,6 +403,12 @@ function RecipeSheet({ r, now, onClose, onSave, onEdit, onDelete, addNote, say }
             {r.url && <a href={r.url} target="_blank" rel="noreferrer">Източник ↗</a>}
           </div>
 
+          <div className={styles.seg} role="group" aria-label="Изглед">
+            <button type="button" aria-pressed={view === 'recipe'} onClick={() => setView('recipe')}>Рецепта</button>
+            <button type="button" aria-pressed={view === 'custom'} onClick={() => setView('custom')}>Къстъм{variants.length ? ` · ${variants.length}` : ''}</button>
+          </div>
+
+          {view === 'recipe' ? (<>
           {total && (
             <section className={styles.macros} aria-label="Макроси">
               <div className={styles.kcal}><b>{round(total.kcal)}</b> ккал{portions !== 1 ? ` за ${String(portions).replace('.', ',')} порции` : ''}</div>
@@ -443,6 +469,30 @@ function RecipeSheet({ r, now, onClose, onSave, onEdit, onDelete, addNote, say }
             <section className={styles.sec}>
               <h3 className={styles.h3}>Бележки</h3>
               <p className={styles.notes}>{r.notes}</p>
+            </section>
+          )}
+
+          </>) : (
+            <section className={styles.sec} aria-label="Къстъм">
+              <p className={styles.hint}>Как да го направиш някой път — друго месо, друга гарнитура, повече протеин, за Си.</p>
+              {variants.length ? (
+                <ul className={styles.vars}>
+                  {variants.map((v, ix) => (
+                    <li key={ix}>
+                      <p>{v.text}</p>
+                      <div className={styles.varFoot}>
+                        <span>{v.tried ? `Пробвано ${v.tried} ${v.tried === 1 ? 'път' : 'пъти'}` : 'Непробвано'}</span>
+                        <button type="button" className={styles.link} onClick={() => triedVariant(ix)}>Пробвах го</button>
+                        <button type="button" className={styles.linkBad} onClick={() => dropVariant(ix)} aria-label={`Махни: ${v.text}`}>Махни</button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className={styles.muted}>Още няма варианти.</p>}
+              <form className={styles.varAdd} onSubmit={addVariant}>
+                <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Напр. с пуешко вместо пиле" aria-label="Нов вариант" />
+                <button type="submit" className={styles.primary} disabled={!draft.trim()}>Добави</button>
+              </form>
             </section>
           )}
 

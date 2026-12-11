@@ -29,7 +29,6 @@ const TABS = [
   { id: 'dash', label: 'Табло', icon: 'M4 13h6V4H4zm10 7h6v-9h-6zM4 20h6v-4H4zm10-11h6V4h-6z' },
   { id: 'agenda', label: 'Агенда', icon: 'M7 3v3m10-3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm3 7h3m-3 4h6' },
   { id: 'all', label: 'Всички', icon: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01' },
-  null, // „+“
   { id: 'recipes', label: 'Рецепти', icon: 'M5 11h14a7 7 0 0 1-14 0zm3-4c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5M9 21h6' },
   { id: 'money', label: 'Пари', icon: 'M3 7h18v10H3zm9 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM6 10v4m12-4v4' },
 ]
@@ -163,20 +162,22 @@ function Board() {
         {tab === 'money' && <div className={styles.money}><Money /></div>}
       </main>
 
+      {!adding && !editingRecipe && !recipeId && (
+        <button type="button" className={d.fab} aria-label={tab === 'recipes' ? 'Нова рецепта' : 'Нова бележка'}
+          onClick={() => (tab === 'recipes' ? setEditingRecipe('new') : setAdding(true))}>
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+      )}
+
       <nav className={d.nav} aria-label="Изгледи">
         <div className={d.navIn}>
-          {TABS.map((t) => (t ? (
+          {TABS.map((t) => (
             <button key={t.id} type="button" className={d.tab} aria-current={tab === t.id ? 'page' : undefined} onClick={() => pressTab(t.id)}>
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={t.icon} /></svg>
               {t.label}
               {t.id === 'agenda' && late > 0 && <span className={d.badge}>{late}</span>}
             </button>
-          ) : (
-            <button key="add" type="button" className={d.fab} aria-label={tab === 'recipes' ? 'Нова рецепта' : 'Нова бележка'}
-              onClick={() => (tab === 'recipes' ? setEditingRecipe('new') : setAdding(true))}>
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-            </button>
-          )))}
+          ))}
         </div>
       </nav>
 

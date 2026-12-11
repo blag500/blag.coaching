@@ -173,6 +173,17 @@ test.describe('бележките', () => {
     await expect(page.getByRole('status').filter({ hasText: 'за пазара' })).toBeVisible()
     await sheet.getByRole('button', { name: 'Сготвих го' }).click()
     await expect(sheet).toContainText('Сготвено 1 път')
+
+    // „Къстъм“: начин да го направиш някой път
+    await sheet.getByRole('group', { name: 'Изглед' }).getByRole('button', { name: /Къстъм/ }).click()
+    await expect(sheet).toContainText('Още няма варианти')
+    await sheet.getByRole('textbox', { name: 'Нов вариант' }).fill('С пуешка кайма и киноа вместо ориз')
+    await sheet.getByRole('button', { name: 'Добави' }).click()
+    await expect(sheet).toContainText('С пуешка кайма и киноа')
+    await expect(sheet.getByRole('button', { name: 'Къстъм · 1' })).toBeVisible()
+    await sheet.getByRole('button', { name: 'Пробвах го' }).click()
+    await expect(sheet).toContainText('Пробвано 1 път')
+    await page.screenshot({ path: 'shots/belezhki-recipe-custom.png' })
     await sheet.getByRole('button', { name: 'Затвори' }).click()
 
     // нова рецепта от „+“
