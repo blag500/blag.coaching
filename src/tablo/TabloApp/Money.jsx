@@ -696,6 +696,23 @@ function Fixed({ m }) {
   )
 }
 
+/* ── Предстоят: еднократните напред (oneoff_ahead) ─────────────────────
+   Иначе се виждат само като точка в календара. */
+
+function Ahead({ data, m }) {
+  const ahead = m.events.filter((e) => e.kind === 'oneoff' && e.d > data.asOf).sort((a, b) => (a.d < b.d ? -1 : 1))
+  if (!ahead.length) return null
+  return (
+    <Tile id="aheadH" title="Предстоят" hint={`${ahead.length} · ${eur(-ahead.reduce((a, e) => a + e.amt, 0))} · вече са в сметката напред`}>
+      <ul className={s.rows}>
+        {ahead.map((e, i) => (
+          <li key={i}><span className={s.rowD}>{dm(e.d)}</span><i style={{ background: 'var(--warn)' }} /><span className={s.rowN}>{e.name}</span><b>{sign(e.amt)}</b></li>
+        ))}
+      </ul>
+    </Tile>
+  )
+}
+
 /* ── Булбанк и еднократните ───────────────────────────────────────────── */
 
 function Bank({ data, m }) {
@@ -799,6 +816,7 @@ export default function Money() {
       <Hero data={data} m={m} />
       <WhatIf data={data} m={m} buy={buy} setBuy={setBuy} daily={dailyNow} setDaily={setDaily} salary={salary} setSalary={setSalary} />
       <Runway data={data} m={m} />
+      <Ahead data={data} m={m} />
       <Flow m={m} />
       <Insights data={data} m={m} />
       <Calendar data={data} m={m} />

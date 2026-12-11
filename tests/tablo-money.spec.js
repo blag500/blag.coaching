@@ -22,7 +22,7 @@ function fixture() {
     if (w === 1) events.push([d, 'VUSA', -25, 'invest'])
     if (d.endsWith('-01')) events.push([d, 'Кредит', -140, 'debt'])
   }
-  events.push(['2026-11-30', 'Заплата', 1450, 'salary'], ['2026-12-31', 'Заплата', 1450, 'salary'])
+  events.push(['2026-11-30', 'Заплата', 1450, 'salary'], ['2026-12-31', 'Заплата', 1450, 'salary'], ['2026-12-15', 'Врата', -543, 'oneoff'])
   return {
     asOf: '2026-10-31', period: ['2026-09-01', '2026-10-30'],
     cash: { t212: 1200, pot: 5, bank: 10 }, invested: 500,
@@ -42,6 +42,7 @@ test('„Пари" показва свободните пари и местят 
      а тестът остана със стария и падаше оттогава. */
   await expect(page.getByText('Свободни след всичко планирано')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Къде отива една заплата' })).toBeVisible()
+  if (!process.env.MONEY_JSON) await expect(page.getByRole('heading', { name: 'Предстоят' }).locator('..').locator('..')).toContainText('Врата')
   await page.waitForTimeout(1600)
   await page.screenshot({ path: `shots/tablo-money-${info.project.name}.png`, fullPage: true })
 
