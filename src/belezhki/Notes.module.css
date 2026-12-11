@@ -352,3 +352,17 @@
 .tip { margin: 8px 2px 0; font-size: 12px; color: var(--ink-3); text-align: center; }
 .grab { width: 36px; height: 4px; margin: -6px auto 0; border-radius: var(--r-pill); background: var(--line-2); flex: none; }
 .block h3 span { color: var(--ink-3); letter-spacing: 0; }
+
+/* В листа от „+“ клавиатурата взима половината екран: чиповете са по един
+   ред, който се плъзга встрани, а „Запиши“ е в реда с часа. */
+.capture[data-compact] { gap: 10px; padding: 12px 14px; }
+.capture[data-compact] .captureOpts { gap: 8px; }
+.capture[data-compact] .chipRow {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -14px;
+  padding: 0 14px;
+}
+.capture[data-compact] .chipRow::-webkit-scrollbar { display: none; }
+.capture[data-compact] .chip, .capture[data-compact] .whenOn { flex: none; }

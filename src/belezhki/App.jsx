@@ -86,7 +86,22 @@ function Board() {
     capRef.current?.focus()
     const onKey = (e) => { if (e.key === 'Escape') setAdding(false) }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    // видимата част над клавиатурата — листът не става по-висок от нея
+    const vv = window.visualViewport
+    const fit = () => {
+      document.documentElement.style.setProperty('--vvh', `${vv ? vv.height : window.innerHeight}px`)
+    }
+    fit()
+    vv?.addEventListener('resize', fit)
+    vv?.addEventListener('scroll', fit)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      vv?.removeEventListener('resize', fit)
+      vv?.removeEventListener('scroll', fit)
+      document.body.style.overflow = prev
+    }
   }, [adding])
 
   const open = useCallback((id) => { setOpenId(id); history.replaceState(null, '', id ? `#notes/${id}` : location.pathname) }, [])
@@ -153,7 +168,7 @@ function Board() {
       {adding && createPortal(
         <div className={d.capScrim} onClick={() => setAdding(false)}>
           <div className={d.capSheet} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Нова бележка">
-            <Capture inputRef={capRef} onAdd={data.add}
+            <Capture compact inputRef={capRef} onAdd={data.add}
               onDone={() => { setAdding(false); data.say('Записано') }}
               autoArea={tab === 'all' && filter.area ? filter.area : null} />
           </div>

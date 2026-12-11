@@ -184,7 +184,7 @@ export function Linked({ text }) {
 }
 
 /* ── Полето за записване ────────────────────────────────────────────────── */
-export function Capture({ onAdd, inputRef, onDone, autoArea = null }) {
+export function Capture({ onAdd, inputRef, onDone, autoArea = null, compact = false }) {
   const [text, setText] = useState('')
   const [area, setArea] = useState(autoArea)
   const [pick, setPick] = useState(null)     // ръчно избран час (Date) или 'off'
@@ -214,7 +214,7 @@ export function Capture({ onAdd, inputRef, onDone, autoArea = null }) {
   }
 
   return (
-    <form className={styles.capture} onSubmit={submit}>
+    <form className={styles.capture} data-compact={compact || undefined} onSubmit={submit}>
       <textarea
         ref={ref}
         rows={1}

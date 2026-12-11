@@ -288,29 +288,39 @@
 }
 @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } }
 
-/* Листът за записване (от „+“) */
+/* Листът за записване (от „+“) — отгоре, не отдолу (11.12): iOS не мести
+   position:fixed над клавиатурата, и лист, закачен за дъното, остава под нея.
+   Отгоре полето е винаги над клавиатурата; височината следва visualViewport. */
 .capScrim {
   position: fixed;
   inset: 0;
   z-index: 1000;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.6);
   animation: fade var(--dur) var(--ease);
+  overscroll-behavior: contain;
+  touch-action: none;
 }
 .capSheet {
   width: 100%;
   max-width: 640px;
-  padding: 12px 12px calc(env(safe-area-inset-bottom) + 12px);
-  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  max-height: var(--vvh, 100dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: calc(env(safe-area-inset-top) + 10px) 12px 12px;
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
   background: var(--card-hi);
-  animation: rise 240ms var(--ease);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  animation: drop 240ms var(--ease);
 }
 @media (min-width: 720px) {
-  .capScrim { align-items: flex-start; padding-top: 14vh; }
-  .capSheet { border-radius: var(--r-lg); }
+  .capScrim { padding-top: 14vh; }
+  .capSheet { border-radius: var(--r-lg); padding-top: 12px; }
 }
+@keyframes drop { from { transform: translateY(-24px); opacity: 0; } }
 @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .toast, .capSheet, .capScrim { animation: none; } }
