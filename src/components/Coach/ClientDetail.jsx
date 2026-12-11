@@ -77,11 +77,11 @@ function TrashIcon() {
   )
 }
 
-export default function ClientDetail({ client: initialClient, onBack, onDelete }) {
+export default function ClientDetail({ client: initialClient, onBack, onDelete, initialTab = 'progress' }) {
   const { updateClientProfile, deleteClientProfile, fetchClientFullStats } = useAuth()
   const { t } = useSettings()
   const [client, setClient] = useState(initialClient)
-  const [tab, setTab] = useState('progress')
+  const [tab, setTab] = useState(initialTab)
   const [stats, setStats] = useState(null)
   const [macros, setMacros] = useState({
     calories: initialClient.calories ?? '',

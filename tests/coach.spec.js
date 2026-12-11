@@ -73,7 +73,7 @@ test.describe('Треньорът', () => {
   })
 
   test('всеки негов екран има меню', async ({ page }) => {
-    for (const name of ['МОЙ ДЕН', 'ПОРЪЧКИ', 'МАГАЗИН', 'КЛИЕНТИ']) {
+    for (const name of ['ДНЕС', 'ПОРЪЧКИ', 'МАГАЗИН', 'КЛИЕНТИ']) {
       await page.locator('header button[aria-label="Меню"]').first().click()
       await page.waitForTimeout(500)
       await page.locator('[role="navigation"]').getByText(name, { exact: true }).first().click()
@@ -81,6 +81,20 @@ test.describe('Треньорът', () => {
       await expect(page.getByText('Нещо се счупи'), name).toHaveCount(0)
       await expect(page.locator('header button[aria-label="Меню"]').first(), name).toBeVisible()
     }
+  })
+
+  test('„Мой ден“ го няма; писалият клиент отваря на разговора', async ({ page }) => {
+    await page.locator('header button[aria-label="Меню"]').first().click()
+    await page.waitForTimeout(500)
+    await expect(page.locator('[role="navigation"]').getByText('МОЙ ДЕН', { exact: true })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await page.goto('/')
+    await page.getByText('Вера Тест').first().click()
+    const groups = page.getByRole('tablist', { name: 'Групи в картона' }).getByRole('tab')
+    await expect(groups.nth(1)).toHaveAttribute('aria-selected', 'true')
+    await page.locator('[class*="backBtn"]').first().click()
+    await page.getByText('Ана Тест').first().click()
+    await expect(groups.nth(0)).toHaveAttribute('aria-selected', 'true')
   })
 
   test('картонът: четири групи, всеки раздел се отваря', async ({ page }) => {

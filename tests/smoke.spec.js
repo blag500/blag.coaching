@@ -1293,7 +1293,7 @@ test.describe('Преименуване на разговор', () => {
 test.describe('Пренасяне от минал ден', () => {
   test('пренасяне от избран ден', async ({ page }) => {
     test.setTimeout(90000)
-    const d = n => { const x = new Date(); x.setDate(x.getDate() - n); return x.toISOString().slice(0, 10) }
+    const d = n => today(n)
   
     await enterApp(page, {
       tables: {
@@ -1506,7 +1506,7 @@ test.describe('Пиковата седмица', () => {
       profile: { weight_kg: 84 },
       tables: {
         peak_weeks: [{
-          id: 'pw1', user_id: USER_ID, show_date: show.toISOString().slice(0, 10),
+          id: 'pw1', user_id: USER_ID, show_date: today(-2),
           show_name: 'Тест шоу', load_days: 3, carb_per_kg: 5, cardio_min: 20,
           tdee: 2600, adjust_choice: 'hold', day_state: {}, active: true,
         }],
@@ -1535,7 +1535,7 @@ test.describe('Пиковата седмица', () => {
   test('двете таблици пишат това, което е въведено', async ({ page }) => {
     test.setTimeout(120000)
     const show = new Date(); show.setDate(show.getDate() + 2)
-    const showIso = show.toISOString().slice(0, 10)
+    const showIso = today(-2)
   
     await enterApp(page, {
       profile: { weight_kg: 84 },

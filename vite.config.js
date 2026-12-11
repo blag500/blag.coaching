@@ -149,7 +149,7 @@ export default defineConfig({
                обвивката). Зареждат се при първа нужда и остават в телефона
                чрез „blag-assets“ в src/sw.js — офлайн работят, след като
                веднъж са отваряни. */
-            if (/assets\/(en|HelpPage|LandingPage|CoachPanel|CoachMyDay|OrdersPanel)[.-]/.test(e.url)) return false
+            if (/assets\/(en|HelpPage|LandingPage|CoachPanel|OrdersPanel)[.-]/.test(e.url)) return false
             if (/assets\/index-[^/]+\.js$/.test(e.url) && e.size > 300 * 1024) return false
             return true
           })

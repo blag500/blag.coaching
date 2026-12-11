@@ -70,7 +70,6 @@ const HelpPage = lazy(() => import('./pages/HelpPage'))
 const LandingPage = lazy(() => import('./components/LandingPage/LandingPage'))
 const Onboarding = lazy(() => import('./components/Onboarding/Onboarding'))
 const CoachPanel = lazy(() => import('./components/Coach/CoachPanel'))
-const CoachMyDay = lazy(() => import('./components/Coach/CoachMyDay'))
 const OrdersPanel = lazy(() => import('./components/Coach/OrdersPanel'))
 const Budget = lazy(() => import('./components/Budget/Budget'))
 const ShopPage = lazy(() => import('./components/Shop/ShopPage'))
@@ -454,7 +453,6 @@ function AppShell() {
       recovery:   <Recovery onMenuOpen={openMenu} />,
       profile:    <Profile onMenuOpen={openMenu} onNavigate={navigate} />,
       clients:    <CoachPanel onMenuOpen={openMenu} />,
-      coachday:   <CoachMyDay onMenuOpen={openMenu} />,
       explore:    <Explore onMenuOpen={openMenu} />,
       calendar:   <TrainingCalendar onMenuOpen={openMenu} />,
       /* Заготовките за заместване на упражнение в дневника. */
