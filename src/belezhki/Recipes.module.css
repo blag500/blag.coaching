@@ -347,3 +347,37 @@
 .varAdd input:focus { border-color: var(--select); }
 .varAdd button { flex: none; }
 .varAdd button:disabled { opacity: 0.45; }
+
+/* ── Снимката на цял екран ── */
+.heroBtn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top) + 56px) 0 calc(env(safe-area-inset-bottom) + 72px);
+  background: rgba(0, 0, 0, 0.94);
+  animation: fade var(--dur) var(--ease);
+  cursor: zoom-out;
+}
+.zoom img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.zoom .close { top: calc(env(safe-area-inset-top) + 10px); right: 12px; }
+.zoomBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px calc(env(safe-area-inset-bottom) + 14px);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: default;
+}
+.zoomBar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zoomBar button { flex: none; }
+@media (prefers-reduced-motion: reduce) { .zoom { animation: none; } }

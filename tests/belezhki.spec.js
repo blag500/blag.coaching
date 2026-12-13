@@ -152,20 +152,31 @@ test.describe('бележките', () => {
     // филтър по източник и търсене по съставка
     await page.getByRole('group', { name: 'Откъде' }).getByRole('button', { name: 'Чужди' }).click()
     await expect(page.getByRole('button', { name: /Мусака на мама/ })).toBeVisible()
-    await expect(page.getByRole('button', { name: /Палачинки/ })).toHaveCount(0)
+    await expect(page.getByRole('list').getByRole('button', { name: /Палачинки/ })).toHaveCount(0)
     await page.getByRole('group', { name: 'Откъде' }).getByRole('button', { name: 'Всички' }).click()
     await page.getByRole('searchbox', { name: 'Търси рецепта' }).fill('кайма')
     await expect(page.getByRole('list').getByRole('button', { name: /Телешки боул/ })).toBeVisible()
     await expect(page.getByRole('list').getByRole('button', { name: /Анаболно/ })).toHaveCount(0)
 
+    // снимката в решетката се отваря на цял екран, оттам — към рецептата
+    await page.getByRole('list').getByRole('button', { name: /Телешки боул/ }).locator('img').click()
+    const zoom = page.getByRole('dialog', { name: 'Снимката на Телешки боул' })
+    await expect(zoom.getByRole('img', { name: 'Телешки боул' })).toBeVisible()
+    await page.screenshot({ path: 'shots/belezhki-recipe-zoom.png', animations: 'disabled' })
+    await page.keyboard.press('Escape')
+    await expect(zoom).toHaveCount(0)
+
     // листът: порциите мерят съставките и макросите
-    await page.getByRole('list').getByRole('button', { name: /Телешки боул/ }).click()
+    await page.getByRole('list').getByRole('button', { name: /Телешки боул/ }).getByText('Телешки боул').click()
     const sheet = page.getByRole('dialog', { name: 'Телешки боул' })
     await expect(sheet.getByRole('region', { name: 'Макроси' })).toContainText('729')
     await sheet.getByRole('button', { name: 'Повече порции' }).click()
     await expect(sheet).toContainText('500 г')
     await expect(sheet.getByRole('region', { name: 'Макроси' })).toContainText('1458')
     await page.screenshot({ path: 'shots/belezhki-recipe.png' })
+    await sheet.getByRole('button', { name: 'Снимката на цял екран' }).click()
+    await page.getByRole('dialog', { name: 'Снимката на Телешки боул' }).getByRole('button', { name: 'Затвори снимката' }).click()
+    await expect(sheet).toBeVisible()
 
     // „За пазара“ без ориза (имаш го) → бележка със списък
     await sheet.getByRole('button', { name: /Ориз/ }).click()

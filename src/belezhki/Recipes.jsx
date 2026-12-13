@@ -165,6 +165,7 @@ export default function Recipes({ store, now, addNote, say, openId, setOpenId, e
   const [flags, setFlags] = useState({ fav: false, quick: false, protein: false })
   const [seed, setSeed] = useState(0)
   const [skip, setSkip] = useState([])
+  const [zoom, setZoom] = useState(null)
 
   const shown = useMemo(() => {
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
@@ -197,7 +198,7 @@ export default function Recipes({ store, now, addNote, say, openId, setOpenId, e
 
       {pick && (
         <section className={styles.pick} aria-label="Какво да ядем">
-          <button type="button" className={styles.pickPhoto} onClick={() => setOpenId(pick.id)} aria-label={`Отвори ${pick.title}`}>
+          <button type="button" className={styles.pickPhoto} onClick={() => (pick.photo ? setZoom(pick) : setOpenId(pick.id))} aria-label={pick.photo ? `Снимката на ${pick.title}` : `Отвори ${pick.title}`}>
             <Photo r={pick} big />
           </button>
           <div className={styles.pickBody}>
@@ -244,7 +245,7 @@ export default function Recipes({ store, now, addNote, say, openId, setOpenId, e
           {shown.map((r) => (
             <li key={r.id}>
               <article className={styles.card}>
-                <button type="button" className={styles.cardBtn} onClick={() => setOpenId(r.id)}>
+                <button type="button" className={styles.cardBtn} onClick={(e) => (e.target.tagName === 'IMG' ? setZoom(r) : setOpenId(r.id))}>
                   <Photo r={r} />
                   <span className={styles.cardT}>{r.title}</span>
                   <Meta r={r} small />
@@ -266,6 +267,7 @@ export default function Recipes({ store, now, addNote, say, openId, setOpenId, e
           addNote={addNote} say={say} />,
         document.body,
       )}
+      {zoom && <Zoom r={zoom} onClose={() => setZoom(null)} onOpen={() => { setZoom(null); setOpenId(zoom.id) }} />}
       {editing && createPortal(
         <RecipeEditor r={editing === 'new' ? null : editing} onClose={() => setEditing(null)}
           onSave={async (row) => {
@@ -285,6 +287,27 @@ function why(r, now) {
     return `${r.fav ? 'Любимо. ' : ''}Последно ${ago}${r.cooked > 1 ? `, общо ${r.cooked} пъти` : ''}.`
   }
   return r.fav ? 'Любимо, още не е готвено оттук.' : 'Още не е готвено оттук.'
+}
+
+/* Снимката на цял екран (13.12): докосване на снимката в решетката, в
+ * „Какво да ядем?“ или в листа. Затваря се с докосване, × или Esc. */
+function Zoom({ r, onClose, onOpen }) {
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
+  }, [onClose])
+  return createPortal(
+    <div className={styles.zoom} role="dialog" aria-modal="true" aria-label={`Снимката на ${r.title}`} onClick={onClose}>
+      <img src={r.photo} alt={r.title} />
+      <button type="button" className={styles.close} onClick={onClose} aria-label="Затвори снимката">×</button>
+      <div className={styles.zoomBar} onClick={(e) => e.stopPropagation()}>
+        <span>{r.title}</span>
+        {onOpen && <button type="button" className={styles.primary} onClick={onOpen}>Рецептата</button>}
+      </div>
+    </div>,
+    document.body,
+  )
 }
 
 function Photo({ r, big }) {
@@ -327,6 +350,7 @@ function RecipeSheet({ r, now, onClose, onSave, onEdit, onDelete, addNote, say }
   const [doneSteps, setDoneSteps] = useState({})
   const [planOpen, setPlanOpen] = useState(false)
   const [view, setView] = useState('recipe')
+  const [zoomed, setZoomed] = useState(false)
   const [draft, setDraft] = useState('')
   const variants = Array.isArray(r.variants) ? r.variants : []
   const base = Number(r.servings) || 1
@@ -386,9 +410,12 @@ function RecipeSheet({ r, now, onClose, onSave, onEdit, onDelete, addNote, say }
     <div className={styles.scrim} onClick={onClose}>
       <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={r.title} onClick={(e) => e.stopPropagation()}>
         <div className={styles.hero}>
-          <Photo r={r} big />
+          {r.photo
+            ? <button type="button" className={styles.heroBtn} onClick={() => setZoomed(true)} aria-label="Снимката на цял екран"><Photo r={r} big /></button>
+            : <Photo r={r} big />}
           <button type="button" className={styles.close} onClick={onClose} aria-label="Затвори">×</button>
         </div>
+        {zoomed && <Zoom r={r} onClose={() => setZoomed(false)} />}
 
         <div className={styles.sheetIn}>
           <div className={styles.titleRow}>
