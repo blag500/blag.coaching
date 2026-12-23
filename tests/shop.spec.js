@@ -164,10 +164,11 @@ test('долната лента: на телефона е, сгъва се пр�
 
 test('вратата: пита онлайн или в обекта; асортиментът, количката и промоциите са различни', async ({ page }, info) => {
   const FRESH = P({ id: 'skyr', category: 'fresh', name: 'Тест Скир', size_label: '400 г', price_cents: 269, image: '/shop/img/exquisa-skyr-400.webp', tags: ['store_only'], sort: 5 })
-  await signIn(page, { tables: { shop_products: [...PRODUCTS, FRESH], shop_delivery: DELIVERY, shop_deals: DEALS } })
+  const WATER = P({ id: 'voda', category: 'drinks', name: 'Тест Вода', size_label: '0,5 л', price_cents: 69, image: '/shop/img/devin-500.webp', tags: ['store_only'], sort: 6 })
+  await signIn(page, { tables: { shop_products: [...PRODUCTS, FRESH, WATER], shop_delivery: DELIVERY, shop_deals: DEALS } })
   await page.goto('/shop/')
   await expect(page.getByRole('heading', { name: 'Къде ще пазаруваш?' })).toBeVisible()
-  await expect(page.getByText('5 продукта')).toBeVisible()
+  await expect(page.getByText('6 продукта')).toBeVisible()
   await page.screenshot({ path: `shots/shop-gate-${info.project.name}.png`, fullPage: true })
 
   // Обектът: хладилната витрина я има, количка и промоции няма.
@@ -185,6 +186,9 @@ test('вратата: пита онлайн или в обекта; асорти
   await page.goto('/shop/#/c/all')
   await expect(page.getByText('4 продукта')).toBeVisible()
   await expect(page.getByText('Тест Скир')).toHaveCount(0)
+  await expect(page.getByText('Тест Вода')).toHaveCount(0)
+  await page.goto('/shop/#/c/drinks')
+  await expect(page.getByText('Тест Вода')).toBeVisible()
   await page.goto('/shop/#/c/fresh')
   await expect(page.getByText('Тест Скир')).toBeVisible()
   await page.getByRole('group', { name: 'Кой магазин' }).getByRole('button', { name: 'Онлайн' }).click()

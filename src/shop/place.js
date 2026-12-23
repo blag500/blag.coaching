@@ -24,18 +24,25 @@ export function savePlace(place) {
   try { sessionStorage.setItem(KEY, place) } catch { /* без памет — пак ще попита */ }
 }
 
+/** Вид, който го има само в обекта (хладилната витрина, напитките) — по таговете. */
+export function storeOnlyKind(cat, products) {
+  const list = (products ?? []).filter((p) => p.category === cat)
+  return list.length > 0 && list.every(storeOnly)
+}
+
 /** Страницата, която самият адрес изисква; null — пита се или остава избраното. */
-export function placeFor(route, product, current) {
+export function placeFor(route, product, current, products) {
   if (['cart', 'checkout', 'thanks'].includes(route.page)) return 'online'
-  if (route.page === 'c' && route.args[0] === 'fresh') return 'obekt'
+  if (route.page === 'c' && storeOnlyKind(route.args[0], products)) return 'obekt'
   if (route.page === 'p' && storeOnly(product)) return 'obekt'
   if (current) return current
   if (route.page === 'vhod') return 'obekt'
-  if (route.page === 'c' || (route.page === 'p' && product)) return 'online'
+  // Преди каталогът да дойде не се знае дали видът е само в обекта.
+  if (products && (route.page === 'c' || (route.page === 'p' && product))) return 'online'
   return null
 }
 
-/** Асортиментът: онлайн — без пресните; в обекта — всичко, на редовната цена
+/** Асортиментът: онлайн — без store_only (пресните, напитките); в обекта — всичко, на редовната цена
  *  (промоциите са за онлайн касата). */
 export function assortment(products, place) {
   if (place !== 'obekt') return products.filter((p) => !storeOnly(p))

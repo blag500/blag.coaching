@@ -111,7 +111,7 @@ export default function Product({ product, products, delivery, onAdd, obekt, onO
 
         {storeOnly(product) ? (
           <div className={styles.storeOnlyBox}>
-            <p><b>Само в обекта, скоро.</b> Пресните продукти не пътуват с куриер — взимаш ги от хладилната витрина на място.</p>
+            <p><b>Само в обекта, скоро.</b> Този продукт не се изпраща с куриер — взимаш го на място.</p>
             <a href="#/vhod" className={styles.storeCta}><Icon name="qr" size={20} stroke={2} />Влез с QR</a>
           </div>
         ) : obekt ? (

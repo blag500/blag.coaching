@@ -30,7 +30,7 @@ export function PlaceGate({ products, onChoose }) {
         </button>
         <button type="button" className={`${styles.door} ${styles.obekt}`} onClick={() => onChoose('obekt')}>
           <span className={styles.name}>В обекта <em>скоро</em></span>
-          <span className={styles.line}>Денонощно, на самообслужване. Тук е и хладилната витрина.</span>
+          <span className={styles.line}>Денонощно, на самообслужване. Тук са и хладилната витрина, и напитките.</span>
           <Shots imgs={info.obekt.imgs} />
           <span className={styles.foot}><span>{n('obekt')}</span><Icon name="qr" size={24} stroke={2} /></span>
         </button>

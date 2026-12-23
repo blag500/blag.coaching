@@ -8,9 +8,9 @@ import { Cart, Checkout, Thanks } from './Checkout.jsx'
 import { Fascia, Splash, Wordmark } from './Brand.jsx'
 import { NavDrawer, NavRail, TabBar } from './Nav.jsx'
 import { useHideOnScroll } from '../hooks/useHideOnScroll'
-import { Icon } from './ui'
+import { Icon, storeOnly } from './ui'
 import { PlaceGate, PlaceSwitch } from './Place.jsx'
-import { assortment, placeFor, readPlace, savePlace } from './place'
+import { assortment, placeFor, readPlace, savePlace, storeOnlyKind } from './place'
 import { Door } from '../vrata/App.jsx'
 import '../vrata/vrata.css'
 import styles from './Shop.module.css'
@@ -104,8 +104,8 @@ export default function ShopApp() {
   }, [update])
 
   const byId = useMemo(() => new Map((products ?? []).map((p) => [p.id, p])), [products])
-  // Адресът може сам да изисква страница: касата е онлайн, пресните са в обекта.
-  const place = placeFor(route, byId.get(route.args[0]), chosen)
+  // Адресът може сам да изисква страница: касата е онлайн, пресните и напитките са в обекта.
+  const place = placeFor(route, byId.get(route.args[0]), chosen, products)
   useEffect(() => { if (place && place !== chosen) { savePlace(place); setChosen(place) } }, [place, chosen])
   const obekt = place === 'obekt'
   const shelf = useMemo(() => (products ? assortment(products, place) : null), [products, place])
@@ -114,14 +114,14 @@ export default function ShopApp() {
     savePlace(next)
     setChosen(next)
     // Списък, който го има и на двете места, остава отворен; всичко друго — в началото.
-    if (route.page !== 'c' || route.args[0] === 'fresh') {
+    if (route.page !== 'c' || storeOnlyKind(route.args[0], products)) {
       setRoute({ page: 'catalog', args: [], query: '' })
       window.location.hash = '#/'
     }
     setNavOpen(false)
     window.scrollTo({ top: 0 })
-  }, [route])
-  const lines = cart.map((r) => ({ ...r, key: lineKey(r), product: byId.get(r.id) })).filter((l) => l.product)
+  }, [route, products])
+  const lines = cart.map((r) => ({ ...r, key: lineKey(r), product: byId.get(r.id) })).filter((l) => l.product && !storeOnly(l.product))
   const count = lines.reduce((s, l) => s + l.qty, 0)
   const subtotal = lines.reduce((s, l) => s + l.qty * l.product.price_cents, 0)
 

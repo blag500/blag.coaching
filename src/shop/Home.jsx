@@ -141,7 +141,7 @@ export default function Home({ products, deals, onAdd, obekt }) {
         <ul className={styles.storeFacts}>
           <li><Icon name="qr" size={22} stroke={2} /><span><b>Влизаш с QR</b> от телефона. Номерът се потвърждава веднъж.</span></li>
           <li><Icon name="cart" size={22} stroke={2} /><span><b>Плащаш на касата</b> с карта, сам.</span></li>
-          <li><Icon name="clock" size={22} stroke={2} /><span><b>24 часа, 7 дни.</b> Хладилните витрини и готовата храна са само на място.</span></li>
+          <li><Icon name="clock" size={22} stroke={2} /><span><b>24 часа, 7 дни.</b> Хладилната витрина, напитките и готовата храна са само на място.</span></li>
         </ul>
         <a href="#/vhod" className={styles.storeCta}><Icon name="qr" size={20} stroke={2} />Влез с QR</a>
       </section>}
@@ -149,7 +149,7 @@ export default function Home({ products, deals, onAdd, obekt }) {
       <section className={styles.home}>
         <div className={styles.homeHead} ref={reveal}>
           <h2 className={styles.display}>{obekt ? 'На рафта.' : 'Добавки и храна.'}</h2>
-          <p className={styles.lede}>{obekt && 'Всичко от онлайн магазина плюс хладилната витрина. '}Цената на доза и макросите на 100 г са до всеки продукт.</p>
+          <p className={styles.lede}>{obekt && 'Всичко от онлайн магазина плюс хладилната витрина и напитките. '}Цената на доза и макросите на 100 г са до всеки продукт.</p>
         </div>
 
         <form className={styles.search} onSubmit={search} role="search" ref={reveal}>
