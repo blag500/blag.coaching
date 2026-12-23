@@ -7,6 +7,9 @@ import { signIn } from './harness.js'
  * напред, утре, след седмица, без час, закачено, от Claude, застояло, и
  * отметнати през последните дни (за темпото). Снимките отиват в shots/. */
 
+// service worker-ът за известията пуска заявките покрай фалшивата база в WebKit
+test.use({ serviceWorkers: 'block' })
+
 const H = 3600e3
 const iso = (ms) => new Date(Date.now() + ms).toISOString()
 // „по-късно днес“, но никога след полунощ — иначе вечер пускът мести бележката в „Утре“
@@ -140,6 +143,37 @@ test.describe('бележките', () => {
     await page.screenshot({ path: 'shots/belezhki-areas.png' })
     await sheet.getByRole('button', { name: 'Готово' }).click()
     await expect(panel).toContainText('Колата')
+  })
+
+  test('за пробване: отделен раздел, копие в моите с моя снимка', async ({ page }) => {
+    const list = [...recipes(), rec({ id: 't1', title: 'Мак енд чийз с котидж', kind: 'main', source: 'other', author: 'Alex Kirov', to_try: true, photo: '/cheatcode/kayma.jpg', macros: P(398, 26, 32, 18) })]
+    await signIn(page, { tables: { tablo_notes: seed(), tablo_push: [], tablo_recipes: list, tablo_money: [] } })
+    const uploads = []
+    await page.route('**/storage/v1/object/recipe-photos/**', (r) => { uploads.push(r.request().url()); return r.fulfill({ json: { Key: 'x' } }) })
+    await page.goto('/belezhki/')
+    await page.getByRole('button', { name: 'Рецепти' }).click()
+    const book = page.getByRole('group', { name: 'Книга' })
+    await expect(page.getByRole('list').getByRole('button', { name: /Мусака/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Мак енд чийз/ })).toHaveCount(0)
+    await book.getByRole('button', { name: 'За пробване · 1' }).click()
+    await expect(page.getByRole('button', { name: /Мусака/ })).toHaveCount(0)
+    await page.screenshot({ path: 'shots/belezhki-try.png' })
+    await page.getByRole('list').getByText('Мак енд чийз с котидж').click()
+    const sheet = page.getByRole('dialog', { name: 'Мак енд чийз с котидж' })
+    await expect(sheet).toContainText('Не съм я правил още.')
+    await sheet.getByRole('button', { name: /Копирай в моите/ }).scrollIntoViewIfNeeded()
+    await page.screenshot({ path: 'shots/belezhki-try-sheet.png' })
+    await sheet.getByRole('button', { name: /Копирай в моите/ }).click()
+    const ed = page.getByRole('dialog', { name: 'Копие в моите' })
+    await ed.locator('input[type=file]').setInputFiles('public/cheatcode/yagodi.jpg')
+    await page.screenshot({ path: 'shots/belezhki-copy.png' })
+    await ed.getByRole('button', { name: 'Запиши' }).click()
+    await expect(page.getByRole('dialog', { name: 'Мак енд чийз с котидж' })).toContainText('Мои · по Alex Kirov')
+    expect(uploads).toHaveLength(1)
+    await expect(page.locator('img[src*="recipe-photos"]').first()).toBeAttached()
+    await page.getByRole('dialog', { name: 'Мак енд чийз с котидж' }).getByRole('button', { name: 'Затвори' }).click()
+    await expect(book.getByRole('button', { name: 'Рецепти' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(book.getByRole('button', { name: 'За пробване · 1' })).toBeVisible()   // оригиналът остава
   })
 
   test('рецептите: предложение, порции, пазар и нова рецепта', async ({ page }) => {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
+import { shrinkToJpeg } from '../components/Posing/shrink'
 import styles from './Recipes.module.css'
 
 /* Рецептурникът (11.12.2026): идеи какво да ядем.
@@ -11,7 +12,11 @@ import styles from './Recipes.module.css'
  * което отдавна не е готвено. Рецептата се отваря в лист: порции, които
  * мерят съставките и макросите, отметки по съставките и стъпките, и три
  * връзки към бележките — „За пазара“ (списък), „Планирай“ (напомняне) и
- * „Сготвих го“ (брои се). */
+ * „Сготвих го“ (брои се).
+ *
+ * „За пробване“ (164) е отделен раздел: видяното някъде, още неправено. Не
+ * влиза в предложенията. „Копирай в моите“ отваря редактора с копие — там се
+ * сменят снимката и каквото е направено иначе; оригиналът остава. */
 
 export const KINDS = [
   { id: 'breakfast', label: 'Закуска', color: '#F2B45A' },
@@ -28,6 +33,7 @@ const SOURCES = [
 ]
 const kindOf = (id) => KINDS.find((k) => k.id === id) || KINDS[1]
 const sourceLabel = (id) => (SOURCES.find((s) => s.id === id) || SOURCES[1]).label
+const originOf = (r) => (r.source === 'own' && r.author ? `Мои · по ${r.author}` : `${sourceLabel(r.source)}${r.author ? ` · ${r.author}` : ''}`)
 const MEASURED = ['г', 'мл']
 const DAY = 864e5
 
@@ -155,10 +161,24 @@ export function useRecipes(say) {
   return { list, err, load, save, add, remove }
 }
 
+// Снимката от телефона: смалена, в папката на собственика (120).
+async function uploadPhoto(file) {
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) throw new Error('няма вход')
+  const blob = await shrinkToJpeg(file, 1400, 0.86)
+  const path = `${session.user.id}/belezhki-${crypto.randomUUID()}.jpg`
+  const { error } = await supabase.storage.from('recipe-photos').upload(path, blob, { contentType: 'image/jpeg' })
+  if (error) throw error
+  return supabase.storage.from('recipe-photos').getPublicUrl(path).data.publicUrl
+}
+
 /* ── Изгледът ─────────────────────────────────────────────────────────── */
 
 export default function Recipes({ store, now, addNote, say, openId, setOpenId, editing, setEditing }) {
-  const { list, err, save, add, remove } = store
+  const { list: all, err, save, add, remove } = store
+  const [trying, setTrying] = useState(false)
+  const list = useMemo(() => all && all.filter((r) => !!r.to_try === trying), [all, trying])
+  const tryCount = (all || []).filter((r) => r.to_try).length
   const [q, setQ] = useState('')
   const [kind, setKind] = useState('all')
   const [source, setSource] = useState('all')
@@ -171,7 +191,7 @@ export default function Recipes({ store, now, addNote, say, openId, setOpenId, e
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
     return (list || []).filter((r) => {
       if (kind !== 'all' && r.kind !== kind) return false
-      if (source !== 'all' && r.source !== source) return false
+      if (!trying && source !== 'all' && r.source !== source) return false
       if (flags.fav && !r.fav) return false
       if (flags.quick && !(r.prep_min && r.prep_min <= 15)) return false
       if (flags.protein && !((perServing(r)?.protein || 0) >= 30)) return false
@@ -179,11 +199,11 @@ export default function Recipes({ store, now, addNote, say, openId, setOpenId, e
       const hay = [r.title, r.author, r.notes, ...(r.tags || []), ...(r.ingredients || []).map((i) => i.name)].join(' ').toLowerCase()
       return words.every((w) => hay.includes(w))
     }).sort((a, b) => (b.fav - a.fav) || a.title.localeCompare(b.title, 'bg'))
-  }, [list, q, kind, source, flags])
+  }, [list, q, kind, source, flags, trying])
 
-  const pick = useMemo(() => suggest(list, now, seed, skip), [list, now, seed, skip])
+  const pick = useMemo(() => (trying ? null : suggest(list, now, seed, skip)), [list, now, seed, skip, trying])
   const meal = mealNow(now)
-  const current = (list || []).find((r) => r.id === openId)
+  const current = (all || []).find((r) => r.id === openId)
   const counts = useMemo(() => {
     const c = {}
     for (const r of list || []) c[r.kind] = (c[r.kind] || 0) + 1
@@ -195,6 +215,11 @@ export default function Recipes({ store, now, addNote, say, openId, setOpenId, e
   return (
     <div className={styles.wrap}>
       {err && <p className={styles.err} role="status">{err}</p>}
+
+      <div className={styles.seg} role="group" aria-label="Книга">
+        <button type="button" aria-pressed={!trying} onClick={() => { setTrying(false); setKind('all') }}>Рецепти</button>
+        <button type="button" aria-pressed={trying} onClick={() => { setTrying(true); setKind('all') }}>За пробване{tryCount ? ` · ${tryCount}` : ''}</button>
+      </div>
 
       {pick && (
         <section className={styles.pick} aria-label="Какво да ядем">
@@ -227,13 +252,13 @@ export default function Recipes({ store, now, addNote, say, openId, setOpenId, e
           </button>
         ))}
       </div>
-      <div className={styles.row}>
+      {!trying && <div className={styles.row}>
         <div className={styles.seg} role="group" aria-label="Откъде">
           {SOURCES.map((s) => (
             <button key={s.id} type="button" aria-pressed={source === s.id} onClick={() => setSource(s.id)}>{s.label}</button>
           ))}
         </div>
-      </div>
+      </div>}
       <div className={styles.chips} role="group" aria-label="Още">
         <button type="button" className={styles.chip} aria-pressed={flags.fav} onClick={() => setFlags((f) => ({ ...f, fav: !f.fav }))}>★ Любими</button>
         <button type="button" className={styles.chip} aria-pressed={flags.quick} onClick={() => setFlags((f) => ({ ...f, quick: !f.quick }))}>До 15 мин</button>
@@ -256,22 +281,29 @@ export default function Recipes({ store, now, addNote, say, openId, setOpenId, e
           ))}
         </ul>
       ) : (
-        <p className={styles.empty}>{list.length ? 'Нищо не отговаря на филтрите.' : 'Още няма рецепти. Добави с „+“.'}</p>
+        <p className={styles.empty}>{list.length ? 'Нищо не отговаря на филтрите.' : trying ? 'Нищо за пробване. Видиш ли нещо, добави го с „+“.' : 'Още няма рецепти. Добави с „+“.'}</p>
       )}
 
       {current && createPortal(
         <RecipeSheet key={current.id} r={current} now={now} onClose={() => setOpenId(null)}
           onSave={(patch) => save(current.id, patch)}
           onEdit={() => setEditing(current)}
+          onCopy={() => setEditing({ copyOf: current })}
           onDelete={() => { setOpenId(null); remove(current) }}
           addNote={addNote} say={say} />,
         document.body,
       )}
       {zoom && <Zoom r={zoom} onClose={() => setZoom(null)} onOpen={() => { setZoom(null); setOpenId(zoom.id) }} />}
       {editing && createPortal(
-        <RecipeEditor r={editing === 'new' ? null : editing} onClose={() => setEditing(null)}
+        <RecipeEditor r={editing === 'new' ? null : editing.copyOf ? { ...editing.copyOf, source: 'own', to_try: false } : editing}
+          copy={!!editing.copyOf} startTry={trying} onClose={() => setEditing(null)}
           onSave={async (row) => {
-            if (editing === 'new') { const r = await add(row); setEditing(null); if (r) { setOpenId(r.id); say?.('Рецептата е добавена') } }
+            if (editing.copyOf) {
+              const { cooked, cooked_at, variants } = editing.copyOf
+              const r = await add({ ...row, cooked, cooked_at, variants: variants || [] })
+              setEditing(null)
+              if (r) { setTrying(!!r.to_try); setKind('all'); setSource('all'); setOpenId(r.id); say?.('Копирана в моите') }
+            } else if (editing === 'new') { const r = await add(row); setEditing(null); if (r) { setTrying(!!r.to_try); setOpenId(r.id); say?.('Рецептата е добавена') } }
             else { save(editing.id, row); setEditing(null); say?.('Записано') }
           }} />,
         document.body,
@@ -344,7 +376,7 @@ const PLAN = [
 ]
 function at(n, days, h, m) { const x = new Date(n); x.setDate(x.getDate() + days); x.setHours(h, m, 0, 0); return x }
 
-function RecipeSheet({ r, now, onClose, onSave, onEdit, onDelete, addNote, say }) {
+function RecipeSheet({ r, now, onClose, onSave, onEdit, onCopy, onDelete, addNote, say }) {
   const [portions, setPortions] = useState(Number(r.servings) || 1)
   const [have, setHave] = useState({})
   const [doneSteps, setDoneSteps] = useState({})
@@ -424,7 +456,8 @@ function RecipeSheet({ r, now, onClose, onSave, onEdit, onDelete, addNote, say }
           </div>
           <div className={styles.tags}>
             <span className={styles.kind}><i style={{ background: k.color }} />{k.label}</span>
-            <span>{sourceLabel(r.source)}{r.author ? ` · ${r.author}` : ''}</span>
+            {r.to_try && <span className={styles.tryTag}>За пробване</span>}
+            <span>{originOf(r)}</span>
             {r.prep_min ? <span>{r.prep_min} мин</span> : null}
             {(r.tags || []).map((t) => <span key={t}>{t}</span>)}
             {r.url && <a href={r.url} target="_blank" rel="noreferrer">Източник ↗</a>}
@@ -523,7 +556,7 @@ function RecipeSheet({ r, now, onClose, onSave, onEdit, onDelete, addNote, say }
             </section>
           )}
 
-          <p className={styles.cookedLine}>{r.cooked ? `Сготвено ${r.cooked} ${r.cooked === 1 ? 'път' : 'пъти'} · ${why(r, now).replace(/^Любимо\.\s*/, '')}` : 'Още не е отбелязвано като сготвено.'}</p>
+          <p className={styles.cookedLine}>{r.cooked ? `Сготвено ${r.cooked} ${r.cooked === 1 ? 'път' : 'пъти'} · ${why(r, now).replace(/^Любимо\.\s*/, '')}` : r.to_try ? 'Не съм я правил още.' : 'Още не е отбелязвано като сготвено.'}</p>
 
           <div className={styles.actions}>
             <button type="button" className={styles.primary} onClick={cooked}>Сготвих го</button>
@@ -534,6 +567,12 @@ function RecipeSheet({ r, now, onClose, onSave, onEdit, onDelete, addNote, say }
             <div className={styles.planRow} role="group" aria-label="Кога">
               {PLAN.map((p) => <button key={p.id} type="button" className={styles.chip} onClick={() => plan(p)}>{p.label}</button>)}
             </div>
+          )}
+          {(r.to_try || r.source !== 'own') && (
+            <button type="button" className={styles.copy} onClick={onCopy}>
+              <b>Копирай в моите</b>
+              <span>Сменяш снимката с твоя и каквото си направил иначе. Тази остава.</span>
+            </button>
           )}
           <div className={styles.foot}>
             <button type="button" className={styles.link} onClick={onEdit}>Редактирай</button>
@@ -547,11 +586,17 @@ function RecipeSheet({ r, now, onClose, onSave, onEdit, onDelete, addNote, say }
 
 /* ── Редакторът ───────────────────────────────────────────────────────── */
 
-function RecipeEditor({ r, onClose, onSave }) {
+function RecipeEditor({ r, copy, startTry, onClose, onSave }) {
+  const [file, setFile] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [bad, setBad] = useState('')
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file])
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
   const [f, setF] = useState(() => ({
     title: r?.title || '',
     kind: r?.kind || 'main',
-    source: r?.source || 'own',
+    source: r?.source || (startTry ? 'other' : 'own'),
+    to_try: r ? !!r.to_try : !!startTry,
     author: r?.author || '',
     url: r?.url || '',
     photo: r?.photo || '',
@@ -578,20 +623,26 @@ function RecipeEditor({ r, onClose, onSave }) {
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault()
     const title = f.title.trim()
-    if (!title) return
+    if (!title || busy) return
+    setBusy(true); setBad('')
+    let photo = f.photo.trim() || null
+    if (file) {
+      try { photo = await uploadPhoto(file) } catch (x) { setBad(`Снимката не се качи: ${x?.message || 'не се чете'}`); setBusy(false); return }
+    }
     const num = (v) => (v === '' || v == null ? null : Number(String(v).replace(',', '.')))
     const macros = [f.kcal, f.protein, f.carbs, f.fat].some((v) => v !== '' && v != null)
       ? { kcal: num(f.kcal) || 0, protein: num(f.protein) || 0, carbs: num(f.carbs) || 0, fat: num(f.fat) || 0 } : null
-    onSave({
+    await onSave({
       title,
+      to_try: f.to_try,
       kind: f.kind,
       source: f.source,
       author: f.author.trim() || null,
       url: f.url.trim() || null,
-      photo: f.photo.trim() || null,
+      photo,
       prep_min: num(f.prep_min),
       servings: num(f.servings) || 1,
       ingredients,
@@ -604,12 +655,21 @@ function RecipeEditor({ r, onClose, onSave }) {
 
   return (
     <div className={styles.scrim} onClick={onClose}>
-      <form className={styles.sheet} onSubmit={submit} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={r ? 'Редактирай рецепта' : 'Нова рецепта'}>
+      <form className={styles.sheet} onSubmit={submit} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={copy ? 'Копие в моите' : r ? 'Редактирай рецепта' : 'Нова рецепта'}>
         <div className={styles.sheetIn}>
           <div className={styles.editTop}>
-            <h2 className={styles.h2}>{r ? 'Редактирай' : 'Нова рецепта'}</h2>
+            <h2 className={styles.h2}>{copy ? 'Копие в моите' : r ? 'Редактирай' : 'Нова рецепта'}</h2>
             <button type="button" className={styles.ghost} onClick={onClose}>Откажи</button>
-            <button type="submit" className={styles.primary} disabled={!f.title.trim()}>Запиши</button>
+            <button type="submit" className={styles.primary} disabled={!f.title.trim() || busy}>{busy ? 'Записва…' : 'Запиши'}</button>
+          </div>
+          {bad && <p className={styles.err} role="alert">{bad}</p>}
+
+          <div className={styles.shot}>
+            {preview || f.photo ? <img src={preview || f.photo} alt="Снимката на рецептата" /> : <span aria-hidden="true" />}
+            <label className={styles.shotBtn}>
+              <input type="file" accept="image/*" onChange={(e) => { const x = e.target.files?.[0]; if (x) setFile(x) }} />
+              {preview || f.photo ? 'Смени снимката' : 'Добави снимка'}
+            </label>
           </div>
 
           <label className={styles.field}><span>Име</span>
@@ -622,6 +682,12 @@ function RecipeEditor({ r, onClose, onSave }) {
                   <i style={{ background: k.color }} />{k.label}
                 </button>
               ))}
+            </div>
+          </div>
+          <div className={styles.field}><span>Къде</span>
+            <div className={styles.seg}>
+              <button type="button" aria-pressed={!f.to_try} onClick={() => setF((x) => ({ ...x, to_try: false }))}>В рецептите</button>
+              <button type="button" aria-pressed={f.to_try} onClick={() => setF((x) => ({ ...x, to_try: true }))}>За пробване</button>
             </div>
           </div>
           <div className={styles.field}><span>Чия е</span>
@@ -661,7 +727,7 @@ function RecipeEditor({ r, onClose, onSave }) {
           </div>
           <label className={styles.field}><span>Етикети, със запетая</span><input value={f.tags} onChange={set('tags')} placeholder="бързо, много протеин" /></label>
           <label className={styles.field}><span>Бележки</span><textarea rows={3} value={f.notes} onChange={set('notes')} placeholder="Варианти, замени, какво да внимаваш" /></label>
-          <label className={styles.field}><span>Снимка (адрес)</span><input value={f.photo} onChange={set('photo')} placeholder="https://…" inputMode="url" /></label>
+          <label className={styles.field}><span>Снимка от адрес</span><input value={f.photo} onChange={(e) => { setFile(null); set('photo')(e) }} placeholder="https://…" inputMode="url" /></label>
           <label className={styles.field}><span>Източник (линк)</span><input value={f.url} onChange={set('url')} placeholder="https://…" inputMode="url" /></label>
         </div>
       </form>
