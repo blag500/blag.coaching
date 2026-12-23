@@ -10,7 +10,7 @@ import styles from './Shop.module.css'
  * 100 г, доставката е като дата, а на телефона бутонът „Добави“ слиза в
  * плаваща лента долу, щом основният излезе от екрана. */
 
-export default function Product({ product, products, delivery, onAdd }) {
+export default function Product({ product, products, delivery, onAdd, obekt, onOnline }) {
   const [flavor, setFlavor] = useState(null)
   const [qty, setQty] = useState(1)
   const [docked, setDocked] = useState(false)
@@ -29,7 +29,7 @@ export default function Product({ product, products, delivery, onAdd }) {
     const io = new IntersectionObserver(([e]) => setDocked(!e.isIntersecting && e.boundingClientRect.top < 0))
     io.observe(buyRef.current)
     return () => io.disconnect()
-  }, [product?.id])
+  }, [product?.id, obekt])
 
   if (!product) return <div className={styles.emptyBox}><p>Този продукт го няма.</p><a href="#/" className={styles.primary}>Към каталога</a></div>
 
@@ -111,8 +111,13 @@ export default function Product({ product, products, delivery, onAdd }) {
 
         {storeOnly(product) ? (
           <div className={styles.storeOnlyBox}>
-            <p><b>Само в обекта.</b> Пресните продукти не пътуват с куриер — взимаш ги от хладилната витрина на място.</p>
+            <p><b>Само в обекта, скоро.</b> Пресните продукти не пътуват с куриер — взимаш ги от хладилната витрина на място.</p>
             <a href="#/vhod" className={styles.storeCta}><Icon name="qr" size={20} stroke={2} />Влез с QR</a>
+          </div>
+        ) : obekt ? (
+          <div className={styles.storeOnlyBox}>
+            <p><b>На рафта в обекта, скоро.</b> Взимаш го сам и плащаш на касата с карта. Ако го искаш вкъщи, поръчай го онлайн.</p>
+            <button type="button" className={styles.storeCta} onClick={onOnline}><Icon name="truck" size={20} stroke={2} />Поръчай онлайн</button>
           </div>
         ) : <>
         <div className={styles.buyRow} ref={buyRef}>
@@ -129,7 +134,7 @@ export default function Product({ product, products, delivery, onAdd }) {
         </>}
       </div>
 
-      {docked && !storeOnly(product) && (
+      {docked && !obekt && !storeOnly(product) && (
         <div className={styles.dock}>
           <span className={styles.dockPrice}>{euro(product.price_cents * qty)}{flavor ? <small>{flavor}</small> : null}</span>
           <button type="button" className={`${styles.primary} ${added ? styles.primaryDone : ''}`}

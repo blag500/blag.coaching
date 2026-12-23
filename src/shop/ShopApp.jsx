@@ -9,6 +9,8 @@ import { Fascia, Splash, Wordmark } from './Brand.jsx'
 import { NavDrawer, NavRail, TabBar } from './Nav.jsx'
 import { useHideOnScroll } from '../hooks/useHideOnScroll'
 import { Icon } from './ui'
+import { PlaceGate, PlaceSwitch } from './Place.jsx'
+import { assortment, placeFor, readPlace, savePlace } from './place'
 import { Door } from '../vrata/App.jsx'
 import '../vrata/vrata.css'
 import styles from './Shop.module.css'
@@ -19,6 +21,8 @@ import styles from './Shop.module.css'
  * (#/p/<id>), количката (#/cart), касата (#/checkout) и благодарността
  * (#/thanks/<поръчка>/<сесия>). Каталогът и доставката се четат направо от
  * базата; цената на поръчката я смята функцията shop-checkout, не браузърът.
+ * Отварянето на началото пита „онлайн или в обекта“ (Place.jsx, Р30): двете
+ * страници делят каталога, но имат различен асортимент, лента и начало.
  * Видът е гамата на марката (shop.css върху src/plain.css); защо е подредено
  * така — бележките „Магазин — проучване на UX“ и „Магазин — вид“ в трезора. */
 
@@ -31,6 +35,7 @@ function parseRoute() {
 
 export default function ShopApp() {
   const [route, setRoute] = useState(parseRoute)
+  const [chosen, setChosen] = useState(readPlace)
   const [products, setProducts] = useState(null)
   const [delivery, setDelivery] = useState([])
   const [deals, setDeals] = useState([])
@@ -99,37 +104,56 @@ export default function ShopApp() {
   }, [update])
 
   const byId = useMemo(() => new Map((products ?? []).map((p) => [p.id, p])), [products])
+  // Адресът може сам да изисква страница: касата е онлайн, пресните са в обекта.
+  const place = placeFor(route, byId.get(route.args[0]), chosen)
+  useEffect(() => { if (place && place !== chosen) { savePlace(place); setChosen(place) } }, [place, chosen])
+  const obekt = place === 'obekt'
+  const shelf = useMemo(() => (products ? assortment(products, place) : null), [products, place])
+  const shelfDeals = obekt ? [] : deals
+  const choose = useCallback((next) => {
+    savePlace(next)
+    setChosen(next)
+    // Списък, който го има и на двете места, остава отворен; всичко друго — в началото.
+    if (route.page !== 'c' || route.args[0] === 'fresh') {
+      setRoute({ page: 'catalog', args: [], query: '' })
+      window.location.hash = '#/'
+    }
+    setNavOpen(false)
+    window.scrollTo({ top: 0 })
+  }, [route])
   const lines = cart.map((r) => ({ ...r, key: lineKey(r), product: byId.get(r.id) })).filter((l) => l.product)
   const count = lines.reduce((s, l) => s + l.qty, 0)
   const subtotal = lines.reduce((s, l) => s + l.qty * l.product.price_cents, 0)
 
   let body
   if (route.page === 'vhod') body = <Door compact />
+  else if (!place && route.page === 'catalog') body = <PlaceGate products={products} onChoose={choose} />
   else if (error) body = <p className={styles.empty}>{error}</p>
   else if (!products) body = <Skeleton />
-  else if (route.page === 'p') body = <Product key={route.args[0]} product={byId.get(route.args[0])} products={products} delivery={delivery} onAdd={add} />
+  else if (route.page === 'p') body = <Product key={route.args[0]} product={shelf.find((p) => p.id === route.args[0])} products={shelf} delivery={delivery} onAdd={add} obekt={obekt} onOnline={() => { savePlace('online'); setChosen('online') }} />
   else if (route.page === 'cart') body = <Cart lines={lines} subtotal={subtotal} delivery={delivery} onQty={(k, q) => update(setQty(cart, k, q))} />
   else if (route.page === 'checkout') body = <Checkout lines={lines} subtotal={subtotal} delivery={delivery} onPaid={clear} />
   else if (route.page === 'thanks') body = <Thanks order={route.args[0]} session={route.args[1]} onDone={clear} />
   else if (route.page === 'c') {
     body = (
       <div className={styles.withRail}>
-        <NavRail products={products} deals={deals} current={`#/c/${route.args[0] || 'all'}`} />
-        <div><Catalog key={`c-${route.args[0] || 'all'}`} products={products} cat={route.args[0] || 'all'} query={route.query} onAdd={add} /></div>
+        <NavRail products={shelf} deals={shelfDeals} obekt={obekt} current={`#/c/${route.args[0] || 'all'}`} />
+        <div><Catalog key={`${place}-${route.args[0] || 'all'}`} obekt={obekt} products={shelf} cat={route.args[0] || 'all'} query={route.query} onAdd={add} /></div>
       </div>
     )
   }
-  else body = <><Notices list={notices} /><Home products={products} deals={deals} onAdd={add} /></>
+  else body = <><Notices list={notices} /><Home key={place} products={shelf} deals={shelfDeals} onAdd={add} obekt={obekt} /></>
 
   // Долната лента е на началото, продуктите и количката. Продуктът и касата си
   // имат своя лента долу („Добави“, „Плащане“) — там тя би стояла върху нея.
-  const tabs = { catalog: 'home', c: 'catalog', cart: 'cart', vhod: 'vhod' }[route.page] || null
+  const asking = !place && route.page === 'catalog'
+  const tabs = asking ? null : { catalog: 'home', c: 'catalog', cart: 'cart', vhod: 'vhod' }[route.page] || null
   useHideOnScroll(Boolean(tabs))
 
   return (
     <>
       <Splash />
-      <div className={styles.testBar} role="note">Тестов режим — плащането е пробно</div>
+      {!obekt && <div className={styles.testBar} role="note">Тестов режим — плащането е пробно</div>}
       <header className={`${styles.top} ${scrolled ? styles.scrolled : ''} ${route.page === 'c' ? styles.wide : ''}`}>
         <div className={styles.topIn}>
           <button type="button" className={styles.menuBtn} onClick={() => setNavOpen(true)} aria-label="Меню" aria-expanded={navOpen}>
@@ -142,17 +166,20 @@ export default function ShopApp() {
           <a href="#/vhod" className={styles.doorBtn} aria-current={route.page === 'vhod' ? 'page' : undefined} aria-label="Влез с QR">
             <Icon name="qr" size={20} stroke={2} /><span>Влез с QR</span>
           </a>
-          <a href="#/cart" data-cart-target className={`${styles.cartBtn} ${count ? styles.cartFull : ''}`} aria-label={`Количка, ${count} продукта`}>
+          {!obekt && !asking && <a href="#/cart" data-cart-target className={`${styles.cartBtn} ${count ? styles.cartFull : ''}`} aria-label={`Количка, ${count} продукта`}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" /><circle cx="10" cy="20" r="1.2" /><circle cx="17" cy="20" r="1.2" />
             </svg>
             {count > 0 ? <><span aria-hidden="true">{toast ? 'Добавено' : euro(subtotal)}</span><span key={count} className={styles.badge}>{count}</span></> : <span>Количка</span>}
-          </a>
+          </a>}
         </div>
       </header>
       {/* Ключът е екранът: при смяна съдържанието влиза наново (styles.view). */}
-      <main key={route.page} className={`${styles.page} ${styles.view} ${route.page === 'c' ? styles.wide : ''}`}>{body}</main>
-      <NavDrawer open={navOpen} onClose={closeNav} products={products ?? []} deals={deals}
+      <main key={asking ? 'gate' : route.page} className={`${styles.page} ${styles.view} ${route.page === 'c' ? styles.wide : ''}`}>
+        {place && (route.page === 'catalog' || route.page === 'c') && <PlaceSwitch place={place} onChoose={choose} />}
+        {body}
+      </main>
+      <NavDrawer open={navOpen} onClose={closeNav} products={shelf ?? []} deals={shelfDeals} place={place} onPlace={choose}
         current={route.page === 'c' ? `#/c/${route.args[0] || 'all'}` : route.page === 'cart' ? '#/cart' : route.page === 'catalog' ? '#/' : ''} />
       <p role="status" className={styles.srOnly}>{toast || ''}</p>
       <footer className={styles.foot}>
@@ -162,7 +189,7 @@ export default function ShopApp() {
             <a href="#/">Начало</a>
             <a href="#/c/all">Всички продукти</a>
             <a href="#/vhod">Влез с QR</a>
-            <a href="#/cart">Количка</a>
+            {!obekt && <a href="#/cart">Количка</a>}
           </nav>
           <div className={styles.footLegal}>
             <p>Благ Холдинг ЕООД · ЕИК 208845685 · София</p>
@@ -171,7 +198,7 @@ export default function ShopApp() {
         </div>
         <p className={styles.footBig} aria-hidden="true">ЗДРАВЕ <i>&amp;</i> СИЛА</p>
       </footer>
-      {tabs && <TabBar active={tabs} count={count} onMenu={() => setNavOpen(true)} />}
+      {tabs && <TabBar active={tabs} count={count} obekt={obekt} onMenu={() => setNavOpen(true)} />}
     </>
   )
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { CATEGORIES, GOALS, Icon } from './ui'
 import { Wordmark } from './Brand.jsx'
+import { PlaceSwitch } from './Place.jsx'
 import { NavBar } from '../components/BottomNav/BottomNav.jsx'
 import styles from './Nav.module.css'
 
@@ -15,7 +16,7 @@ const MenuIcon = icon('menu')
 // „Влез“ — по средата и в лаймов кръг: най-честото нещо пред вратата.
 function DoorIcon() { return <span className={styles.doorIcon}><Icon name="qr" size={20} stroke={2} /></span> }
 
-export function TabBar({ active, count, onMenu }) {
+export function TabBar({ active, count, obekt, onMenu }) {
   // Броят е върху знака на количката — лентата показва дума само под отворения раздел.
   const CartIcon = useMemo(() => function CartIcon() {
     return <span className={styles.cartIcon}><Icon name="cart" size={18} stroke={2} />{count > 0 && <b key={count}>{count}</b>}</span>
@@ -24,9 +25,10 @@ export function TabBar({ active, count, onMenu }) {
     { id: 'home', label: 'Начало', Icon: HomeIcon, href: '#/' },
     { id: 'catalog', label: 'Продукти', Icon: GridIcon, href: '#/c/all' },
     { id: 'vhod', label: 'Влез', Icon: DoorIcon, href: '#/vhod' },
-    { id: 'cart', label: 'Количка', Icon: CartIcon, href: '#/cart' },
+    // В обекта се плаща на касата — количка няма.
+    !obekt && { id: 'cart', label: 'Количка', Icon: CartIcon, href: '#/cart' },
     { id: 'menu', label: 'Меню', Icon: MenuIcon },
-  ]
+  ].filter(Boolean)
   const go = (id) => {
     if (id === 'menu') { onMenu(); return }
     window.location.hash = tabs.find((t) => t.id === id).href
@@ -49,7 +51,7 @@ export function useCategories(products) {
   }).filter((c) => c.n > 0), [products])
 }
 
-function Links({ products, deals, current, onGo }) {
+function Links({ products, deals, current, obekt, onGo }) {
   const cats = useCategories(products)
   const live = deals.filter((d) => new Date(d.ends_at) > new Date()).length
   const all = new Set(products.map((p) => p.size_group || p.id)).size
@@ -77,15 +79,17 @@ function Links({ products, deals, current, onGo }) {
       <p className={styles.group}>Магазинът</p>
       <a href="#/vhod" onClick={onGo} aria-current={is('#/vhod')} className={styles.row}><Icon name="qr" size={20} />Влез с QR</a>
 
+      {!obekt && <>
       <p className={styles.group}>Поръчка</p>
       <a href="#/cart" onClick={onGo} aria-current={is('#/cart')} className={styles.row}><Icon name="cart" size={20} />Количка</a>
       <p className={styles.small}>До 15:00 в делник тръгва същия ден. Еконт, Спиди или до вратата в София.</p>
+      </>}
     </nav>
   )
 }
 
 /** Панелът отляво. Escape, фонът и всяка връзка го затварят; фокусът влиза вътре. */
-export function NavDrawer({ open, onClose, products, deals, current }) {
+export function NavDrawer({ open, onClose, products, deals, current, place, onPlace }) {
   const panel = useRef(null)
   useEffect(() => {
     if (!open) return undefined
@@ -105,7 +109,8 @@ export function NavDrawer({ open, onClose, products, deals, current }) {
           <Wordmark size={18} />
           <button type="button" className={styles.close} onClick={onClose} aria-label="Затвори менюто">✕</button>
         </header>
-        <Links products={products} deals={deals} current={current} onGo={onClose} />
+        <PlaceSwitch place={place} onChoose={onPlace} />
+        <Links products={products} deals={deals} current={current} obekt={place === 'obekt'} onGo={onClose} />
       </aside>
     </div>,
     document.body,
@@ -113,10 +118,10 @@ export function NavDrawer({ open, onClose, products, deals, current }) {
 }
 
 /** Постоянната колона на широк екран (страниците с продукти). */
-export function NavRail({ products, deals, current }) {
+export function NavRail({ products, deals, current, obekt }) {
   return (
     <aside className={styles.rail}>
-      <Links products={products} deals={deals} current={current} />
+      <Links products={products} deals={deals} current={current} obekt={obekt} />
     </aside>
   )
 }

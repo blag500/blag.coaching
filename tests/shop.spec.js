@@ -119,7 +119,7 @@ test('храната: макросите на 100 г и цената на кг',
 })
 
 test('началото: промоцията с таймер и стара цена, видовете водят към своя страница', async ({ page }) => {
-  await open(page, '/shop/', DEALS)
+  await open(page, '/shop/?m=online', DEALS)
   await expect(page.getByRole('heading', { name: 'Промоции на седмицата' })).toBeVisible()
   await expect(page.getByRole('timer')).toBeVisible()
   const deal = page.locator('li', { hasText: 'Тест D3' }).first()
@@ -160,4 +160,36 @@ test('долната лента: на телефона е, сгъва се пр�
   await expect(page).toHaveURL(/#\/cart/)
   await page.goto('/shop/#/p/whey')
   await expect(bar).toBeHidden()   // продуктът си има своя лента „Добави“
+})
+
+test('вратата: пита онлайн или в обекта; асортиментът, количката и промоциите са различни', async ({ page }, info) => {
+  const FRESH = P({ id: 'skyr', category: 'fresh', name: 'Тест Скир', size_label: '400 г', price_cents: 269, image: '/shop/img/exquisa-skyr-400.webp', tags: ['store_only'], sort: 5 })
+  await signIn(page, { tables: { shop_products: [...PRODUCTS, FRESH], shop_delivery: DELIVERY, shop_deals: DEALS } })
+  await page.goto('/shop/')
+  await expect(page.getByRole('heading', { name: 'Къде ще пазаруваш?' })).toBeVisible()
+  await expect(page.getByText('5 продукта')).toBeVisible()
+  await page.screenshot({ path: `shots/shop-gate-${info.project.name}.png`, fullPage: true })
+
+  // Обектът: хладилната витрина я има, количка и промоции няма.
+  await page.getByRole('button', { name: /^В обекта/ }).click()
+  await expect(page.getByRole('link', { name: /Хладилна витрина/ }).first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Промоции на седмицата' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /^Количка/ })).toHaveCount(0)
+  await page.screenshot({ path: `shots/shop-obekt-${info.project.name}.png`, fullPage: true })
+  await page.goto('/shop/#/p/d3')
+  await expect(page.getByText('7,99 €').first()).toBeVisible()      // редовната, не промоционалната
+  await page.getByRole('button', { name: 'Поръчай онлайн' }).click()
+  await expect(page.getByRole('button', { name: /Добави · 5,99 €/ })).toBeVisible()
+
+  // Онлайн: пресните ги няма. Линк към тях отваря обекта, а превключвателят връща.
+  await page.goto('/shop/#/c/all')
+  await expect(page.getByText('4 продукта')).toBeVisible()
+  await expect(page.getByText('Тест Скир')).toHaveCount(0)
+  await page.goto('/shop/#/c/fresh')
+  await expect(page.getByText('Тест Скир')).toBeVisible()
+  await page.getByRole('group', { name: 'Кой магазин' }).getByRole('button', { name: 'Онлайн' }).click()
+  await expect(page.getByRole('heading', { name: 'Промоции на седмицата' })).toBeVisible()
+  await page.screenshot({ path: `shots/shop-online-${info.project.name}.png`, fullPage: true })
+  await page.reload()                                               // същият таб — не пита пак
+  await expect(page.getByRole('heading', { name: 'Промоции на седмицата' })).toBeVisible()
 })

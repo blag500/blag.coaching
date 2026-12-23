@@ -7,7 +7,8 @@ import styles from './Shop.module.css'
 /* Началото. Най-горе — промоциите на седмицата с таймер (shop_deals, 140):
  * таймерът брои до истинския край, един за всички, и не се нулира; старата
  * цена е цената преди намалението. Отдолу — видовете, всеки със своя
- * страница (#/c/<вид>), и търсенето, което води във „Всички продукти“. */
+ * страница (#/c/<вид>), и търсенето, което води във „Всички продукти“. Началото на обекта е без
+ * промоции и доставка: отгоре е как се влиза, после рафтът (Р30). */
 
 function left(ms) {
   if (ms <= 0) return null
@@ -68,7 +69,9 @@ function AlarmClock({ tick }) {
   )
 }
 
-export default function Home({ products, deals, onAdd }) {
+const WALK_IN = ['fresh', 'drinks', 'snacks']
+
+export default function Home({ products, deals, onAdd, obekt }) {
   const [q, setQ] = useState('')
   const live = deals.filter((d) => new Date(d.ends_at) > new Date())
   const dealProducts = live.map((d) => products.find((p) => p.id === d.product_id)).filter(Boolean)
@@ -77,7 +80,9 @@ export default function Home({ products, deals, onAdd }) {
   const cats = useMemo(() => CATEGORIES.map((c) => {
     const list = products.filter((p) => p.category === c.id)
     return { ...c, n: new Set(list.map((p) => p.size_group || p.id)).size, img: list[0]?.image }
-  }).filter((c) => c.n > 0), [products])
+  }).filter((c) => c.n > 0)
+    // В обекта първо е това, за което се влиза от улицата.
+    .sort((a, b) => (obekt ? WALK_IN.includes(b.id) - WALK_IN.includes(a.id) : 0)), [products, obekt])
 
   const search = (e) => {
     e.preventDefault()
@@ -129,7 +134,7 @@ export default function Home({ products, deals, onAdd }) {
         </section>
       )}
 
-      <section className={styles.store} aria-labelledby="store-h" ref={reveal}>
+      {obekt && <section className={styles.store} aria-labelledby="store-h" ref={reveal}>
         <span className={styles.storeBig} aria-hidden="true">24/7</span>
         <p className={styles.storeKicker}>Обектът · скоро</p>
         <h2 id="store-h" className={styles.storeTitle}>Денонощно, на самообслужване.</h2>
@@ -139,12 +144,12 @@ export default function Home({ products, deals, onAdd }) {
           <li><Icon name="clock" size={22} stroke={2} /><span><b>24 часа, 7 дни.</b> Хладилните витрини и готовата храна са само на място.</span></li>
         </ul>
         <a href="#/vhod" className={styles.storeCta}><Icon name="qr" size={20} stroke={2} />Влез с QR</a>
-      </section>
+      </section>}
 
       <section className={styles.home}>
         <div className={styles.homeHead} ref={reveal}>
-          <h2 className={styles.display}>Добавки и храна.</h2>
-          <p className={styles.lede}>Цената на доза и макросите на 100 г са до всеки продукт.</p>
+          <h2 className={styles.display}>{obekt ? 'На рафта.' : 'Добавки и храна.'}</h2>
+          <p className={styles.lede}>{obekt && 'Всичко от онлайн магазина плюс хладилната витрина. '}Цената на доза и макросите на 100 г са до всеки продукт.</p>
         </div>
 
         <form className={styles.search} onSubmit={search} role="search" ref={reveal}>
@@ -174,11 +179,11 @@ export default function Home({ products, deals, onAdd }) {
           <span className={styles.allArrow} aria-hidden="true">→</span>
         </a>
 
-        <ul className={styles.perks} ref={reveal}>
+        {!obekt && <ul className={styles.perks} ref={reveal}>
           <li><Icon name="clock" size={22} stroke={2} /><span><b>До 15:00 в делник</b> тръгва същия ден.</span></li>
           <li><Icon name="truck" size={22} stroke={2} /><span><b>Еконт, Спиди</b> или до вратата в София.</span></li>
           <li><Icon name="card" size={22} stroke={2} /><span><b>Плащане с карта</b> през Stripe.</span></li>
-        </ul>
+        </ul>}
       </section>
     </>
   )

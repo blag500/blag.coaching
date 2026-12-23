@@ -34,7 +34,7 @@ export const GROUPS = [
     name: 'Здраве и Сила',
     pages: [
       { path: '/shop/', name: 'Магазинът', tag: 'live', note: 'Каталог и каса (Stripe).',
-        tries: [{ path: '/shop/#/c/all', note: 'целият асортимент' }] },
+        tries: [{ path: '/shop/?m=online', note: 'направо онлайн' }, { path: '/shop/?m=obekt', note: 'направо в обекта' }] },
       { path: '/obekt/', name: 'Обектът в 3D', tag: 'own', note: 'Моделът на магазина: разходка, турникет, камери. С парола — в repo-то е само шифърът.' },
       { path: '/obekt-demo/', name: 'Обектът — демо', tag: 'live', note: 'Същият модел без камерите и доставчиците — за външни фирми. Генерира се от make_demo.py.' },
       { path: '/vrata/', name: 'Вратата', tag: 'test', note: 'Телефон → SMS код веднъж → личният QR.', check: 'zs' },

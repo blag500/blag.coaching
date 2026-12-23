@@ -48,7 +48,7 @@ function passes(p, f, skip) {
   return true
 }
 
-export default function Catalog({ products, cat = 'all', query, onAdd }) {
+export default function Catalog({ products, cat = 'all', query, onAdd, obekt }) {
   const [f, setF] = useState(() => readQuery(query))
   const [sheet, setSheet] = useState(false)
   const [quick, setQuick] = useState(null)
@@ -193,7 +193,7 @@ export default function Catalog({ products, cat = 'all', query, onAdd }) {
               </a>
               <div className={styles.cardFoot}>
                 <span className={styles.price}>{p.sizes > 1 ? 'от ' : ''}{euro(p.price_cents)}{p.was_cents && <s className={styles.was}>{euro(p.was_cents)}</s>}</span>
-                {storeOnly(p) ? <span className={styles.storeOnly}>Само в обекта</span> : (
+                {obekt ? null : storeOnly(p) ? <span className={styles.storeOnly}>Само в обекта</span> : (
                   <button type="button" className={`${styles.addSmall} ${justAdded === p.id ? styles.addDone : ''}`}
                     onClick={(e) => (p.flavors.length > 1 || p.sizes > 1 ? setQuick(p) : addNow(p, e.currentTarget))}
                     aria-label={`Добави ${p.name} в количката`}>
