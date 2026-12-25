@@ -628,12 +628,13 @@ function Insights({ data, m }) {
   const coffee = (ym) => m.card.filter((r) => r.cat === 'coffee' && r.d.startsWith(ym)).reduce((a, r) => a + r.amt, 0)
   const c9 = coffee('2026-09'), c10 = coffee('2026-10')
   const motoMonth = m.perCat.moto * MONTH_DAYS
+  const park = m.fixed.find((f) => f.name.startsWith('Паркомясто'))
   const ones = m.card.filter((r) => r.one).reduce((a, r) => a + r.amt, 0) + data.extra.reduce((a, [, v]) => a + v, 0)
   const items = [
     { lv: 'watch', big: `${kauf.length}×`, t: `Kaufland за ${m.days} дни — почти всеки ден, средно ${eur2(kauf.reduce((a, r) => a + r.amt, 0) / kauf.length)}. Едно голямо пазаруване седмично обикновено излиза по-евтино от седем малки.` },
     { lv: c10 > c9 ? 'watch' : 'ok', big: `${c10 > c9 ? '+' : ''}${Math.round(((c10 - c9) / c9) * 100)} %`, t: `Кафе и закуски: ${eur(c9)} през септември, ${eur(c10)} през октомври.` },
     { lv: 'info', big: eur(small.reduce((a, r) => a + r.amt, 0)), t: `${small.length} плащания под 5 € — ${Math.round((small.length / reg.length) * 100)} % от всички. Дребните не се усещат, но се трупат.` },
-    { lv: 'info', big: eur(motoMonth), t: 'Моторът (гориво и части) на месец без еднократните ремонти. Паркомястото е отделно — 36 €.' },
+    { lv: 'info', big: eur(motoMonth), t: `Моторът (гориво и части) на месец без еднократните ремонти.${park ? ` Паркомястото е отделно — ${eur(park.amt)}.` : ''}` },
     { lv: 'warn', big: eur(ones), t: `Еднократни за ${m.days} дни: части, костюм, Airbnb, тен за състезание… ≈ ${eur((ones / m.days) * MONTH_DAYS)} на месец. Резервът от ${eur(data.reserve)} е точно за тях.` },
     { lv: 'ok', big: `+${eur(3 * MONTH_DAYS)}`, t: 'Ако харчиш с 3 € по-малко на ден — толкова повече свободни на месец. Плъзни „Харча на ден“ горе и виж.' },
   ]
